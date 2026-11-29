@@ -46,7 +46,7 @@
 .cells .r.pick .c{filter:brightness(.82) saturate(1.25)}
 .floors span.on,.dates span.on{color:var(--ink);font-weight:700}
 .c{border-radius:2px}
-.c.done{background:var(--done)}.c.now{background:var(--p)}.c.next{background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)}.c.todo{background:var(--fill)}.c.ref{background:#D4D8DE}.c.void{background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)}
+.c.done{background:var(--done)}.c.now{background:var(--p)}.c.next{background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)}.c.todo{background:var(--fill)}.c.ref{background:#D4D8DE}.c.void{background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)}.c.none{background:none}.c.x{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0L10 10M10 0L0 10' stroke='%238A94A3' stroke-width='1.2' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat;box-shadow:inset 0 0 0 1px #C9CED6}
 .nope{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.82);border-radius:12px;text-align:center;padding:16px}
 .legend{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:12px;color:var(--sub);margin-top:12px}
 .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -92,7 +92,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout
 const name=b=>b.id+"동"+(b.label?" · "+b.label:"");
 const pct=(db,site,b)=>Math.round(M.doneFloors(db,site,b)/floorsOf(b)*100);
 const dfmt=d=>`${md(d)}(${wd(d)})`;
-function cellState(b,shipped,c,nx,fl,li){if(fl<b.from)return"void";if(b.refuge&&fl===b.refuge.fl&&b.refuge.lines.includes(li))return"ref";if(!b.per)return"todo";if(shipped.has(fl))return"done";if(fl===c)return"now";if(fl===nx)return"next";return"todo"}
+function cellState(b,shipped,c,nx,fl,li){if(b.tops&&fl>b.tops[li])return"none";if(b.voids&&b.voids[li]&&b.voids[li].includes(fl))return"x";if(fl<b.from)return"void";if(b.refuge&&fl===b.refuge.fl&&b.refuge.lines.includes(li))return"ref";if(!b.per)return"todo";if(shipped.has(fl))return"done";if(fl===c)return"now";if(fl===nx)return"next";return"todo"}
 function planSvg(db,site){
  const sl=SLOTS[site.plan];
  const grad=site.bld.map(b=>{const r=pct(db,site,b);return `<linearGradient id="g${esc(b.id)}" x1="0" y1="1" x2="0" y2="0"><stop offset="${r}%" stop-color="#C7B6F3"/><stop offset="${r}%" stop-color="${b.per?"#F1ECFC":"#FFFFFF"}"/></linearGradient>`}).join("");
@@ -123,7 +123,7 @@ function elev(db,site,b){
  <div class="cells">${rows.map(f=>`<div class="r ${S.pick===f?"pick":""}" data-f="${f}" style="${cols}" title="${f}층">${Array.from({length:b.lines},(_,li)=>`<span class="c ${cellState(b,shipped,c,nx,f,li)}"></span>`).join("")}</div>`).join("")}</div>
  <div class="dates" aria-label="층별 출고일">${rows.map(f=>dateOf(f)||"<span></span>").join("")}</div>
  ${b.per?"":`<div class="nope"><b>아직 물량 산출 전이에요</b><a class="btn" href="../qto/?site=${site.id}&bld=${encodeURIComponent(b.id)}">물량 산출하기</a></div>`}</div>
- <div class="legend"><span><i style="background:var(--done)"></i>출고 끝</span><span><i style="background:var(--p)"></i>이번 출고</span><span><i style="background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)"></i>다음 예정</span><span><i style="background:var(--fill)"></i>남은 층</span><span><i style="background:#D4D8DE"></i>피난안전구역</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)"></i>필로티·저층부</span><span style="color:#9B86E0">날짜 · 예정일</span></div>`}
+ <div class="legend"><span><i style="background:var(--done)"></i>출고 끝</span><span><i style="background:var(--p)"></i>이번 출고</span><span><i style="background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)"></i>다음 예정</span><span><i style="background:var(--fill)"></i>남은 층</span><span><i style="background:#D4D8DE"></i>피난안전구역</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)"></i>필로티·저층부</span>${b.voids?`<span><i class="c x" style="display:inline-block"></i>세대 없음</span>`:""}<span style="color:#9B86E0">날짜 · 예정일</span></div>`}
 function floorCard(db,site,b){
  const f=S.pick;if(!f)return"";
  if(f<b.from)return `<div class="fl"><div class="fh"><b>${f}층</b><span class="badge g">갱폼 없음</span></div></div>`;
@@ -255,10 +255,12 @@ async function readTable(w,cv){
   const tops=bands.map(([a,b])=>{let yy=gb,gap=0,top=gb;while(yy>0){if(rowC(yy,a,b)>.4){top=yy;gap=0}else if(++gap>40*k)break;yy--}return top});
   const [a0,b0]=bands[tops.indexOf(Math.min(...tops))],hs=[];for(let yy=Math.max(2,Math.min(...tops));yy<=Math.min(H-3,gb);yy++){let c=0;for(let x=a0;x<b0;x++)c+=dh(yy,x);hs.push(c/(b0-a0))}
   const rs=peaks(hs,.5),df=rs.slice(1).map((v,i)=>v-rs[i]).sort((p,q)=>p-q),per=df.length>2?df[df.length>>1]:16*k;
-  const top=Math.max(...tops.map(t=>Math.round((gb-t+1)/per)));if(top<3||top>80)continue;
+  /* 줄마다 꼭대기 층, 그리고 그 아래 색이 없는 칸(X)은 세대 없는 칸 */
+  const lt=tops.map(t=>Math.round((gb-t+1)/per)),top=Math.max(...lt);if(top<3||top>80)continue;
+  const voids={};bands.forEach(([a,b],li)=>{for(let f=1;f<lt[li];f++){const yc=Math.round(gb-(f-.5)*per);let c=0;for(let yy=yc-2;yy<=yc+2;yy++)c+=rowC(yy,a,b);if(c/5<.4)(voids[li]=voids[li]||[]).push(f)}});
   const r=await readNum(w,cv,bar);if(r.txt.length<2||r.txt.length>4)continue;
   const id=r.txt.length===4&&/^\d{3}[58]$/.test(r.txt)?r.txt.slice(0,3):r.txt.slice(0,3);
-  if(!out.some(o=>o.id===id))out.push({id,lines:bands.length,top})}
+  if(!out.some(o=>o.id===id))out.push({id,lines:bands.length,top,tops:lt,voids})}
  return out.sort((a,b)=>a.id.localeCompare(b.id))}
 function loadImage(file,site){
  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
@@ -274,7 +276,7 @@ function loadImage(file,site){
    /* 동호수배치도가 있으면 그 동들로 새 현장을 만들어요 */
    if(tbl.length){const db=M.load();site.img=old;
     tgt={id:"u"+M.uid(),name:"새 현장 · 배치도",info:`${tbl.length}개 동 · 최고 ${Math.max(...tbl.map(x=>x.top))}층`,plan:"one",
-     bld:tbl.map((x,i)=>({id:x.id,lines:x.lines,top:x.top,from:Math.min(4,x.top),cycle:6,per:null,slot:i})),img:{src,pos:{}}};
+     bld:tbl.map((x,i)=>({id:x.id,lines:x.lines,top:x.top,tops:x.tops.some(t=>t<x.top)?x.tops:undefined,voids:Object.keys(x.voids).length?x.voids:undefined,from:Math.min(4,x.top),cycle:6,per:null,slot:i})),img:{src,pos:{}}};
     tgt.img.pos=defPos(tgt);db.sites.push(tgt);S.site=db.sites.length-1;M.setSite(S.site);S.b=0;S.pick=null}
    got=await placeTags(w,big,tgt.bld);await w.terminate()}catch(e){}
   Object.assign(tgt.img.pos,got);
