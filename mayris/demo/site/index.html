@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mayris 현장 관리 데모</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Mayris 현장 관리 — 배치도에서 동을 고르고, 동 입면에서 층별 출고를 보고, 재고·발주 시점을 한눈에 */
+:root{color-scheme:light;--bg:#F2F4F6;--surface:#fff;--sunken:#F4F6F8;--fill:#E8EBEE;--line:#E5E8EB;--ink:#191F28;--sub:#4E5968;--muted:#5F6A77;--p:#5B2FCF;--pp:#4A24AE;--ps:#F1ECFC;--done:#C7B6F3;--warn:#B45309;--warns:#FEF3E2;--pos:#0B7A54;--poss:#E6F6EF;--shadow:0 1px 2px rgba(2,32,71,.04),0 4px 16px rgba(2,32,71,.04)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+header{background:var(--surface)}
+.hd{max-width:1200px;margin:0 auto;height:60px;padding:0 20px;display:flex;align-items:center;gap:12px}
+.lock{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.lock svg{height:26px;width:auto}
+.wm{font:600 16px/1 Outfit,sans-serif;letter-spacing:.16em;margin-right:-.16em}
+.prod{font-weight:700;color:var(--sub)}
+.hd .to{margin-left:auto;font-size:14px;color:var(--p);font-weight:600;text-decoration:none;white-space:nowrap}
+main{max-width:1200px;margin:0 auto;padding:20px 20px 64px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow)}
+.banner{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:14px;background:var(--ps);color:var(--p)}
+.banner div{flex:1}
+.banner small{display:block;color:var(--sub)}
+.sites{display:flex;gap:8px;overflow-x:auto}
+.sites button{flex:none;border:0;font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:12px;background:var(--surface);color:var(--sub);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.sites button.on{background:var(--ink);color:#fff;box-shadow:none}
+h1{margin:0;font-size:clamp(22px,3vw,28px);line-height:1.3}
+.sub{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.stat{padding:16px 20px}
+.stat small{display:block;color:var(--sub);font-size:14px}
+.stat b{font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat b i{font-style:normal;font-size:16px;color:var(--muted);margin-left:3px}
+.stat em{display:block;font-style:normal;color:var(--muted);font-size:13px}
+.stat.w b{color:var(--warn)}
+.two{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.plan{flex:1 1 420px;padding:16px}
+.plan svg{width:100%;height:auto;display:block;border-radius:12px}
+.bld{cursor:pointer}
+.bld:focus{outline:none}
+.bld:focus-visible .fp{stroke:#FFB020;stroke-width:5}
+.elev{flex:1 1 440px;padding:18px}
+.eh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end;margin-bottom:12px}
+.eh b{font-size:20px}
+.grid{display:flex;gap:10px;align-items:flex-start;overflow-x:auto}
+.floors{display:flex;flex-direction:column;font-size:10px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.floors span,.cells .r{height:13px;line-height:13px}
+.cells{display:flex;flex-direction:column;flex:1;min-width:150px;max-width:340px}
+.cells .r{display:grid;gap:2px;margin-bottom:2px;cursor:pointer;border-radius:3px}
+.floors span{margin-bottom:2px}
+.cells .r:hover{outline:2px solid var(--ink);outline-offset:1px}
+.cells .r.pick{outline:2px solid var(--p);outline-offset:1px}
+.c{border-radius:2px}
+.c.done{background:var(--done)}
+.c.now{background:var(--p)}
+.c.next{background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)}
+.c.todo{background:var(--fill)}
+.c.ref{background:#D4D8DE}
+.c.void{background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)}
+.c.gap{background:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:12px;color:var(--sub);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.side{flex:1 1 220px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv span:first-child{color:var(--muted)}
+.kv b{font-variant-numeric:tabular-nums}
+.pickinfo{background:var(--sunken);border-radius:12px;padding:12px 14px;font-size:14px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:620px}
+th,td{padding:12px 16px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;font-weight:500;color:var(--muted);background:var(--sunken);border-top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:3px 9px;border-radius:7px;font-size:13px;font-weight:600}
+.badge.ok{background:var(--poss);color:var(--pos)}
+.badge.w{background:var(--warns);color:var(--warn)}
+.badge.p{background:var(--ps);color:var(--p)}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px;flex-wrap:wrap}
+.ct b{font-size:19px}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:0;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:var(--p);color:#fff}
+.btn.sec{background:var(--fill);color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;z-index:20;max-width:calc(100% - 32px)}
+.demo{font-size:13px;color:var(--muted);text-align:center;margin:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mark" viewBox="-12 -12 624 372.7"><path d="M481.8 85.2C475.1 85.5 468.3 86.5 461.7 88.0C455.2 89.4 448.7 91.5 442.5 93.9C436.2 96.3 430.1 99.2 424.2 102.4C418.4 105.7 412.6 109.4 407.1 113.5C401.7 117.5 396.3 122.0 391.3 126.7C386.3 131.5 381.6 136.6 377.2 141.9C372.8 147.2 368.6 152.7 364.9 158.4C361.1 164.1 357.4 170.2 354.8 175.9C352.2 181.6 350.1 187.7 349.4 192.6C348.8 197.5 349.1 202.2 351.1 205.2C353.0 208.1 356.9 209.7 361.2 210.1C365.5 210.6 371.3 209.3 377.0 207.9C382.7 206.6 389.3 204.0 395.7 202.1C402.1 200.3 408.5 198.2 415.2 196.6C421.8 195.1 428.6 194.0 435.4 193.0C442.3 192.1 449.3 191.6 456.3 190.9C463.2 190.1 470.3 189.7 477.1 188.7C484.0 187.8 490.9 186.8 497.4 185.0C503.9 183.3 510.3 181.1 516.1 178.2C521.9 175.2 527.6 171.6 532.2 167.3C536.8 163.0 541.1 157.8 543.9 152.4C546.7 147.0 548.6 140.8 549.0 134.9C549.4 129.1 548.5 122.7 546.4 117.2C544.3 111.7 540.7 106.4 536.4 102.1C532.1 97.8 526.6 94.2 520.8 91.5C515.1 88.9 508.5 87.1 502.0 86.0C495.5 85.0 488.5 84.8 481.8 85.2Z" fill="#A374EF"/><path d="M97.5 86.0C91.0 87.0 84.4 88.7 78.6 91.4C72.9 94.0 67.2 97.6 62.9 101.9C58.7 106.2 55.0 111.6 52.9 117.1C50.8 122.6 49.8 129.0 50.2 134.9C50.7 140.8 52.6 147.0 55.4 152.5C58.2 157.9 62.5 163.1 67.1 167.4C71.8 171.7 77.5 175.3 83.3 178.2C89.2 181.2 95.6 183.3 102.2 185.1C108.7 186.8 115.6 187.8 122.5 188.7C129.4 189.7 136.5 190.1 143.5 190.8C150.5 191.5 157.6 192.0 164.5 192.9C171.4 193.8 178.2 194.9 184.9 196.5C191.5 198.0 198.0 200.1 204.4 202.0C210.8 203.9 217.4 206.5 223.2 207.9C229.0 209.2 234.7 210.6 239.1 210.1C243.4 209.7 247.3 208.1 249.3 205.1C251.3 202.2 251.6 197.4 251.0 192.5C250.4 187.7 248.3 181.5 245.7 175.8C243.1 170.1 239.3 163.9 235.6 158.2C231.9 152.5 227.7 146.9 223.2 141.6C218.8 136.3 214.0 131.2 209.0 126.4C204.0 121.7 198.6 117.2 193.1 113.2C187.6 109.1 181.8 105.5 175.9 102.3C169.9 99.1 163.8 96.3 157.5 94.0C151.2 91.6 144.6 89.6 138.0 88.2C131.4 86.7 124.6 85.6 117.8 85.3C111.1 84.9 104.1 85.0 97.5 86.0Z" fill="#A374EF"/><path d="M134.4 210.4C127.6 210.5 120.8 211.1 114.2 212.0C107.5 212.9 100.9 214.2 94.5 215.8C88.1 217.5 81.8 219.5 75.7 221.9C69.6 224.3 63.5 227.0 57.8 230.2C52.0 233.4 46.4 237.0 41.2 241.1C36.0 245.1 30.9 249.7 26.6 254.5C22.2 259.4 18.1 264.8 14.9 270.4C11.7 276.0 9.0 282.1 7.6 288.1C6.1 294.1 5.5 300.5 6.2 306.3C6.9 312.1 8.8 318.1 11.8 322.9C14.8 327.7 19.2 332.1 24.0 335.4C28.9 338.6 34.9 340.9 40.9 342.3C46.9 343.7 53.6 344.0 60.1 343.7C66.5 343.5 73.1 342.3 79.5 340.8C85.8 339.2 92.1 337.0 98.1 334.4C104.1 331.8 109.9 328.6 115.6 325.2C121.3 321.8 126.8 317.8 132.2 313.8C137.7 309.8 142.9 305.3 148.3 301.1C153.7 297.0 159.0 292.5 164.6 288.9C170.2 285.4 175.9 281.8 181.7 279.7C187.5 277.6 193.7 276.2 199.4 276.3C205.1 276.3 210.9 277.8 216.0 280.3C221.1 282.8 225.7 287.0 229.9 291.4C234.2 295.7 237.7 301.4 241.6 306.5C245.5 311.6 249.1 317.2 253.4 321.9C257.8 326.6 262.4 331.1 267.7 334.4C272.9 337.8 278.8 340.5 284.7 342.1C290.7 343.7 297.2 344.3 303.3 344.0C309.4 343.6 315.8 342.1 321.6 339.8C327.3 337.5 332.8 334.1 337.8 330.1C342.7 326.2 347.0 321.1 351.2 316.2C355.3 311.3 358.8 305.5 362.9 300.6C366.9 295.7 370.8 290.4 375.4 286.7C380.0 282.9 385.1 279.8 390.5 278.2C395.9 276.6 401.9 276.3 407.7 277.1C413.5 277.9 419.6 280.3 425.3 283.1C431.0 285.9 436.5 289.9 442.0 293.8C447.5 297.8 452.7 302.4 458.1 306.6C463.4 310.8 468.7 315.2 474.2 319.1C479.8 322.9 485.4 326.6 491.2 329.7C497.0 332.8 503.0 335.6 509.2 337.7C515.3 339.9 521.8 341.7 528.2 342.6C534.6 343.6 541.3 344.2 547.7 343.7C554.0 343.2 560.5 342.0 566.1 339.7C571.7 337.5 577.2 334.2 581.4 330.2C585.5 326.2 589.0 321.0 591.0 315.7C593.1 310.3 594.0 304.0 593.8 298.1C593.6 292.1 592.1 285.7 589.9 279.8C587.7 274.0 584.3 268.2 580.5 262.9C576.7 257.6 572.1 252.6 567.3 248.1C562.5 243.6 557.1 239.5 551.6 235.9C546.0 232.2 540.2 229.1 534.2 226.3C528.3 223.5 522.2 221.1 515.9 219.1C509.6 217.0 503.2 215.4 496.6 214.0C490.1 212.7 483.4 211.8 476.7 211.2C470.0 210.6 463.1 210.3 456.4 210.5C449.6 210.7 442.8 211.3 436.2 212.2C429.5 213.1 422.9 214.4 416.5 216.0C410.1 217.6 403.8 219.7 397.6 222.0C391.5 224.4 385.5 227.0 379.6 230.1C373.8 233.2 368.2 236.7 362.6 240.5C357.1 244.2 351.7 248.6 346.3 252.7C340.9 256.7 335.6 261.4 330.1 264.9C324.6 268.4 319.0 271.8 313.3 273.6C307.6 275.4 301.7 276.2 296.0 275.6C290.2 275.0 284.4 272.8 278.9 270.1C273.3 267.4 267.9 263.2 262.5 259.3C257.1 255.5 251.8 250.9 246.4 247.0C240.9 243.0 235.5 239.1 229.8 235.6C224.1 232.2 218.3 229.1 212.3 226.4C206.3 223.6 200.2 221.2 193.9 219.2C187.7 217.1 181.2 215.4 174.7 214.1C168.2 212.8 161.5 211.7 154.8 211.1C148.0 210.5 141.2 210.3 134.4 210.4Z" fill="#5B2FCF"/><path d="M298.4 8.6C292.9 9.0 287.1 11.1 281.8 13.9C276.5 16.7 271.2 21.1 266.4 25.6C261.6 30.1 257.0 35.5 252.9 40.9C248.9 46.2 245.1 51.9 242.0 57.7C239.0 63.6 236.3 69.7 234.6 75.8C232.8 82.0 231.8 88.4 231.7 94.7C231.7 101.0 232.6 107.5 234.3 113.6C235.9 119.8 238.7 125.8 241.5 131.6C244.4 137.5 248.1 143.2 251.6 148.9C255.0 154.6 258.8 160.2 262.3 165.9C265.8 171.6 269.0 177.6 272.6 182.9C276.2 188.2 279.8 193.8 283.7 197.7C287.5 201.6 291.7 205.0 295.8 206.2C300.0 207.3 304.7 206.7 308.8 204.7C312.9 202.7 316.8 198.5 320.5 194.1C324.3 189.6 327.7 183.7 331.3 178.2C334.8 172.8 338.1 166.8 341.7 161.1C345.2 155.4 349.0 149.9 352.4 144.1C355.7 138.4 359.3 132.7 361.9 126.7C364.5 120.8 366.9 114.7 368.1 108.5C369.3 102.3 369.8 95.9 369.3 89.6C368.8 83.4 367.2 77.1 365.1 71.0C363.0 64.9 360.0 58.9 356.6 53.2C353.3 47.5 349.3 41.9 345.0 36.7C340.8 31.5 336.0 26.3 331.1 22.1C326.1 17.9 320.7 14.1 315.3 11.8C309.9 9.6 304.0 8.3 298.4 8.6Z" fill="#5B2FCF"/></symbol></defs></svg>
+<header><div class="hd"><a class="lock" href="../../" aria-label="Mayris 홈"><svg viewBox="-12 -12 624 372.7" aria-hidden="true"><use href="#mark"/></svg><span class="wm">MAYRIS</span><span class="prod">현장</span></a><a class="to" href="../qto/">QTO 물량산출 →</a></div></header>
+<main id="app"></main>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmtN=n=>Math.round(n).toLocaleString("ko-KR");
+const SPECS=[200,250,300];
+const KG={200:.42,250:.48,300:.55};
+const LEAD=3; /* 발주 후 입고까지 일(근무일) */
+/* 샘플 현장 — 이름·위치는 가상 */
+const SITES=[
+ {id:"a",name:"한빛지구 공동주택 신축",info:"지하 3층 · 지상 48층 · 공동주택 4개 동",
+  stock:{200:760,250:2350,300:90},
+  plan:"apt",
+  bld:[
+   {id:"101",lines:4,top:47,from:4,refuge:{fl:25,lines:[0,3]},cur:31,cycle:6,per:{200:310,250:450,300:40}},
+   {id:"102",lines:4,top:48,from:4,refuge:{fl:25,lines:[0,3]},cur:28,cycle:6,per:{200:310,250:450,300:40}},
+   {id:"103",lines:3,top:44,from:4,refuge:{fl:25,lines:[0]},cur:35,cycle:6,per:{200:240,250:330,300:40}},
+   {id:"201",label:"201동 · 오피스텔",lines:2,top:26,from:4,cur:27,cycle:5,per:{200:150,250:180,300:0}}]},
+ {id:"b",name:"서하동 업무시설 신축",info:"지하 4층 · 지상 25층 · 오피스텔 1개 동",
+  stock:{200:620,250:540,300:90},
+  plan:"one",
+  bld:[{id:"101",label:"101동 · 오피스텔",lines:2,top:25,from:3,cur:12,cycle:5,per:{200:180,250:210,300:20}}]}];
+const S={site:0,b:0,pick:null,fromQto:new URLSearchParams(location.search).has("from")};
+/* 근무일 계산 */
+const today=new Date();today.setHours(0,0,0,0);
+const addWork=(d,n)=>{const x=new Date(d);const s=n<0?-1:1;let k=Math.abs(n);while(k>0){x.setDate(x.getDate()+s);if(x.getDay()%6)k--}return x};
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const W="일월화수목금토";
+const perSum=b=>SPECS.reduce((a,t)=>a+b.per[t],0);
+const active=b=>b.cur<=b.top;
+const floorsOf=b=>b.top-b.from+1;
+const doneFloors=b=>Math.max(0,Math.min(b.cur,b.top+1)-b.from);
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+function stockPlan(site){
+ return SPECS.map(t=>{
+  const daily=site.bld.filter(active).reduce((a,b)=>a+b.per[t]/b.cycle,0);
+  const stock=site.stock[t];
+  if(!daily)return{t,stock,daily,cover:Infinity,orderBy:null,qty:0,st:"ok"};
+  const cover=stock/daily;
+  const lead=Math.floor(cover)-LEAD-1;
+  const orderBy=addWork(today,Math.max(0,lead));
+  const need=site.bld.filter(active).reduce((a,b)=>a+b.per[t]*Math.min(3,b.top-b.cur+1),0);
+  const qty=Math.max(0,Math.ceil((need-stock+daily*LEAD)/100)*100);
+  return{t,stock,daily,cover,orderBy,qty,st:lead<=0?"now":lead<=3?"soon":"ok"};
+ })}
+function ships(site){
+ const out=[];
+ site.bld.forEach(b=>{for(let k=1;k<=4;k++){const fl=Math.min(b.cur,b.top+1)-k;if(fl<b.from)break;const back=(k-1)*b.cycle+(active(b)?2:k*4);out.push({b,fl,d:addWork(today,-back),n:perSum(b)})}});
+ return out.sort((a,b)=>b.d-a.d).slice(0,8)}
+function cellState(b,fl,li){
+ if(fl<b.from)return"void";
+ if(b.refuge&&fl===b.refuge.fl&&b.refuge.lines.includes(li))return"ref";
+ if(fl<b.cur)return"done";if(fl===b.cur)return"now";if(fl<=b.cur+1)return"next";return"todo"}
+function planSvg(site){
+ const fills=b=>{const r=doneFloors(b)/floorsOf(b);return r>=1?"#C7B6F3":`url(#g${b.id})`};
+ const grad=site.bld.map(b=>{const r=Math.round(doneFloors(b)/floorsOf(b)*100);return `<linearGradient id="g${b.id}" x1="0" y1="1" x2="0" y2="0"><stop offset="${r}%" stop-color="#C7B6F3"/><stop offset="${r}%" stop-color="#F1ECFC"/></linearGradient>`}).join("");
+ const pos=site.plan==="apt"?{"101":[250,175,45,92],"102":[470,175,45,92],"201":[220,365,45,64],"103":[500,370,0,64]}:{"101":[360,250,0,92]};
+ const blds=site.bld.map((b,i)=>{const [x,y,rot,s]=pos[b.id];const on=S.b===i;const r=Math.round(doneFloors(b)/floorsOf(b)*100);
+  const shape=rot?`<rect class="fp" x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" rx="6" transform="rotate(${rot})" fill="${fills(b)}" stroke="${on?'#5B2FCF':'#8A94A3'}" stroke-width="${on?4:2}"/><rect x="${-s/2-26}" y="${-s/4}" width="${s/2}" height="${s/2}" rx="4" transform="rotate(${rot})" fill="${fills(b)}" stroke="${on?'#5B2FCF':'#8A94A3'}" stroke-width="${on?3:1.5}"/>`
+   :`<rect class="fp" x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" rx="6" fill="${fills(b)}" stroke="${on?'#5B2FCF':'#8A94A3'}" stroke-width="${on?4:2}"/>`;
+  return `<g class="bld" data-b="${i}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${b.id}동 ${r}% 진행">${shape}<rect x="-30" y="-14" width="60" height="22" rx="11" fill="#191F28"/><text y="2" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${b.id}동</text><text y="24" fill="#4E5968" font-size="12" font-weight="600" text-anchor="middle">${r}%</text></g>`}).join("");
+ return `<svg viewBox="0 0 720 520" role="img" aria-label="${site.name} 배치도">
+ <defs>${grad}</defs>
+ <rect width="720" height="520" fill="#E9EDF1"/>
+ <path d="M0 40H720M0 492H720M60 0V520M680 0V520" stroke="#fff" stroke-width="30"/>
+ <path d="M0 40H720M0 492H720M60 0V520M680 0V520" stroke="#D5DBE2" stroke-width="1" stroke-dasharray="10 10"/>
+ <path d="M110 80H650V430Q640 460 600 462H190Q120 455 110 400Z" fill="#F7F8FA" stroke="#E5484D" stroke-width="2.5" stroke-dasharray="12 5 3 5"/>
+ ${site.plan==="apt"?`<rect x="300" y="250" width="120" height="70" rx="6" fill="#E3E7EC"/><text x="360" y="290" font-size="12" fill="#8A94A3" text-anchor="middle">주민공동시설</text><path d="M300 100h120v40H300z" fill="#DDEFE4"/><text x="360" y="125" font-size="11" fill="#5F8A6E" text-anchor="middle">놀이터</text>`:`<rect x="470" y="200" width="150" height="110" rx="6" fill="#E3E7EC"/><text x="545" y="260" font-size="12" fill="#8A94A3" text-anchor="middle">근린생활시설</text>`}
+ <text x="130" y="452" font-size="11" fill="#8A94A3">공개공지</text>
+ <g transform="translate(640 110)"><circle r="18" fill="#fff" stroke="#C9CED6"/><path d="M0 -13L5 3H-5Z" fill="#191F28"/><text y="13" font-size="9" text-anchor="middle" fill="#191F28" font-weight="700">N</text></g>
+ ${blds}
+ <text x="360" y="512" font-size="11" fill="#8A94A3" text-anchor="middle">배치는 데모용 예시예요</text>
+ </svg>`}
+function elev(b){
+ const rows=[];for(let fl=b.top;fl>=1;fl--)rows.push(fl);
+ const cols=`grid-template-columns:repeat(${b.lines},minmax(0,1fr))`;
+ return `<div class="grid"><div class="floors">${rows.map(f=>`<span>${f%5===0||f===b.top||f===1?f+"F":""}</span>`).join("")}</div>
+ <div class="cells">${rows.map(f=>`<div class="r ${S.pick===f?"pick":""}" data-f="${f}" style="${cols}" title="${f}층">${Array.from({length:b.lines},(_,li)=>`<span class="c ${cellState(b,f,li)}"></span>`).join("")}</div>`).join("")}</div></div>
+ <div class="legend"><span><i style="background:var(--done)"></i>출고 끝</span><span><i style="background:var(--p)"></i>이번 출고</span><span><i style="background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)"></i>다음 예정</span><span><i style="background:var(--fill)"></i>남은 층</span><span><i style="background:#D4D8DE"></i>피난안전구역</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)"></i>필로티·저층부</span></div>`}
+function pickInfo(b){
+ if(!S.pick)return `<div class="pickinfo" style="color:var(--muted)">입면에서 층을 누르면 그 층 물량과 날짜가 보여요</div>`;
+ const f=S.pick;if(f<b.from)return `<div class="pickinfo"><b>${f}층</b> · 갱폼 없는 층이에요 (필로티·저층부)</div>`;
+ const st=f<b.cur?"done":f===b.cur?"now":"todo";
+ const d=f<b.cur?addWork(today,-((b.cur-f-1)*b.cycle+2)):addWork(today,(f-b.cur)*b.cycle+(st==="now"?0:1));
+ return `<div class="pickinfo"><b>${f}층</b> · ${st==="done"?`${md(d)} 출고 끝`:st==="now"?`이번 출고 · ${md(d)}(${W[d.getDay()]})`:`${md(d)}(${W[d.getDay()]}) 출고 예정`}<br>알프레타이 ${SPECS.filter(t=>b.per[t]).map(t=>`${t} · ${fmtN(b.per[t])}`).join(" / ")} = <b>${fmtN(perSum(b))}개</b></div>`}
+function render(){
+ const site=SITES[S.site],b=site.bld[S.b],plan=stockPlan(site),sh=ships(site);
+ const tot=site.bld.reduce((a,x)=>a+floorsOf(x),0),done=site.bld.reduce((a,x)=>a+doneFloors(x),0);
+ const urgent=plan.filter(p=>p.st!=="ok");
+ const week=site.bld.filter(active).length;
+ const shipped=doneFloors(b)*perSum(b),left=(floorsOf(b)-doneFloors(b))*perSum(b);
+ const nextD=addWork(today,1);
+ $("app").innerHTML=`
+ ${S.fromQto?`<div class="banner"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>QTO에서 층물량을 받아왔어요</b><small>101동 기준층 알프레타이 층당 800개 (200 · 310 / 250 · 450 / 300 · 40) → 101동·102동에 적용</small></div><button class="btn sec" id="xb">닫기</button></div>`:""}
+ <div class="sites">${SITES.map((x,i)=>`<button class="${i===S.site?"on":""}" data-site="${i}">${x.name}</button>`).join("")}</div>
+ <div><h1>${site.name}</h1><div class="sub">${site.info} · 샘플 현장</div></div>
+ <div class="stats">
+  <div class="card stat"><small>골조 진행</small><b>${Math.round(done/tot*100)}<i>%</i></b><em>${done} / ${tot}개 층 출고 끝</em></div>
+  <div class="card stat"><small>이번 주 출고</small><b>${week}<i>개 동</i></b><em>${site.bld.filter(active).map(x=>x.id+"동 "+x.cur+"층").join(" · ")||"없음"}</em></div>
+  <div class="card stat ${urgent.length?"w":""}"><small>발주 필요</small><b>${urgent.length}<i>개 규격</i></b><em>${urgent.length?urgent.map(p=>`${p.t} · ${p.st==="now"?"오늘":md(p.orderBy)+"까지"}`).join(" / "):"재고 넉넉해요"}</em></div>
+  <div class="card stat"><small>현장 재고 (알프레타이)</small><b>${fmtN(SPECS.reduce((a,t)=>a+site.stock[t],0))}<i>개</i></b><em>${SPECS.map(t=>t+" · "+fmtN(site.stock[t])).join("  /  ")}</em></div>
+ </div>
+ <div class="two">
+  <section class="card plan"><div class="ct" style="padding:4px 4px 12px"><b>배치도</b><span class="sub">동을 누르면 오른쪽에 층별로 보여요</span></div>${planSvg(site)}</section>
+  <section class="card elev">
+   <div class="eh"><div><b>${b.label||b.id+"동"}</b><div class="sub">${b.from}층~${b.top}층 갱폼 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${active(b)?"p":"ok"}">${active(b)?b.cur+"층 출고 중":"골조 끝"}</span></div>
+   <div class="two" style="gap:20px">
+    <div style="flex:1 1 200px">${elev(b)}</div>
+    <div class="side">
+     <div class="kv"><span>진행</span><b>${doneFloors(b)} / ${floorsOf(b)}층</b></div>
+     <div class="kv"><span>층당 알프레타이</span><b>${fmtN(perSum(b))}개</b></div>
+     <div class="kv"><span>출고 누계</span><b>${fmtN(shipped)}개</b></div>
+     <div class="kv"><span>남은 물량</span><b>${fmtN(left)}개</b></div>
+     <div class="kv"><span>골조 끝 예상</span><b>${active(b)?md(addWork(today,(b.top-b.cur+1)*b.cycle)):"끝"}</b></div>
+     ${pickInfo(b)}
+    </div>
+   </div>
+  </section>
+ </div>
+ <section class="card"><div class="ct"><b>재고 · 발주</b><span class="sub">입고까지 ${LEAD}일 · 진행 중인 동의 하루 사용량 기준</span></div><div class="tbl"><table>
+  <thead><tr><th>규격 (벽 두께)</th><th class="n">현장 재고</th><th class="n">하루 사용</th><th class="n">버틸 수 있는 날</th><th>발주 시점</th><th class="n">권장 발주량</th><th></th></tr></thead>
+  <tbody>${plan.map(p=>`<tr><td><b style="font-weight:600">알프레타이 ${p.t}</b></td><td class="n">${fmtN(p.stock)}개</td><td class="n">${p.daily?fmtN(p.daily)+"개":"-"}</td><td class="n">${p.daily?Math.floor(p.cover)+"일":"-"}</td><td>${!p.daily?`<span class="badge ok">사용 안 함</span>`:p.st==="now"?`<span class="badge w">오늘 발주</span>`:p.st==="soon"?`<span class="badge w">${md(p.orderBy)}(${W[p.orderBy.getDay()]})까지</span>`:`<span class="badge ok">${md(p.orderBy)}(${W[p.orderBy.getDay()]})쯤</span>`}</td><td class="n">${p.qty?fmtN(p.qty)+"개 · "+(p.qty*KG[p.t]/1000).toFixed(1)+"t":"-"}</td><td>${p.qty&&p.st!=="ok"?`<button class="btn" data-order="${p.t}">발주</button>`:""}</td></tr>`).join("")}</tbody>
+ </table></div></section>
+ <section class="card"><div class="ct"><b>동별 층물량</b></div><div class="tbl"><table>
+  <thead><tr><th>동</th><th class="n">진행</th><th class="n">층당</th><th class="n">출고 누계</th><th class="n">남은 물량</th><th>다음 출고</th></tr></thead>
+  <tbody>${site.bld.map(x=>`<tr><td><b style="font-weight:600">${x.label||x.id+"동"}</b></td><td class="n">${doneFloors(x)} / ${floorsOf(x)}층</td><td class="n">${fmtN(perSum(x))}개</td><td class="n">${fmtN(doneFloors(x)*perSum(x))}개</td><td class="n">${fmtN((floorsOf(x)-doneFloors(x))*perSum(x))}개</td><td>${active(x)?`${x.cur}층 · ${md(nextD)}(${W[nextD.getDay()]})`:`<span class="badge ok">골조 끝</span>`}</td></tr>`).join("")}</tbody>
+ </table></div></section>
+ <section class="card"><div class="ct"><b>최근 출고</b><span class="sub">차량은 화물차 추천 기준</span></div><div class="tbl"><table>
+  <thead><tr><th>날짜</th><th>동 · 층</th><th class="n">알프레타이</th><th class="n">무게</th><th>차량</th></tr></thead>
+  <tbody>${sh.map(x=>{const kg=SPECS.reduce((a,t)=>a+x.b.per[t]*KG[t],0);return `<tr><td>${md(x.d)}(${W[x.d.getDay()]})</td><td>${x.b.id}동 ${x.fl}층</td><td class="n">${fmtN(x.n)}개</td><td class="n">${fmtN(kg)}kg</td><td>${kg<=1200?"1톤":kg<=1680?"1.4톤":"2.5톤"} · 다른 자재와 합적</td></tr>`}).join("")}</tbody>
+ </table></div></section>
+ <p class="demo">데모예요. 현장·동·수량은 모두 예시이고, 버튼을 눌러도 실제로 발주되지 않아요.</p>`;
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on("xb",()=>{S.fromQto=false;render()});
+ document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.site=+x.dataset.site;S.b=0;S.pick=null;render()});
+ document.querySelectorAll(".bld").forEach(g=>{const go=()=>{S.b=+g.dataset.b;S.pick=null;render()};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+ document.querySelectorAll("[data-f]").forEach(r=>r.onclick=()=>{S.pick=+r.dataset.f;render()});
+ document.querySelectorAll("[data-order]").forEach(x=>x.onclick=()=>{const t=+x.dataset.order,p=plan.find(q=>q.t===t);site.stock[t]+=p.qty;toast(`알프레타이 ${t} ${fmtN(p.qty)}개 발주했어요 (데모라 바로 재고에 더했어요)`);render()});
+}
+render();
+}
+</script>
+</body>
+</html>

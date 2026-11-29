@@ -56,8 +56,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2
 .alert div{flex:1}
 .alert b{display:block}
 .tbl{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:560px;font-size:15px}
-th,td{padding:12px 16px;border-top:1px solid var(--line);text-align:left}
+table{width:100%;border-collapse:collapse;min-width:640px;font-size:15px}
+th,td{padding:12px 16px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}
 th{font-size:13px;font-weight:500;color:var(--muted);background:var(--sunken);border-top:0}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .badge{display:inline-block;padding:3px 9px;border-radius:7px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -120,6 +120,14 @@ const SEG=[["1","M110 78 L290 78",200,64,0],["2","M290 78 L455 78",372,64,0],["3
  ["10","M450 537 L280 537",365,560,0],["11","M280 537 L98 537 L98 525",190,560,0],["12","M98 525 L98 416.25",80,470,-90],
  ["13","M98 416.25 L98 307.5",80,362,-90],["14","M98 307.5 L98 187.5",80,247,-90],["15","M98 187.5 L98 78 L110 78",80,134,-90]];
 const IDS=[4,9,14];
+/* 알프레타이: 유닛 길이 600mm 간격 + 1열, 높이 3,000mm에 5단. 규격 = 벽 두께(mm) */
+const SPECS=[200,250,300];
+const tieOf=u=>{const L=u[2].split("×")[0].replace(/[()]/g,"").split("+").reduce((a,b)=>a+Number(b),0);const n=(Math.ceil(L/600)+1)*5;const th=u[3]==="돌출"?300:(u[3]==="꺾임"||/^[동서]/.test(u[1]))?250:200;return{n,th}};
+const TIES=UNITS.map(tieOf);
+const PER=SPECS.map(t=>TIES.filter(x=>x.th===t).reduce((a,x)=>a+x.n,0));
+const PER_SUM=PER.reduce((a,b)=>a+b,0);
+const FLOORS=44;/* 4층~47층 기준층 반복 */
+const fmtN=n=>n.toLocaleString("ko-KR");
 const S={step:0,pct:0,sel:4,pick:{4:0,9:0,14:0},done:{4:false,9:false,14:false}};
 const STEPS=["샘플 도면","계산","결과","검토"];
 const ic=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -163,11 +171,19 @@ function vResult(){const left=IDS.filter(i=>!S.done[i]).length;
   <div class="card stat"><small>갱폼 면적</small><b>250.2<i>㎡</i></b><em>외곽 둘레 83.4 m × 높이 3.0 m</em></div>
   <div class="card stat"><small>갱폼 유닛</small><b>15<i>개</i></b><em>일자 10 · 꺾임 4 · 돌출 1</em></div>
   <div class="card stat"><small>작업발판 길이</small><b>83.4<i>m</i></b><em>외곽 둘레 기준</em></div>
+  <div class="card stat"><small>알프레타이 (층당)</small><b>${fmtN(PER_SUM)}<i>개</i></b><em>${SPECS.map((t,i)=>t+" · "+fmtN(PER[i])).join("  /  ")}</em></div>
   <div class="card stat ${left?'w':''}"><small>확인 필요</small><b>${left}<i>개</i></b><em>${left?IDS.filter(i=>!S.done[i]).map(i=>'['+i+']').join(' '):'모두 확인했어요'}</em></div>
  </div>
+ <div class="card" style="padding:20px;margin-bottom:16px">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><div><b style="font-size:19px">층물량 · 알프레타이</b><div style="color:var(--muted);font-size:14px">101동 기준층 · 4층~47층 ${FLOORS}개 층 같은 평면</div></div><a class="btn" href="../site/?from=qto">현장 관리로 보내기 →</a></div>
+  <div class="tbl"><table style="min-width:420px"><thead><tr><th>규격 (벽 두께)</th><th class="n">층당</th><th class="n">${FLOORS}개 층 합계</th><th class="n">무게</th></tr></thead><tbody>
+  ${SPECS.map((t,i)=>`<tr><td><b style="font-weight:600">알프레타이 ${t}</b></td><td class="n"><b style="font-weight:600">${fmtN(PER[i])}개</b></td><td class="n">${fmtN(PER[i]*FLOORS)}개</td><td class="n" style="color:var(--muted)">${(PER[i]*FLOORS*({200:.42,250:.48,300:.55}[t])/1000).toFixed(1)}t</td></tr>`).join("")}
+  <tr><td><b>합계</b></td><td class="n"><b style="color:var(--p)">${fmtN(PER_SUM)}개</b></td><td class="n"><b>${fmtN(PER_SUM*FLOORS)}개</b></td><td class="n" style="color:var(--muted)">개당 0.42~0.55kg</td></tr>
+  </tbody></table></div>
+ </div>
  <div class="card"><div style="padding:18px 20px"><b style="font-size:19px">유닛별 물량</b></div><div class="tbl"><table>
-  <thead><tr><th>유닛</th><th>위치</th><th>도면 표기</th><th>형태</th><th class="n">면적</th><th>상태</th></tr></thead>
-  <tbody>${UNITS.map(u=>{const c=u[5],d=c&&S.done[+u[0]];return `<tr><td>[${u[0]}]</td><td><b style="font-weight:600">${u[1]}</b></td><td style="color:var(--sub)">${u[2]}</td><td style="color:var(--sub)">${u[3]}</td><td class="n"><b style="font-weight:600">${u[4].toFixed(1)} ㎡</b></td><td><span class="badge ${c&&!d?'w':'ok'}">${c?(d?'확인됨':'확인 필요'):'자동 확정'}</span></td></tr>`}).join('')}</tbody>
+  <thead><tr><th>유닛</th><th>위치</th><th>도면 표기</th><th>형태</th><th class="n">면적</th><th class="n">알프레타이</th><th>상태</th></tr></thead>
+  <tbody>${UNITS.map((u,ui)=>{const c=u[5],d=c&&S.done[+u[0]],tt=TIES[ui];return `<tr><td>[${u[0]}]</td><td><b style="font-weight:600">${u[1]}</b></td><td style="color:var(--sub)">${u[2]}</td><td style="color:var(--sub)">${u[3]}</td><td class="n"><b style="font-weight:600">${u[4].toFixed(1)} ㎡</b></td><td class="n">${tt.n}개 <span style="color:var(--muted);font-size:13px">· ${tt.th}</span></td><td><span class="badge ${c&&!d?'w':'ok'}">${c?(d?'확인됨':'확인 필요'):'자동 확정'}</span></td></tr>`}).join('')}</tbody>
  </table></div></div>`}
 function vReview(){const c=CHECK[S.sel],dc=IDS.filter(i=>S.done[i]).length;
  const col=id=>{const u=+id;if(!CHECK[u])return['#FF4D9E','#F9A8D4',0];const d=S.done[u];return[d?'#4ADE9A':'#FFB020',d?'#4ADE9A':'#FFB020',S.sel===u]};
