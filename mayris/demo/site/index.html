@@ -17,13 +17,13 @@
 .pimg{max-width:720px;margin:0 auto;position:relative;border-radius:12px;overflow:hidden;user-select:none;touch-action:none}
 .pimg img{display:block;width:100%;height:auto;pointer-events:none}
 .plan.wide{flex-basis:100%}
-.mk{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;padding:2px 7px;border:0;border-radius:999px;background:linear-gradient(90deg,#5B2FCF var(--r),rgba(25,31,40,.86) var(--r));color:#fff;font:inherit;font-size:11px;line-height:16px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.mk{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;padding:3px 10px;border:0;border-radius:999px;background:linear-gradient(90deg,#5B2FCF var(--r),rgba(25,31,40,.86) var(--r));color:#fff;font:inherit;font-size:13px;line-height:20px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 .mk em{font-style:normal;font-weight:600;opacity:.85}
 .mk.nq{background:rgba(25,31,40,.86)}.mk.nq em{color:#FFB020;opacity:1}
 .mk:hover{z-index:2;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
 .mk.on{z-index:3;box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
 .mk.tg{padding:0;display:grid;place-items:center;container-type:size;border-radius:999px;background:linear-gradient(90deg,#5B2FCF var(--r),#191F28 var(--r));box-shadow:0 0 0 1.5px #fff}
-.mk.tg span{font-size:62cqh;line-height:1;font-weight:700;color:#fff;letter-spacing:-.02em}
+.mk.tg span{font-size:min(64cqh,30cqw);line-height:1;font-weight:700;color:#fff;letter-spacing:-.02em}
 .mk.tg.nq{background:#191F28}.mk.tg.nq span{color:#FFB020}
 .mk.tg:hover{box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.4)}
 .mk.tg.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
@@ -117,7 +117,7 @@ function defPos(site){const n=site.bld.length;return Object.fromEntries(site.bld
 function planImg(db,site){
  const pos=site.img.pos||(site.img.pos=defPos(site));
  return `<div class="pimg ${S.edit?"edit":""} ${S.hide?"off":""}" id="pimg"><img src="${site.img.src}" alt="${esc(site.name)} 배치도">
- ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `${p.length===4?`<button class="mk tg ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;width:${p[2]}%;height:${p[3]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><span>${esc(b.id)}</span></button>`:`<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}`}).join("")}
+ ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `${p.length===4?`<button class="mk tg ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;width:max(${(p[2]*1.35).toFixed(2)}%,52px);height:max(${(p[3]*1.35).toFixed(2)}%,24px);--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><span>${esc(b.id)}</span></button>`:`<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}`}).join("")}
  ${S.scan?`<div class="scan"><span class="spin"></span>배치도 읽는 중 · 10~20초</div>`:""}</div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
 function elev(db,site,b){
  const shipped=new Set(db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id).map(x=>x.fl));
