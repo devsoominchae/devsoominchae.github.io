@@ -176,9 +176,9 @@ function vResult(){const left=IDS.filter(i=>!S.done[i]).length;
  </div>
  <div class="card" style="padding:20px;margin-bottom:16px">
   <div class="row" style="justify-content:space-between;margin-bottom:14px"><div><b style="font-size:19px">층물량 · 알프레타이</b><div style="color:var(--muted);font-size:14px">101동 기준층 · 4층~47층 ${FLOORS}개 층 같은 평면</div></div><a class="btn" href="../site/?from=qto">현장 관리로 보내기 →</a></div>
-  <div class="tbl"><table style="min-width:420px"><thead><tr><th>규격 (벽 두께)</th><th class="n">층당</th><th class="n">${FLOORS}개 층 합계</th><th class="n">무게</th></tr></thead><tbody>
-  ${SPECS.map((t,i)=>`<tr><td><b style="font-weight:600">알프레타이 ${t}</b></td><td class="n"><b style="font-weight:600">${fmtN(PER[i])}개</b></td><td class="n">${fmtN(PER[i]*FLOORS)}개</td><td class="n" style="color:var(--muted)">${(PER[i]*FLOORS*({200:.42,250:.48,300:.55}[t])/1000).toFixed(1)}t</td></tr>`).join("")}
-  <tr><td><b>합계</b></td><td class="n"><b style="color:var(--p)">${fmtN(PER_SUM)}개</b></td><td class="n"><b>${fmtN(PER_SUM*FLOORS)}개</b></td><td class="n" style="color:var(--muted)">개당 0.42~0.55kg</td></tr>
+  <div class="tbl"><table style="min-width:420px"><thead><tr><th>규격 (벽 두께)</th><th class="n">층당</th><th class="n">${FLOORS}개 층 합계</th></tr></thead><tbody>
+  ${SPECS.map((t,i)=>`<tr><td><b style="font-weight:600">알프레타이 ${t}</b></td><td class="n"><b style="font-weight:600">${fmtN(PER[i])}개</b></td><td class="n">${fmtN(PER[i]*FLOORS)}개</td></tr>`).join("")}
+  <tr><td><b>합계</b></td><td class="n"><b style="color:var(--p)">${fmtN(PER_SUM)}개</b></td><td class="n"><b>${fmtN(PER_SUM*FLOORS)}개</b></td></tr>
   </tbody></table></div>
  </div>
  <div class="card"><div style="padding:18px 20px"><b style="font-size:19px">유닛별 물량</b></div><div class="tbl"><table>

@@ -94,7 +94,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2
 const $=id=>document.getElementById(id);
 const fmtN=n=>Math.round(n).toLocaleString("ko-KR");
 const SPECS=[200,250,300];
-const KG={200:.42,250:.48,300:.55};
 const LEAD=3; /* 발주 후 입고까지 일(근무일) */
 /* 샘플 현장 — 이름·위치는 가상 */
 const SITES=[
@@ -209,15 +208,15 @@ function render(){
  </div>
  <section class="card"><div class="ct"><b>재고 · 발주</b><span class="sub">입고까지 ${LEAD}일 · 진행 중인 동의 하루 사용량 기준</span></div><div class="tbl"><table>
   <thead><tr><th>규격 (벽 두께)</th><th class="n">현장 재고</th><th class="n">하루 사용</th><th class="n">버틸 수 있는 날</th><th>발주 시점</th><th class="n">권장 발주량</th><th></th></tr></thead>
-  <tbody>${plan.map(p=>`<tr><td><b style="font-weight:600">알프레타이 ${p.t}</b></td><td class="n">${fmtN(p.stock)}개</td><td class="n">${p.daily?fmtN(p.daily)+"개":"-"}</td><td class="n">${p.daily?Math.floor(p.cover)+"일":"-"}</td><td>${!p.daily?`<span class="badge ok">사용 안 함</span>`:p.st==="now"?`<span class="badge w">오늘 발주</span>`:p.st==="soon"?`<span class="badge w">${md(p.orderBy)}(${W[p.orderBy.getDay()]})까지</span>`:`<span class="badge ok">${md(p.orderBy)}(${W[p.orderBy.getDay()]})쯤</span>`}</td><td class="n">${p.qty?fmtN(p.qty)+"개 · "+(p.qty*KG[p.t]/1000).toFixed(1)+"t":"-"}</td><td>${p.qty&&p.st!=="ok"?`<button class="btn" data-order="${p.t}">발주</button>`:""}</td></tr>`).join("")}</tbody>
+  <tbody>${plan.map(p=>`<tr><td><b style="font-weight:600">알프레타이 ${p.t}</b></td><td class="n">${fmtN(p.stock)}개</td><td class="n">${p.daily?fmtN(p.daily)+"개":"-"}</td><td class="n">${p.daily?Math.floor(p.cover)+"일":"-"}</td><td>${!p.daily?`<span class="badge ok">사용 안 함</span>`:p.st==="now"?`<span class="badge w">오늘 발주</span>`:p.st==="soon"?`<span class="badge w">${md(p.orderBy)}(${W[p.orderBy.getDay()]})까지</span>`:`<span class="badge ok">${md(p.orderBy)}(${W[p.orderBy.getDay()]})쯤</span>`}</td><td class="n">${p.qty?fmtN(p.qty)+"개":"-"}</td><td>${p.qty&&p.st!=="ok"?`<button class="btn" data-order="${p.t}">발주</button>`:""}</td></tr>`).join("")}</tbody>
  </table></div></section>
  <section class="card"><div class="ct"><b>동별 층물량</b></div><div class="tbl"><table>
   <thead><tr><th>동</th><th class="n">진행</th><th class="n">층당</th><th class="n">출고 누계</th><th class="n">남은 물량</th><th>다음 출고</th></tr></thead>
   <tbody>${site.bld.map(x=>`<tr><td><b style="font-weight:600">${x.label||x.id+"동"}</b></td><td class="n">${doneFloors(x)} / ${floorsOf(x)}층</td><td class="n">${fmtN(perSum(x))}개</td><td class="n">${fmtN(doneFloors(x)*perSum(x))}개</td><td class="n">${fmtN((floorsOf(x)-doneFloors(x))*perSum(x))}개</td><td>${active(x)?`${x.cur}층 · ${md(nextD)}(${W[nextD.getDay()]})`:`<span class="badge ok">골조 끝</span>`}</td></tr>`).join("")}</tbody>
  </table></div></section>
- <section class="card"><div class="ct"><b>최근 출고</b><span class="sub">차량은 화물차 추천 기준</span></div><div class="tbl"><table>
-  <thead><tr><th>날짜</th><th>동 · 층</th><th class="n">알프레타이</th><th class="n">무게</th><th>차량</th></tr></thead>
-  <tbody>${sh.map(x=>{const kg=SPECS.reduce((a,t)=>a+x.b.per[t]*KG[t],0);return `<tr><td>${md(x.d)}(${W[x.d.getDay()]})</td><td>${x.b.id}동 ${x.fl}층</td><td class="n">${fmtN(x.n)}개</td><td class="n">${fmtN(kg)}kg</td><td>${kg<=1200?"1톤":kg<=1680?"1.4톤":"2.5톤"} · 다른 자재와 합적</td></tr>`}).join("")}</tbody>
+ <section class="card"><div class="ct"><b>최근 출고</b></div><div class="tbl"><table>
+  <thead><tr><th>날짜</th><th>동 · 층</th><th class="n">알프레타이</th><th class="n">규격별</th></tr></thead>
+  <tbody>${sh.map(x=>`<tr><td>${md(x.d)}(${W[x.d.getDay()]})</td><td>${x.b.id}동 ${x.fl}층</td><td class="n">${fmtN(x.n)}개</td><td class="n" style="color:var(--muted)">${SPECS.filter(t=>x.b.per[t]).map(t=>t+" · "+fmtN(x.b.per[t])).join(" / ")}</td></tr>`).join("")}</tbody>
  </table></div></section>
  <p class="demo">데모예요. 현장·동·수량은 모두 예시이고, 버튼을 눌러도 실제로 발주되지 않아요.</p>`;
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
