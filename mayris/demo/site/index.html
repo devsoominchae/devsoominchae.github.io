@@ -22,12 +22,13 @@
 .mk.nq{background:rgba(25,31,40,.86)}.mk.nq em{color:#FFB020;opacity:1}
 .mk:hover{z-index:2;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
 .mk.on{z-index:3;box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
-.mk.tg{padding:0;background:transparent;box-shadow:none;border-radius:6px;display:block}
-.mk.tg:hover{box-shadow:0 0 0 2px #fff}
+.mk.tg{padding:0;display:grid;place-items:center;container-type:size;border-radius:999px;background:linear-gradient(90deg,#5B2FCF var(--r),#191F28 var(--r));box-shadow:0 0 0 1.5px #fff}
+.mk.tg span{font-size:62cqh;line-height:1;font-weight:700;color:#fff;letter-spacing:-.02em}
+.mk.tg.nq{background:#191F28}.mk.tg.nq span{color:#FFB020}
+.mk.tg:hover{box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.4)}
 .mk.tg.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
-.mk.tg .pc{position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);padding:0 4px;border-radius:4px;background:rgba(25,31,40,.82);color:#fff;font-size:9px;line-height:13px;font-weight:700}
-.mk.tg .pc:empty{width:6px;height:6px;padding:0;border-radius:50%;background:#FFB020;box-shadow:0 0 0 1.5px #fff}
-.mk.tg.on .pc{background:#5B2FCF}
+.pimg.off .mk{background:transparent!important;box-shadow:none;outline:0}.pimg.off .mk>*{visibility:hidden}
+.pimg.off .mk.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
 .pimg.edit .mk{cursor:grab;outline:1.5px dashed #fff;outline-offset:2px}
 .pimg.edit .mk:active{cursor:grabbing}
 .scan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
@@ -88,11 +89,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("hdr").innerHTML=M.header("site");
 const qs=new URLSearchParams(location.search);
-const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false,edit:false,scan:false,del:false};
+const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false,edit:false,scan:false,del:false,hide:false};
 if(S.applied){const db=M.load();const i=db.sites[S.site].bld.findIndex(x=>x.id===S.applied);if(i>=0)S.b=i}
 const SLOTS={apt:[[250,175,45,92],[470,175,45,92],[220,365,45,64],[500,370,0,64],[365,395,0,52],[620,300,0,52]],one:[[360,250,0,92],[190,250,0,64],[540,360,0,64],[190,390,0,52]]};
 const ic=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={up:"M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",move:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3",del:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"};
+const I={eye:"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6",eyeoff:"M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2",up:"M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",move:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3",del:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"};
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,Math.max(2600,t.length*90))}
 const name=b=>b.id+"동"+(b.label?" · "+b.label:"");
 const pct=(db,site,b)=>Math.round(M.doneFloors(db,site,b)/floorsOf(b)*100);
@@ -115,8 +116,8 @@ function planSvg(db,site){
 function defPos(site){const n=site.bld.length;return Object.fromEntries(site.bld.map((b,i)=>[b.id,[Math.round((i+1)/(n+1)*1000)/10,50]]))}
 function planImg(db,site){
  const pos=site.img.pos||(site.img.pos=defPos(site));
- return `<div class="pimg ${S.edit?"edit":""}" id="pimg"><img src="${site.img.src}" alt="${esc(site.name)} 배치도">
- ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `${p.length===4?`<button class="mk tg ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;width:${p[2]+.6}%;height:${p[3]+.8}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><span class="pc">${b.per?r+"%":""}</span></button>`:`<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}`}).join("")}
+ return `<div class="pimg ${S.edit?"edit":""} ${S.hide?"off":""}" id="pimg"><img src="${site.img.src}" alt="${esc(site.name)} 배치도">
+ ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `${p.length===4?`<button class="mk tg ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;width:${p[2]}%;height:${p[3]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><span>${esc(b.id)}</span></button>`:`<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}`}).join("")}
  ${S.scan?`<div class="scan"><span class="spin"></span>동 찾는 중</div>`:""}</div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
 function elev(db,site,b){
  const shipped=new Set(db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id).map(x=>x.fl));
@@ -185,7 +186,7 @@ function render(){
     </div></div>
   </section>
   <section class="card plan ${site.img?"wide":""}"><div class="ct"><b>배치도</b><div class="tools">
-   ${site.img?`<button class="ib ${S.edit?"on":""}" id="edit" title="동 위치 옮기기" aria-label="동 위치 옮기기" aria-pressed="${S.edit}">${ic(I.move)}</button><button class="ib" id="up" title="배치도 바꾸기" aria-label="배치도 바꾸기">${ic(I.up)}</button><button class="ib" id="rm" title="배치도 지우기" aria-label="배치도 지우기">${ic(I.del)}</button>`
+   ${site.img?`<button class="ib" id="hide" title="${S.hide?"동 표시 보이기":"동 표시 숨기기"}" aria-label="${S.hide?"동 표시 보이기":"동 표시 숨기기"}" aria-pressed="${S.hide}">${ic(S.hide?I.eyeoff:I.eye)}</button><button class="ib ${S.edit?"on":""}" id="edit" title="동 위치 옮기기" aria-label="동 위치 옮기기" aria-pressed="${S.edit}">${ic(I.move)}</button><button class="ib" id="up" title="배치도 바꾸기" aria-label="배치도 바꾸기">${ic(I.up)}</button><button class="ib" id="rm" title="배치도 지우기" aria-label="배치도 지우기">${ic(I.del)}</button>`
    :`<button class="btn sec" id="up">${ic(I.up)}배치도 올리기</button>`}
    <input type="file" id="file" accept="image/*" hidden></div></div>
    ${site.img?planImg(db,site):planSvg(db,site)}</section>
@@ -221,26 +222,29 @@ async function ocrWorker(){
  await w.setParameters({tessedit_char_whitelist:"0123456789",tessedit_pageseg_mode:"7"});
  return w}
 /* 박스 안의 밝은 무채색 글씨만 검정으로 바꿔 숫자를 읽어요 */
-async function readNum(w,cv,t){
+async function readNum(w,cv,t,force){
  const s=Math.max(2,Math.min(8,100/t.h)),pad=24,c=document.createElement("canvas");c.width=Math.round(t.w*s)+pad*2;c.height=Math.round(t.h*s)+pad*2;const x=c.getContext("2d");
  x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(cv,t.x0,t.y0,t.w,t.h,pad,pad,t.w*s,t.h*s);
  const im=x.getImageData(0,0,c.width,c.height),a=im.data;
- for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],l=r*.3+g*.59+b*.11,txt=l>160&&Math.max(r,g,b)-Math.min(r,g,b)<80;a[i]=a[i+1]=a[i+2]=txt?0:255}
+ /* 바탕이 밝으면 어두운 글씨, 어두우면 밝은 글씨를 검정으로 */
+ const ls=new Float32Array(a.length/4),ins=[];for(let i=0,j=0;i<a.length;i+=4,j++){ls[j]=a[i]*.3+a[i+1]*.59+a[i+2]*.11;const xx=j%c.width,yy=(j/c.width)|0;if(xx>pad&&xx<c.width-pad&&yy>pad&&yy<c.height-pad)ins.push(ls[j])}
+ ins.sort((p,q)=>p-q);const med=ins[ins.length>>1]||0;let cd=0,cb=0;for(const v of ins){if(v<med-50)cd++;else if(v>med+50)cb++}const dark=force===undefined?cd>=cb:force;
+ for(let i=0,j=0;i<a.length;i+=4,j++){const r=a[i],g=a[i+1],b=a[i+2],l=ls[j],xx=j%c.width,yy=(j/c.width)|0,inb=xx>pad&&xx<c.width-pad&&yy>pad&&yy<c.height-pad,txt=!inb?false:force===false?(l>160&&Math.max(r,g,b)-Math.min(r,g,b)<80):dark?l<med-50:l>med+50;a[i]=a[i+1]=a[i+2]=txt?0:255}
  x.putImageData(im,0,0);
  const {data}=await w.recognize(c);return{txt:data.text.replace(/\D/g,""),c:data.confidence}}
 async function placeTags(w,cv,bld){
  const tags=findTags(cv),ids=bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
- for(const t of tags){const r=await readNum(w,cv,t),hit=ids.find(z=>r.txt.startsWith(z.id));
+ for(const t of tags){let r=await readNum(w,cv,t),hit=ids.find(z=>r.txt.startsWith(z.id));if(!hit){r=await readNum(w,cv,t,false);hit=ids.find(z=>r.txt.startsWith(z.id))}if(!hit){r=await readNum(w,cv,t,true);hit=ids.find(z=>r.txt.startsWith(z.id))}
   if(hit&&(!found[hit.b.id]||found[hit.b.id].c<r.c))found[hit.b.id]={c:r.c,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10,Math.round(t.w/cv.width*1000)/10,Math.round(t.h/cv.height*1000)/10]}}
  return Object.fromEntries(Object.entries(found).map(([k,v])=>[k,v.p]))}
 /* 동호수배치도 읽기: 회색 "101동" 띠 → 그 위 평형 줄의 세로 구분선으로 라인 수 → 칸 높이로 층수 */
 async function readTable(w,cv){
  const W=cv.width,H=cv.height,N=W*H,d=cv.getContext("2d").getImageData(0,0,W,H).data,L=new Float32Array(N),C=new Uint8Array(N),G=new Uint8Array(N),k=W/1200;
- for(let i=0;i<N;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g,b),sa=mx-Math.min(r,g,b),l=r*.3+g*.59+b*.11;L[i]=l;C[i]=sa>45&&l>60?1:0;G[i]=l>35&&l<100&&sa<25?1:0}
+ for(let i=0;i<N;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g,b),sa=mx-Math.min(r,g,b),l=r*.3+g*.59+b*.11;L[i]=l;C[i]=sa>45&&l>60?1:0;G[i]=(l>35&&l<100&&sa<25)||(l>150&&l<222&&sa<14)?1:0}
  const seen=new Uint8Array(N),st=new Int32Array(N),bars=[];
- for(let p=0;p<N;p++){if(!G[p]||seen[p])continue;let t=0,n=0,x0=W,y0=H,x1=0,y1=0;st[t++]=p;seen[p]=1;
+ for(let p=0;p<N;p++){if(!G[p]||seen[p])continue;const L0=L[p];let t=0,n=0,x0=W,y0=H,x1=0,y1=0;st[t++]=p;seen[p]=1;
   while(t){const q=st[--t],x=q%W,y=(q-x)/W;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
-   for(const r of [x>0?q-1:-1,x<W-1?q+1:-1,y>0?q-W:-1,y<H-1?q+W:-1])if(r>=0&&G[r]&&!seen[r]){seen[r]=1;st[t++]=r}}
+   for(const r of [x>0?q-1:-1,x<W-1?q+1:-1,y>0?q-W:-1,y<H-1?q+W:-1])if(r>=0&&G[r]&&!seen[r]&&Math.abs(L[r]-L0)<40){seen[r]=1;st[t++]=r}}
   const w2=x1-x0+1,h=y1-y0+1;if(h>=8*k&&h<=45*k&&w2>=50*k&&w2/h>2.5&&n/(w2*h)>.6)bars.push({x0,y0,w:w2,h})}
  const rowC=(y,a,b)=>{let s=0;for(let x=a;x<b;x++)s+=C[y*W+x];return s/Math.max(1,b-a)};
  const dv=(y,x)=>L[y*W+x]<Math.min(L[y*W+x-2],L[y*W+x+2])-15,dh=(y,x)=>L[y*W+x]<Math.min(L[(y-2)*W+x],L[(y+2)*W+x])-15;
@@ -257,12 +261,20 @@ async function readTable(w,cv){
   if(!bands.length||bands.length>12)continue;
   /* 표 맨 아래 줄과 줄마다 맨 위 */
   y=tt-1;while(y>0&&rowC(y,x0,x1)<.15)y--;const gb=y;if(tt-gb>80*k)continue;
-  const tops=bands.map(([a,b])=>{let yy=gb,gap=0,top=gb;while(yy>0){if(rowC(yy,a,b)>.4){top=yy;gap=0}else if(++gap>40*k)break;yy--}return top});
+  /* 표 전체 폭이 비는 곳(제목과의 간격)에서 멈춰요 */
+  let tT=gb;{let yy=gb,e=0;while(yy>0){if(rowC(yy,x0,x1)>.03){tT=yy;e=0}else if(++e>6*k)break;yy--}}
+  const tops=bands.map(([a,b])=>{let yy=gb,gap=0,top=gb;while(yy>=tT){if(rowC(yy,a,b)>.4){top=yy;gap=0}else if(++gap>40*k)break;yy--}return top});
   const [a0,b0]=bands[tops.indexOf(Math.min(...tops))],hs=[];for(let yy=Math.max(2,Math.min(...tops));yy<=Math.min(H-3,gb);yy++){let c=0;for(let x=a0;x<b0;x++)c+=dh(yy,x);hs.push(c/(b0-a0))}
-  const rs=peaks(hs,.5),df=rs.slice(1).map((v,i)=>v-rs[i]).sort((p,q)=>p-q),per=df.length>2?df[df.length>>1]:16*k;
-  /* 줄마다 꼭대기 층, 그리고 그 아래 색이 없는 칸(X)은 세대 없는 칸 */
-  const lt=tops.map(t=>Math.round((gb-t+1)/per)),top=Math.max(...lt);if(top<3||top>80)continue;
-  const voids={};bands.forEach(([a,b],li)=>{for(let f=1;f<lt[li];f++){const yc=Math.round(gb-(f-.5)*per);let c=0;for(let yy=yc-2;yy<=yc+2;yy++)c+=rowC(yy,a,b);if(c/5<.4)(voids[li]=voids[li]||[]).push(f)}});
+  const rs=peaks(hs,.5),df=rs.slice(1).map((v,i)=>v-rs[i]).sort((p,q)=>p-q),md=df.length>2?df[df.length>>1]:16*k,ok=df.filter(v=>Math.abs(v-md)<md*.3),pm=ok.length?ok.reduce((p,q)=>p+q,0)/ok.length:md;
+  const span=rs.length>3?rs[rs.length-1]-rs[0]:0,per=span?span/Math.max(1,Math.round(span/pm)):pm,tmin=Math.min(...tops);
+  /* 색칸 아래에 테두리로 이어진 흰 줄(필로티·경로당 등)이 있으면 층으로 더 세요. 1호·2호 줄처럼 띄어져 있으면 안 세요 */
+  const ex=[x0,...inner,x1],edgeAt=y=>ex.some(e=>{for(let x=Math.max(2,e-2);x<=Math.min(W-3,e+2);x++){const v=L[y*W+x];if(v<Math.min(L[y*W+x-2]||255,L[y*W+x+2]||255)-15||v<120)return true}return false});
+  let extra=0,yb=gb;while(extra<3){const y1=Math.round(yb+per*.25),y2=Math.round(yb+per*.75);if(y2>=tt-2)break;let ok=true;for(let yy=y1;yy<=y2;yy++)if(!edgeAt(yy)){ok=false;break}if(!ok||rowC(Math.round(yb+per*.5),x0,x1)>.4)break;extra++;yb+=per}
+  const topF=Math.round((gb-tmin+1)/per)+extra;
+  /* 줄마다 꼭대기 층, 그 아래 색이 없는 칸(X·필로티)은 세대 없는 칸 */
+  const lt=tops.map(t=>topF-Math.round((t-tmin)/per)),top=Math.max(...lt);if(top<3||top>80)continue;
+  const yOf=f=>Math.round(tmin+(topF-f+.5)*per);
+  const voids={};bands.forEach(([a,b],li)=>{for(let f=1;f<lt[li];f++){const yc=yOf(f);let c=0;for(let yy=yc-2;yy<=yc+2;yy++)c+=rowC(yy,a,b);if(c/5<.4)(voids[li]=voids[li]||[]).push(f)}});
   const r=await readNum(w,cv,bar);if(r.txt.length<2||r.txt.length>4)continue;
   const id=r.txt.length===4&&/^\d{3}[58]$/.test(r.txt)?r.txt.slice(0,3):r.txt.slice(0,3);
   if(!out.some(o=>o.id===id))out.push({id,lines:bands.length,top,tops:lt,voids})}
@@ -300,6 +312,7 @@ function bind(db,site,b){
  const fs=$("from");if(fs)fs.onchange=()=>{b.from=+fs.value;M.save();S.pick=null;render();toast(`${b.id}동 갱폼을 ${b.from}층부터 시작해요`)};
  $("file").onchange=e=>{const f=e.target.files[0];if(f)loadImage(f,site)};
  on("edit",()=>{S.edit=!S.edit;render()});
+ on("hide",()=>{S.hide=!S.hide;render()});
  on("rm",()=>{delete site.img;S.edit=false;M.save();render();toast("올린 배치도를 지웠어요")});
  on("ship",()=>{const f=S.pick;M.ship(db,site,b,f,iso(today));const n=M.cur(db,site,b);S.pick=n<=b.top?n:f;render();toast(`${b.id}동 ${f}층 출고 · 재고에서 빠졌어요`)});
  on("unship",()=>{const o=M.outOf(db,site,b,S.pick);db.ledger=db.ledger.filter(x=>x!==o);M.save();render();toast(`${b.id}동 ${S.pick}층 출고를 취소했어요`)});
