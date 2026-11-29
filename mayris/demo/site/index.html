@@ -207,8 +207,8 @@ function render(){
   </section>
  </div>
  <section class="card"><div class="ct"><b>재고 · 발주</b><span class="sub">입고까지 ${LEAD}일 · 진행 중인 동의 하루 사용량 기준</span></div><div class="tbl"><table>
-  <thead><tr><th>규격 (벽 두께)</th><th class="n">현장 재고</th><th class="n">하루 사용</th><th class="n">버틸 수 있는 날</th><th>발주 시점</th><th class="n">권장 발주량</th><th></th></tr></thead>
-  <tbody>${plan.map(p=>`<tr><td><b style="font-weight:600">알프레타이 ${p.t}</b></td><td class="n">${fmtN(p.stock)}개</td><td class="n">${p.daily?fmtN(p.daily)+"개":"-"}</td><td class="n">${p.daily?Math.floor(p.cover)+"일":"-"}</td><td>${!p.daily?`<span class="badge ok">사용 안 함</span>`:p.st==="now"?`<span class="badge w">오늘 발주</span>`:p.st==="soon"?`<span class="badge w">${md(p.orderBy)}(${W[p.orderBy.getDay()]})까지</span>`:`<span class="badge ok">${md(p.orderBy)}(${W[p.orderBy.getDay()]})쯤</span>`}</td><td class="n">${p.qty?fmtN(p.qty)+"개":"-"}</td><td>${p.qty&&p.st!=="ok"?`<button class="btn" data-order="${p.t}">발주</button>`:""}</td></tr>`).join("")}</tbody>
+  <thead><tr><th>규격 (벽 두께)</th><th class="n">현장 재고</th><th class="n">하루 사용</th><th class="n">버틸 수 있는 날</th><th>발주 시점</th><th class="n">권장 발주량</th></tr></thead>
+  <tbody>${plan.map(p=>`<tr><td><b style="font-weight:600">알프레타이 ${p.t}</b></td><td class="n">${fmtN(p.stock)}개</td><td class="n">${p.daily?fmtN(p.daily)+"개":"-"}</td><td class="n">${p.daily?Math.floor(p.cover)+"일":"-"}</td><td>${!p.daily?`<span class="badge ok">사용 안 함</span>`:p.st==="now"?`<span class="badge w">오늘 발주</span>`:p.st==="soon"?`<span class="badge w">${md(p.orderBy)}(${W[p.orderBy.getDay()]})까지</span>`:`<span class="badge ok">${md(p.orderBy)}(${W[p.orderBy.getDay()]})쯤</span>`}</td><td class="n">${p.qty?fmtN(p.qty)+"개":"-"}</td></tr>`).join("")}</tbody>
  </table></div></section>
  <section class="card"><div class="ct"><b>동별 층물량</b></div><div class="tbl"><table>
   <thead><tr><th>동</th><th class="n">진행</th><th class="n">층당</th><th class="n">출고 누계</th><th class="n">남은 물량</th><th>다음 출고</th></tr></thead>
@@ -218,13 +218,12 @@ function render(){
   <thead><tr><th>날짜</th><th>동 · 층</th><th class="n">알프레타이</th><th class="n">규격별</th></tr></thead>
   <tbody>${sh.map(x=>`<tr><td>${md(x.d)}(${W[x.d.getDay()]})</td><td>${x.b.id}동 ${x.fl}층</td><td class="n">${fmtN(x.n)}개</td><td class="n" style="color:var(--muted)">${SPECS.filter(t=>x.b.per[t]).map(t=>t+" · "+fmtN(x.b.per[t])).join(" / ")}</td></tr>`).join("")}</tbody>
  </table></div></section>
- <p class="demo">데모예요. 현장·동·수량은 모두 예시이고, 버튼을 눌러도 실제로 발주되지 않아요.</p>`;
+ <p class="demo">데모예요. 현장·동·수량은 모두 예시예요.</p>`;
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on("xb",()=>{S.fromQto=false;render()});
  document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.site=+x.dataset.site;S.b=0;S.pick=null;render()});
  document.querySelectorAll(".bld").forEach(g=>{const go=()=>{S.b=+g.dataset.b;S.pick=null;render()};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
  document.querySelectorAll("[data-f]").forEach(r=>r.onclick=()=>{S.pick=+r.dataset.f;render()});
- document.querySelectorAll("[data-order]").forEach(x=>x.onclick=()=>{const t=+x.dataset.order,p=plan.find(q=>q.t===t);site.stock[t]+=p.qty;toast(`알프레타이 ${t} ${fmtN(p.qty)}개 발주했어요 (데모라 바로 재고에 더했어요)`);render()});
 }
 render();
 }
