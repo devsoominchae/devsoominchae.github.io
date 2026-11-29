@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mayris 입출고·재고 데모</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+/* 3단계 입출고·재고 — 규격별 재고와 발주 시점이 주인공, 아래에서 입고·출고를 적고 기록을 봄 */
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.spec{padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.spec .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.spec .top span{font-weight:600;color:var(--sub)}
+.spec b.q{font-size:34px;line-height:1.15;font-variant-numeric:tabular-nums}
+.spec b.q i{font-style:normal;font-size:16px;color:var(--muted);margin-left:3px}
+.spec.w{box-shadow:var(--shadow),inset 0 0 0 2px var(--warns)}
+.spec.w b.q{color:var(--warn)}
+.meter{height:8px;border-radius:99px;background:var(--fill);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--p);border-radius:99px}
+.spec.w .meter i{background:#E8913A}
+.spec small{color:var(--muted);font-size:13px}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px}
+.forms .form{grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr))}
+.forms .full{grid-column:1/-1}
+.auto{grid-column:1/-1;background:var(--sunken);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--sub)}
+.auto b{color:var(--ink)}
+.filters{display:flex;gap:6px}
+.filters button{border:0;font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:0 12px;border-radius:999px;background:var(--sunken);color:var(--sub);cursor:pointer}
+.filters button.on{background:var(--ink);color:#fff}
+td.in{color:var(--pos)}td.out{color:var(--ink)}
+tr.new td{background:var(--ps)}
+.more{display:flex;justify-content:center;padding:14px}
+.undo{border:0;background:none;font:inherit;font-size:13px;color:var(--p);text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mark" viewBox="-12 -12 624 372.7"><path d="M481.8 85.2C475.1 85.5 468.3 86.5 461.7 88.0C455.2 89.4 448.7 91.5 442.5 93.9C436.2 96.3 430.1 99.2 424.2 102.4C418.4 105.7 412.6 109.4 407.1 113.5C401.7 117.5 396.3 122.0 391.3 126.7C386.3 131.5 381.6 136.6 377.2 141.9C372.8 147.2 368.6 152.7 364.9 158.4C361.1 164.1 357.4 170.2 354.8 175.9C352.2 181.6 350.1 187.7 349.4 192.6C348.8 197.5 349.1 202.2 351.1 205.2C353.0 208.1 356.9 209.7 361.2 210.1C365.5 210.6 371.3 209.3 377.0 207.9C382.7 206.6 389.3 204.0 395.7 202.1C402.1 200.3 408.5 198.2 415.2 196.6C421.8 195.1 428.6 194.0 435.4 193.0C442.3 192.1 449.3 191.6 456.3 190.9C463.2 190.1 470.3 189.7 477.1 188.7C484.0 187.8 490.9 186.8 497.4 185.0C503.9 183.3 510.3 181.1 516.1 178.2C521.9 175.2 527.6 171.6 532.2 167.3C536.8 163.0 541.1 157.8 543.9 152.4C546.7 147.0 548.6 140.8 549.0 134.9C549.4 129.1 548.5 122.7 546.4 117.2C544.3 111.7 540.7 106.4 536.4 102.1C532.1 97.8 526.6 94.2 520.8 91.5C515.1 88.9 508.5 87.1 502.0 86.0C495.5 85.0 488.5 84.8 481.8 85.2Z" fill="#A374EF"/><path d="M97.5 86.0C91.0 87.0 84.4 88.7 78.6 91.4C72.9 94.0 67.2 97.6 62.9 101.9C58.7 106.2 55.0 111.6 52.9 117.1C50.8 122.6 49.8 129.0 50.2 134.9C50.7 140.8 52.6 147.0 55.4 152.5C58.2 157.9 62.5 163.1 67.1 167.4C71.8 171.7 77.5 175.3 83.3 178.2C89.2 181.2 95.6 183.3 102.2 185.1C108.7 186.8 115.6 187.8 122.5 188.7C129.4 189.7 136.5 190.1 143.5 190.8C150.5 191.5 157.6 192.0 164.5 192.9C171.4 193.8 178.2 194.9 184.9 196.5C191.5 198.0 198.0 200.1 204.4 202.0C210.8 203.9 217.4 206.5 223.2 207.9C229.0 209.2 234.7 210.6 239.1 210.1C243.4 209.7 247.3 208.1 249.3 205.1C251.3 202.2 251.6 197.4 251.0 192.5C250.4 187.7 248.3 181.5 245.7 175.8C243.1 170.1 239.3 163.9 235.6 158.2C231.9 152.5 227.7 146.9 223.2 141.6C218.8 136.3 214.0 131.2 209.0 126.4C204.0 121.7 198.6 117.2 193.1 113.2C187.6 109.1 181.8 105.5 175.9 102.3C169.9 99.1 163.8 96.3 157.5 94.0C151.2 91.6 144.6 89.6 138.0 88.2C131.4 86.7 124.6 85.6 117.8 85.3C111.1 84.9 104.1 85.0 97.5 86.0Z" fill="#A374EF"/><path d="M134.4 210.4C127.6 210.5 120.8 211.1 114.2 212.0C107.5 212.9 100.9 214.2 94.5 215.8C88.1 217.5 81.8 219.5 75.7 221.9C69.6 224.3 63.5 227.0 57.8 230.2C52.0 233.4 46.4 237.0 41.2 241.1C36.0 245.1 30.9 249.7 26.6 254.5C22.2 259.4 18.1 264.8 14.9 270.4C11.7 276.0 9.0 282.1 7.6 288.1C6.1 294.1 5.5 300.5 6.2 306.3C6.9 312.1 8.8 318.1 11.8 322.9C14.8 327.7 19.2 332.1 24.0 335.4C28.9 338.6 34.9 340.9 40.9 342.3C46.9 343.7 53.6 344.0 60.1 343.7C66.5 343.5 73.1 342.3 79.5 340.8C85.8 339.2 92.1 337.0 98.1 334.4C104.1 331.8 109.9 328.6 115.6 325.2C121.3 321.8 126.8 317.8 132.2 313.8C137.7 309.8 142.9 305.3 148.3 301.1C153.7 297.0 159.0 292.5 164.6 288.9C170.2 285.4 175.9 281.8 181.7 279.7C187.5 277.6 193.7 276.2 199.4 276.3C205.1 276.3 210.9 277.8 216.0 280.3C221.1 282.8 225.7 287.0 229.9 291.4C234.2 295.7 237.7 301.4 241.6 306.5C245.5 311.6 249.1 317.2 253.4 321.9C257.8 326.6 262.4 331.1 267.7 334.4C272.9 337.8 278.8 340.5 284.7 342.1C290.7 343.7 297.2 344.3 303.3 344.0C309.4 343.6 315.8 342.1 321.6 339.8C327.3 337.5 332.8 334.1 337.8 330.1C342.7 326.2 347.0 321.1 351.2 316.2C355.3 311.3 358.8 305.5 362.9 300.6C366.9 295.7 370.8 290.4 375.4 286.7C380.0 282.9 385.1 279.8 390.5 278.2C395.9 276.6 401.9 276.3 407.7 277.1C413.5 277.9 419.6 280.3 425.3 283.1C431.0 285.9 436.5 289.9 442.0 293.8C447.5 297.8 452.7 302.4 458.1 306.6C463.4 310.8 468.7 315.2 474.2 319.1C479.8 322.9 485.4 326.6 491.2 329.7C497.0 332.8 503.0 335.6 509.2 337.7C515.3 339.9 521.8 341.7 528.2 342.6C534.6 343.6 541.3 344.2 547.7 343.7C554.0 343.2 560.5 342.0 566.1 339.7C571.7 337.5 577.2 334.2 581.4 330.2C585.5 326.2 589.0 321.0 591.0 315.7C593.1 310.3 594.0 304.0 593.8 298.1C593.6 292.1 592.1 285.7 589.9 279.8C587.7 274.0 584.3 268.2 580.5 262.9C576.7 257.6 572.1 252.6 567.3 248.1C562.5 243.6 557.1 239.5 551.6 235.9C546.0 232.2 540.2 229.1 534.2 226.3C528.3 223.5 522.2 221.1 515.9 219.1C509.6 217.0 503.2 215.4 496.6 214.0C490.1 212.7 483.4 211.8 476.7 211.2C470.0 210.6 463.1 210.3 456.4 210.5C449.6 210.7 442.8 211.3 436.2 212.2C429.5 213.1 422.9 214.4 416.5 216.0C410.1 217.6 403.8 219.7 397.6 222.0C391.5 224.4 385.5 227.0 379.6 230.1C373.8 233.2 368.2 236.7 362.6 240.5C357.1 244.2 351.7 248.6 346.3 252.7C340.9 256.7 335.6 261.4 330.1 264.9C324.6 268.4 319.0 271.8 313.3 273.6C307.6 275.4 301.7 276.2 296.0 275.6C290.2 275.0 284.4 272.8 278.9 270.1C273.3 267.4 267.9 263.2 262.5 259.3C257.1 255.5 251.8 250.9 246.4 247.0C240.9 243.0 235.5 239.1 229.8 235.6C224.1 232.2 218.3 229.1 212.3 226.4C206.3 223.6 200.2 221.2 193.9 219.2C187.7 217.1 181.2 215.4 174.7 214.1C168.2 212.8 161.5 211.7 154.8 211.1C148.0 210.5 141.2 210.3 134.4 210.4Z" fill="#5B2FCF"/><path d="M298.4 8.6C292.9 9.0 287.1 11.1 281.8 13.9C276.5 16.7 271.2 21.1 266.4 25.6C261.6 30.1 257.0 35.5 252.9 40.9C248.9 46.2 245.1 51.9 242.0 57.7C239.0 63.6 236.3 69.7 234.6 75.8C232.8 82.0 231.8 88.4 231.7 94.7C231.7 101.0 232.6 107.5 234.3 113.6C235.9 119.8 238.7 125.8 241.5 131.6C244.4 137.5 248.1 143.2 251.6 148.9C255.0 154.6 258.8 160.2 262.3 165.9C265.8 171.6 269.0 177.6 272.6 182.9C276.2 188.2 279.8 193.8 283.7 197.7C287.5 201.6 291.7 205.0 295.8 206.2C300.0 207.3 304.7 206.7 308.8 204.7C312.9 202.7 316.8 198.5 320.5 194.1C324.3 189.6 327.7 183.7 331.3 178.2C334.8 172.8 338.1 166.8 341.7 161.1C345.2 155.4 349.0 149.9 352.4 144.1C355.7 138.4 359.3 132.7 361.9 126.7C364.5 120.8 366.9 114.7 368.1 108.5C369.3 102.3 369.8 95.9 369.3 89.6C368.8 83.4 367.2 77.1 365.1 71.0C363.0 64.9 360.0 58.9 356.6 53.2C353.3 47.5 349.3 41.9 345.0 36.7C340.8 31.5 336.0 26.3 331.1 22.1C326.1 17.9 320.7 14.1 315.3 11.8C309.9 9.6 304.0 8.3 298.4 8.6Z" fill="#5B2FCF"/></symbol></defs></svg>
+<div id="hdr"></div>
+<main id="app"></main>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="../shared/store.js"></script>
+<script>
+{
+const M=window.MAYRIS,{SPECS,md,wd,fmtN,iso,today,perSum,LEAD}=M;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("hdr").innerHTML=M.header("stock");
+const S={site:M.siteIdx(),filter:"all",show:20,outB:null};
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+const sgn=(x,t)=>{const v=x.q[t]||0;if(!v)return"-";return(x.type==="in"?"+":"−")+fmtN(v)};
+function render(){
+ const db=M.load(),site=db.sites[S.site],plan=M.stockPlan(db,site);
+ const ready=site.bld.filter(b=>b.per&&M.active(db,site,b));
+ const noPer=site.bld.filter(b=>!b.per);
+ if(!ready.find(b=>b.id===S.outB))S.outB=ready[0]?ready[0].id:null;
+ const ob=ready.find(b=>b.id===S.outB),of=ob?M.cur(db,site,ob):null;
+ const L=db.ledger.filter(x=>x.site===site.id&&(S.filter==="all"||x.type===S.filter)).slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.t||0)-(a.t||0));
+ const maxCover=Math.max(...plan.filter(p=>p.daily).map(p=>p.cover),10);
+ $("app").innerHTML=`
+ <div class="sites">${db.sites.map((x,i)=>`<button class="${i===S.site?"on":""}" data-site="${i}">${esc(x.name)}</button>`).join("")}</div>
+ <div><h1>입출고 · 재고</h1><div class="sub">${esc(site.name)} · 알프레타이 · 입고까지 ${LEAD}일 기준</div></div>
+ ${noPer.length?`<div class="banner" style="background:var(--warns);color:var(--warn)"><div><b>${noPer.map(b=>b.id+"동").join(", ")}은 아직 물량 산출 전이에요</b><small>산출해야 출고할 층물량이 정해져요</small></div><a class="btn" href="../qto/?bld=${encodeURIComponent(noPer[0].id)}">2. 물량 산출</a></div>`:""}
+ <div class="specs">${plan.map(p=>{const w=p.st==="now"||p.st==="soon";return `<div class="card spec ${w?"w":""}">
+  <div class="top"><span>알프레타이 ${p.t}</span>${!p.daily?`<span class="badge g">사용 안 함</span>`:p.st==="now"?`<span class="badge w">오늘 발주</span>`:p.st==="soon"?`<span class="badge w">${md(p.orderBy)}(${wd(p.orderBy)})까지 발주</span>`:`<span class="badge ok">${md(p.orderBy)}쯤 발주</span>`}</div>
+  <b class="q">${fmtN(p.stock)}<i>개</i></b>
+  ${p.daily?`<div class="meter" title="버틸 수 있는 날"><i style="width:${Math.min(100,p.cover/maxCover*100)}%"></i></div><small>하루 ${fmtN(p.daily)}개 사용 · ${Math.floor(p.cover)}일 버텨요${p.qty?` · 권장 발주 ${fmtN(p.qty)}개`:""}</small>`:`<small>출고 중인 동에서 쓰지 않아요</small>`}
+ </div>`}).join("")}</div>
+ <div class="forms">
+  <section class="card"><div class="ct"><b>입고 등록</b><span class="sub">공장·거래처에서 들어온 수량</span></div>
+   <form class="form" id="fin">
+    <label>날짜<input type="date" name="date" value="${iso(today)}" required></label>
+    ${SPECS.map(t=>`<label>${t}<input type="number" name="q${t}" min="0" step="10" placeholder="0" value="${plan.find(p=>p.t===t).qty||""}"></label>`).join("")}
+    <label class="full">거래처 · 메모<input name="memo" placeholder="예: 대성금속 입고" maxlength="30" value="대성금속 입고"></label>
+    <button class="btn lg full">입고 등록</button>
+   </form></section>
+  <section class="card"><div class="ct"><b>출고 등록</b><span class="sub">동·층을 고르면 층물량이 자동으로 들어가요</span></div>
+   ${ready.length?`<form class="form" id="fout">
+    <label>날짜<input type="date" name="date" value="${iso(today)}" required></label>
+    <label>동<select name="bld" id="ob">${ready.map(b=>`<option value="${esc(b.id)}" ${b.id===S.outB?"selected":""}>${esc(b.id)}동</option>`).join("")}</select></label>
+    <label>층<input type="number" name="fl" value="${of}" readonly aria-readonly="true"></label>
+    <div class="auto">${esc(ob.id)}동 ${of}층 층물량 · ${SPECS.filter(t=>ob.per[t]).map(t=>`${t} <b>${fmtN(ob.per[t])}</b>`).join(" / ")} = <b>${fmtN(perSum(ob))}개</b>${SPECS.some(t=>ob.per[t]>(plan.find(p=>p.t===t).stock))?` · <span style="color:var(--warn);font-weight:600">재고가 모자란 규격이 있어요</span>`:""}</div>
+    <button class="btn lg full">${of}층 출고 등록</button>
+   </form>`:`<div class="form"><div class="auto">출고할 동이 없어요. ${noPer.length?"먼저 물량을 산출해 주세요.":"모든 동 골조가 끝났어요."}</div></div>`}
+  </section>
+ </div>
+ <section class="card"><div class="ct"><b>입출고 기록</b><div class="filters">${[["all","전체"],["in","입고"],["out","출고"]].map(([k,l])=>`<button data-filter="${k}" class="${S.filter===k?"on":""}">${l}</button>`).join("")}</div></div>
+  <div class="tbl"><table><thead><tr><th>날짜</th><th>구분</th><th>내용</th>${SPECS.map(t=>`<th class="n">${t}</th>`).join("")}<th></th></tr></thead><tbody>
+  ${L.slice(0,S.show).map(x=>`<tr class="${x.user?"new":""}"><td>${md(x.date)}(${wd(x.date)})</td><td><span class="badge ${x.type==="in"?"ok":"g"}">${x.type==="in"?"입고":"출고"}</span></td><td>${x.type==="in"?esc(x.memo||""):`${esc(x.bld)}동 ${x.fl}층`}</td>${SPECS.map(t=>`<td class="n ${x.type}">${sgn(x,t)}</td>`).join("")}<td>${x.user?`<button class="undo" data-undo="${x.id}">취소</button>`:""}</td></tr>`).join("")||`<tr><td colspan="7" style="color:var(--muted)">기록이 없어요</td></tr>`}
+  </tbody></table></div>
+  ${L.length>S.show?`<div class="more"><button class="btn sec" id="more">더 보기 (${L.length-S.show}건)</button></div>`:""}
+ </section>
+ <p class="demo">데모예요. 수량은 예시이고 이 브라우저에만 저장돼요. <button id="reset">샘플로 되돌리기</button></p>`;
+ bind(db,site,ob,of);
+}
+function bind(db,site,ob,of){
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on("more",()=>{S.show+=30;render()});
+ on("reset",()=>{M.reset();S.site=0;render();toast("샘플 데이터로 되돌렸어요")});
+ document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.site=+x.dataset.site;M.setSite(S.site);S.outB=null;render()});
+ document.querySelectorAll("[data-filter]").forEach(x=>x.onclick=()=>{S.filter=x.dataset.filter;render()});
+ document.querySelectorAll("[data-undo]").forEach(x=>x.onclick=()=>{db.ledger=db.ledger.filter(e=>e.id!==x.dataset.undo);M.save();render();toast("기록을 취소했어요")});
+ const sel=$("ob");if(sel)sel.onchange=()=>{S.outB=sel.value;render()};
+ const fi=$("fin");if(fi)fi.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(fi));const q={};SPECS.forEach(t=>q[t]=Math.max(0,Math.round(+v["q"+t]||0)));
+  if(!SPECS.some(t=>q[t])){toast("수량을 하나 이상 넣어 주세요");return}
+  db.ledger.push({id:M.uid(),site:site.id,type:"in",date:v.date,memo:v.memo.trim()||"입고",q,user:1,t:Date.now()});M.save();S.filter="all";render();toast(`입고 ${fmtN(SPECS.reduce((a,t)=>a+q[t],0))}개를 등록했어요`)};
+ const fo=$("fout");if(fo)fo.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(fo));
+  db.ledger.push({id:M.uid(),site:site.id,type:"out",date:v.date,bld:ob.id,fl:of,q:{...ob.per},user:1,t:Date.now()});M.save();S.filter="all";render();toast(`${ob.id}동 ${of}층 출고를 등록했어요 · 현장·동 입면에도 반영돼요`)};
+}
+render();
+}
+</script>
+</body>
+</html>
