@@ -22,10 +22,17 @@
 .mk.nq{background:rgba(25,31,40,.86)}.mk.nq em{color:#FFB020;opacity:1}
 .mk:hover{z-index:2;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
 .mk.on{z-index:3;box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
+.mk.tg{padding:0;background:transparent;box-shadow:none;border-radius:6px;display:block}
+.mk.tg:hover{box-shadow:0 0 0 2px #fff}
+.mk.tg.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
+.mk.tg .pc{position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);padding:0 4px;border-radius:4px;background:rgba(25,31,40,.82);color:#fff;font-size:9px;line-height:13px;font-weight:700}
+.mk.tg .pc:empty{width:6px;height:6px;padding:0;border-radius:50%;background:#FFB020;box-shadow:0 0 0 1.5px #fff}
+.mk.tg.on .pc{background:#5B2FCF}
 .pimg.edit .mk{cursor:grab;outline:1.5px dashed #fff;outline-offset:2px}
 .pimg.edit .mk:active{cursor:grabbing}
 .scan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ps);border-top-color:var(--p);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.th{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .hint{font-size:13px;color:var(--muted);margin:10px 4px 0}
 .elev{flex:1 1 100%;padding:18px}
 .eh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end;margin-bottom:12px}
@@ -81,7 +88,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("hdr").innerHTML=M.header("site");
 const qs=new URLSearchParams(location.search);
-const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false,edit:false,scan:false};
+const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false,edit:false,scan:false,del:false};
 if(S.applied){const db=M.load();const i=db.sites[S.site].bld.findIndex(x=>x.id===S.applied);if(i>=0)S.b=i}
 const SLOTS={apt:[[250,175,45,92],[470,175,45,92],[220,365,45,64],[500,370,0,64],[365,395,0,52],[620,300,0,52]],one:[[360,250,0,92],[190,250,0,64],[540,360,0,64],[190,390,0,52]]};
 const ic=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -109,7 +116,7 @@ function defPos(site){const n=site.bld.length;return Object.fromEntries(site.bld
 function planImg(db,site){
  const pos=site.img.pos||(site.img.pos=defPos(site));
  return `<div class="pimg ${S.edit?"edit":""}" id="pimg"><img src="${site.img.src}" alt="${esc(site.name)} 배치도">
- ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}).join("")}
+ ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `${p.length===4?`<button class="mk tg ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;width:${p[2]+.6}%;height:${p[3]+.8}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><span class="pc">${b.per?r+"%":""}</span></button>`:`<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}`}).join("")}
  ${S.scan?`<div class="scan"><span class="spin"></span>동 찾는 중</div>`:""}</div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
 function elev(db,site,b){
  const shipped=new Set(db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id).map(x=>x.fl));
@@ -144,7 +151,7 @@ function render(){
  $("app").innerHTML=`
  ${ab&&ab.per?`<div class="banner"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>${esc(ab.id)}동 물량 산출 결과를 반영했어요</b><small>층당 알프레타이 ${SPECS.filter(t=>ab.per[t]).map(t=>t+" · "+fmtN(ab.per[t])).join(" / ")} = ${fmtN(perSum(ab))}개</small></div><a class="btn" href="../stock/">입출고</a></div>`:""}
  <div class="sites">${db.sites.map((x,i)=>`<button class="${i===S.site?"on":""}" data-site="${i}">${esc(x.name)}</button>`).join("")}</div>
- <div><h1>${esc(site.name)}</h1><div class="sub">${esc(site.info)}${String(site.id).startsWith("u")?"":" · 샘플 현장"}</div></div>
+ <div class="th"><div><h1>${esc(site.name)}</h1><div class="sub">${esc(site.info)}${String(site.id).startsWith("u")?"":" · 샘플 현장"}</div></div>${String(site.id).startsWith("u")?(S.del?`<div class="tools"><button class="btn sec" id="delno">취소</button><button class="btn" id="delyes" style="background:#D93636">현장 삭제</button></div>`:`<button class="ib" id="del" title="현장 삭제" aria-label="현장 삭제">${ic(I.del)}</button>`):""}</div>
  <div class="stats">
   <div class="card stat"><small>골조 진행</small><b>${tot?Math.round(done/tot*100):0}<i>%</i></b><em>${done} / ${tot}개 층 출고 끝</em></div>
   <div class="card stat"><small>출고 중인 동</small><b>${act.length}<i>개 동</i></b><em>${act.map(x=>x.id+"동 "+M.cur(db,site,x)+"층").join(" · ")||"없음"}</em></div>
@@ -224,7 +231,7 @@ async function readNum(w,cv,t){
 async function placeTags(w,cv,bld){
  const tags=findTags(cv),ids=bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
  for(const t of tags){const r=await readNum(w,cv,t),hit=ids.find(z=>r.txt.startsWith(z.id));
-  if(hit&&(!found[hit.b.id]||found[hit.b.id].c<r.c))found[hit.b.id]={c:r.c,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10]}}
+  if(hit&&(!found[hit.b.id]||found[hit.b.id].c<r.c))found[hit.b.id]={c:r.c,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10,Math.round(t.w/cv.width*1000)/10,Math.round(t.h/cv.height*1000)/10]}}
  return Object.fromEntries(Object.entries(found).map(([k,v])=>[k,v.p]))}
 /* 동호수배치도 읽기: 회색 "101동" 띠 → 그 위 평형 줄의 세로 구분선으로 라인 수 → 칸 높이로 층수 */
 async function readTable(w,cv){
@@ -288,6 +295,8 @@ function bind(db,site,b){
  on("add",()=>{S.adding=!S.adding;render();if(S.adding)document.querySelector("#f input").focus()});
  on("reset",()=>{M.reset();S.site=0;S.b=0;S.pick=null;S.applied=null;S.edit=false;render();toast("샘플 데이터로 되돌렸어요")});
  on("up",()=>$("file").click());
+ on("del",()=>{S.del=true;render()});on("delno",()=>{S.del=false;render()});
+ on("delyes",()=>{const n=site.name;db.sites.splice(S.site,1);S.site=0;M.setSite(0);S.b=0;S.pick=null;S.del=false;S.edit=false;M.save();render();toast(`"${n}" 현장을 삭제했어요`)});
  const fs=$("from");if(fs)fs.onchange=()=>{b.from=+fs.value;M.save();S.pick=null;render();toast(`${b.id}동 갱폼을 ${b.from}층부터 시작해요`)};
  $("file").onchange=e=>{const f=e.target.files[0];if(f)loadImage(f,site)};
  on("edit",()=>{S.edit=!S.edit;render()});
@@ -304,7 +313,7 @@ function bind(db,site,b){
   if(site.img&&site.img.pos)site.img.pos[id]=[50,50];
   M.save();S.adding=false;S.b=site.bld.length-1;S.pick=null;render();toast(`${id}동을 등록했어요. 이제 물량을 산출해 주세요`)};
  const pickB=i=>{S.b=i;S.pick=null;render()};
- document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.site=+x.dataset.site;M.setSite(S.site);S.b=0;S.pick=null;S.applied=null;S.edit=false;render()});
+ document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.del=false;S.site=+x.dataset.site;M.setSite(S.site);S.b=0;S.pick=null;S.applied=null;S.edit=false;render()});
  document.querySelectorAll("[data-row]").forEach(r=>r.onclick=e=>{if(e.target.closest("a"))return;pickB(+r.dataset.row)});
  document.querySelectorAll(".bld").forEach(g=>{const go=()=>pickB(+g.dataset.b);g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
  document.querySelectorAll("[data-f]").forEach(r=>r.onclick=()=>{S.pick=+r.dataset.f;render()});
@@ -313,7 +322,7 @@ function bind(db,site,b){
   const i=+m.dataset.mk;
   if(!S.edit){m.onclick=()=>pickB(i);return}
   m.onpointerdown=e=>{e.preventDefault();m.setPointerCapture(e.pointerId);const R=box.getBoundingClientRect();
-   const mv=ev=>{const x=Math.min(98,Math.max(2,(ev.clientX-R.left)/R.width*100)),y=Math.min(97,Math.max(3,(ev.clientY-R.top)/R.height*100));m.style.left=x+"%";m.style.top=y+"%";site.img.pos[site.bld[i].id]=[Math.round(x*10)/10,Math.round(y*10)/10]};
+   const mv=ev=>{const x=Math.min(98,Math.max(2,(ev.clientX-R.left)/R.width*100)),y=Math.min(97,Math.max(3,(ev.clientY-R.top)/R.height*100));m.style.left=x+"%";m.style.top=y+"%";{const o=site.img.pos[site.bld[i].id]||[];site.img.pos[site.bld[i].id]=[Math.round(x*10)/10,Math.round(y*10)/10,...o.slice(2)]}};
    const up=()=>{m.onpointermove=null;m.onpointerup=null;M.save()};
    m.onpointermove=mv;m.onpointerup=up;m.onpointercancel=up};
  });
