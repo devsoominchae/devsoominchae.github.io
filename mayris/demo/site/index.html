@@ -9,12 +9,12 @@
 <style>
 /* 현장·동 — 배치도(업로드 가능)에서 동을 고르고, 입면에서 층을 눌러 자재 확인·출고 */
 .two{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
-.plan{flex:1 1 420px;padding:16px}
-.plan svg{width:100%;height:auto;display:block;border-radius:12px}
+.plan{flex:1 1 100%;padding:16px}
+.plan svg{width:100%;max-width:720px;margin:0 auto;height:auto;display:block;border-radius:12px}
 .plan .ct{padding:4px 4px 12px}
 .tools{display:flex;gap:6px;align-items:center}
 .bld{cursor:pointer}.bld:focus{outline:none}.bld:focus-visible .fp{stroke:#FFB020;stroke-width:5}
-.pimg{position:relative;border-radius:12px;overflow:hidden;user-select:none;touch-action:none}
+.pimg{max-width:720px;margin:0 auto;position:relative;border-radius:12px;overflow:hidden;user-select:none;touch-action:none}
 .pimg img{display:block;width:100%;height:auto;pointer-events:none}
 .plan.wide{flex-basis:100%}
 .mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:56px;padding:5px 9px 6px;border:0;border-radius:10px;background:rgba(25,31,40,.9);color:#fff;font:inherit;font-size:13px;line-height:1.2;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);text-align:center}
@@ -30,7 +30,7 @@
 .scan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ps);border-top-color:var(--p);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .hint{font-size:13px;color:var(--muted);margin:10px 4px 0}
-.elev{flex:1 1 440px;padding:18px}
+.elev{flex:1 1 100%;padding:18px}
 .eh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end;margin-bottom:12px}
 .eh b{font-size:20px}
 .grid{display:flex;gap:8px;align-items:flex-start;position:relative}
@@ -119,7 +119,7 @@ function elev(db,site,b){
  const rows=[];for(let fl=b.top;fl>=1;fl--)rows.push(fl);
  const dateOf=f=>{if(!b.per||f<b.from)return"";const o=M.outOf(db,site,b,f);const on=S.pick===f?" on":"";return o?`<span class="${on}">${md(o.date)}</span>`:plan[f]?`<span class="pl${on}">${md(plan[f])}</span>`:""};
  const cols=`grid-template-columns:repeat(${b.lines},minmax(0,1fr))`;
- return `<div class="grid"><div class="floors">${rows.map(f=>`<span class="${S.pick===f?"on":""}">${S.pick===f||f%5===0||f===b.top||f===1?f+"F":""}</span>`).join("")}</div>
+ return `<div class="grid"><div class="floors">${rows.map(f=>`<span class="${S.pick===f?"on":""}">${f}F</span>`).join("")}</div>
  <div class="cells">${rows.map(f=>`<div class="r ${S.pick===f?"pick":""}" data-f="${f}" style="${cols}" title="${f}층">${Array.from({length:b.lines},(_,li)=>`<span class="c ${cellState(b,shipped,c,nx,f,li)}"></span>`).join("")}</div>`).join("")}</div>
  <div class="dates" aria-label="층별 출고일">${rows.map(f=>dateOf(f)||"<span></span>").join("")}</div>
  ${b.per?"":`<div class="nope"><b>아직 물량 산출 전이에요</b><a class="btn" href="../qto/?site=${site.id}&bld=${encodeURIComponent(b.id)}">물량 산출하기</a></div>`}</div>
@@ -163,15 +163,10 @@ function render(){
    <label>피난안전층 (선택)<input name="ref" type="number" min="1" max="80" placeholder="예: 25"></label>
    <label>한 층 걸리는 날<input name="cycle" type="number" min="3" max="15" required value="6"></label>
    <button class="btn lg">등록하기</button></form>`:""}
-  <div class="tbl"><table><thead><tr><th>동</th><th class="n">층 · 라인</th><th>물량 산출</th><th class="n">층당 알프레타이</th><th class="n">진행</th><th></th></tr></thead><tbody>
-  ${site.bld.map((x,i)=>`<tr data-row="${i}" class="${i===S.b?"on":""}"><td><b style="font-weight:600">${esc(name(x))}</b></td><td class="n">${x.from}~${x.top}층 · ${x.lines}라인</td><td>${x.per?`<span class="badge ok">산출 끝</span>`:`<span class="badge w">산출 필요</span>`}</td><td class="n">${x.per?fmtN(perSum(x))+"개":"-"}</td><td class="n">${x.per?M.doneFloors(db,site,x)+" / "+floorsOf(x)+"층":"-"}</td><td><a class="btn ${x.per?"sec":""}" href="../qto/?site=${site.id}&bld=${encodeURIComponent(x.id)}">${x.per?"다시 산출":"물량 산출"}</a></td></tr>`).join("")}
+  <div class="tbl"><table><thead><tr><th>동</th><th class="n">층 · 라인</th><th>물량 산출</th><th class="n">진행</th><th></th></tr></thead><tbody>
+  ${site.bld.map((x,i)=>`<tr data-row="${i}" class="${i===S.b?"on":""}"><td><b style="font-weight:600">${esc(name(x))}</b></td><td class="n">${x.from}~${x.top}층 · ${x.lines}라인</td><td>${x.per?`<span class="badge ok">산출 끝</span>`:`<span class="badge w">산출 필요</span>`}</td><td class="n">${x.per?M.doneFloors(db,site,x)+" / "+floorsOf(x)+"층":"-"}</td><td><a class="btn ${x.per?"sec":""}" href="../qto/?site=${site.id}&bld=${encodeURIComponent(x.id)}">${x.per?"다시 산출":"물량 산출"}</a></td></tr>`).join("")}
   </tbody></table></div></section>
  <div class="two">
-  <section class="card plan ${site.img?"wide":""}"><div class="ct"><b>배치도</b><div class="tools">
-   ${site.img?`<button class="ib ${S.edit?"on":""}" id="edit" title="동 위치 옮기기" aria-label="동 위치 옮기기" aria-pressed="${S.edit}">${ic(I.move)}</button><button class="ib" id="up" title="배치도 바꾸기" aria-label="배치도 바꾸기">${ic(I.up)}</button><button class="ib" id="rm" title="배치도 지우기" aria-label="배치도 지우기">${ic(I.del)}</button>`
-   :`<button class="btn sec" id="up">${ic(I.up)}배치도 올리기</button>`}
-   <input type="file" id="file" accept="image/*" hidden></div></div>
-   ${site.img?planImg(db,site):planSvg(db,site)}</section>
   <section class="card elev">
    <div class="eh"><div><b>${esc(name(b))}</b><div class="sub">${b.from}층~${b.top}층 갱폼 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span></div>
    <div class="two" style="gap:20px">
@@ -184,6 +179,11 @@ function render(){
      ${floorCard(db,site,b)}
     </div></div>
   </section>
+  <section class="card plan ${site.img?"wide":""}"><div class="ct"><b>배치도</b><div class="tools">
+   ${site.img?`<button class="ib ${S.edit?"on":""}" id="edit" title="동 위치 옮기기" aria-label="동 위치 옮기기" aria-pressed="${S.edit}">${ic(I.move)}</button><button class="ib" id="up" title="배치도 바꾸기" aria-label="배치도 바꾸기">${ic(I.up)}</button><button class="ib" id="rm" title="배치도 지우기" aria-label="배치도 지우기">${ic(I.del)}</button>`
+   :`<button class="btn sec" id="up">${ic(I.up)}배치도 올리기</button>`}
+   <input type="file" id="file" accept="image/*" hidden></div></div>
+   ${site.img?planImg(db,site):planSvg(db,site)}</section>
  </div>
  <p class="demo">데모예요. 현장·동·수량은 모두 예시이고, 이 브라우저에만 저장돼요. <button id="reset">샘플로 되돌리기</button></p>`;
  bind(db,site,b);
