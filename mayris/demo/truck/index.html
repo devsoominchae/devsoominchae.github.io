@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화물차 추천 데모 · Mayris</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용한 실무 도구. 글은 최소, 아이콘으로 말함.
+   IDEA: 배차 메모 한 장 — 숫자 하나, 차 하나.
+   PICTURE: 큰 무게 숫자와 적재 막대 하나.
+   COLOUR/TYPE: 흰 바탕, 짙은 회색 글씨. Mayris 보라는 로고·주요 버튼·선택된 탭에만, 확인할 것만 주황. Outfit 숫자 + Pretendard(없으면 Noto Sans KR).
+   LAYOUT: 한 열, 최대 640px. 위에서 아래로 올리기 → 결과 → 확인 → 명세. */
+:root{color-scheme:light dark;--page:light-dark(#FFFFFF,#17171a);--bg:light-dark(#FFFFFF,#1f1f23);--ink:light-dark(#333D4B,#e9eaee);--mute:light-dark(#6B7684,#9ea4ad);--line:light-dark(#E5E8EB,#2f3036);--soft:light-dark(#F2F4F6,#26272c);--g:light-dark(#5B2FCF,#A374EF);--gbg:light-dark(#F2F4F6,#26272c);--c:#f97316;--cbg:light-dark(#fff7ed,#3a2615);--cink:light-dark(#c2410c,#fdba74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{word-break:keep-all;margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:18px;margin:0;display:flex;align-items:center;gap:10px;color:var(--ink)}
+h1 svg{height:26px;width:auto;flex:none}
+nav{display:flex;gap:4px;background:var(--gbg);padding:4px;border-radius:12px}
+nav a{display:grid;place-items:center;width:48px;height:44px;border-radius:9px;color:var(--mute)}
+nav a[aria-current=page]{background:var(--bg);color:var(--g);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button,input{font:inherit;font-size:16px}
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none}
+.ib.p{background:var(--g);border-color:var(--g);color:#fff}
+.ib.c{background:var(--c);border-color:var(--c);color:#fff}
+.ib:disabled{opacity:.5}
+input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.kg{width:96px;text-align:right}
+:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+.drop{background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;border:2px dashed var(--line);border-radius:16px;padding:40px 16px;color:var(--mute);cursor:pointer}
+.drop svg.i{width:40px;height:40px;color:var(--g)}
+.drop.on,.drop:hover{border-color:var(--g);background:var(--soft)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ord{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
+.big{color:var(--ink);font:600 clamp(44px,13vw,64px)/1 Outfit,sans-serif;letter-spacing:-.02em;margin:10px 0 4px;white-space:nowrap}
+.big small{font-size:.4em;color:var(--mute);margin-left:4px}
+.pick{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;color:var(--ink)}
+.pick svg.i{width:24px;height:24px;color:var(--mute)}
+.meter{position:relative;height:12px;border-radius:6px;background:var(--gbg);margin:16px 0 6px;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:6px}
+.meter b{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.meter u{position:absolute;top:0;bottom:0;width:2px;background:var(--mute)}
+.mt{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--cbg);color:var(--cink);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:500}
+.chip svg.i{width:18px;height:18px}
+.miss{margin-top:16px;border:2px solid var(--c);background:var(--cbg);border-radius:16px;padding:6px 14px}
+.mr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0}
+.mr+.mr{border-top:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.mc{display:flex;gap:8px;margin-left:auto}
+.mr .nm{flex:1 1 120px;color:var(--cink);font-weight:500;overflow-wrap:anywhere}
+.mr .nm small{display:block;font-weight:400;opacity:.8}
+.mr>svg.i{color:var(--c)}
+.mr .ib.c{color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px;background:var(--bg);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+td:first-child{padding-left:14px}td:last-child{padding-right:14px}tr:last-child td{border-bottom:0}
+td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{padding-left:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{color:var(--mute);margin-left:6px}
+tr.x td{color:var(--cink);background:var(--cbg)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.row input:not(.kg){flex:1}
+.set{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:16px}
+.set .lb{flex:1;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px}
+.cnt{color:var(--mute);font-size:13px;margin:4px 0 0}
+.msg{display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--cbg);color:var(--cink);font-size:14px;margin-bottom:14px}
+.ok{background:var(--soft);color:var(--ink)}
+.hide{display:none!important}
+@media(max-width:420px){.row.add{flex-wrap:wrap}.row.add input:first-child{flex-basis:100%}}
+@media(prefers-reduced-motion:no-preference){.meter i,.meter b{transition:width .6s ease}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="mark" viewBox="-12 -12 624 372.7"><path d="M481.8 85.2C475.1 85.5 468.3 86.5 461.7 88.0C455.2 89.4 448.7 91.5 442.5 93.9C436.2 96.3 430.1 99.2 424.2 102.4C418.4 105.7 412.6 109.4 407.1 113.5C401.7 117.5 396.3 122.0 391.3 126.7C386.3 131.5 381.6 136.6 377.2 141.9C372.8 147.2 368.6 152.7 364.9 158.4C361.1 164.1 357.4 170.2 354.8 175.9C352.2 181.6 350.1 187.7 349.4 192.6C348.8 197.5 349.1 202.2 351.1 205.2C353.0 208.1 356.9 209.7 361.2 210.1C365.5 210.6 371.3 209.3 377.0 207.9C382.7 206.6 389.3 204.0 395.7 202.1C402.1 200.3 408.5 198.2 415.2 196.6C421.8 195.1 428.6 194.0 435.4 193.0C442.3 192.1 449.3 191.6 456.3 190.9C463.2 190.1 470.3 189.7 477.1 188.7C484.0 187.8 490.9 186.8 497.4 185.0C503.9 183.3 510.3 181.1 516.1 178.2C521.9 175.2 527.6 171.6 532.2 167.3C536.8 163.0 541.1 157.8 543.9 152.4C546.7 147.0 548.6 140.8 549.0 134.9C549.4 129.1 548.5 122.7 546.4 117.2C544.3 111.7 540.7 106.4 536.4 102.1C532.1 97.8 526.6 94.2 520.8 91.5C515.1 88.9 508.5 87.1 502.0 86.0C495.5 85.0 488.5 84.8 481.8 85.2Z" fill="#A374EF"/><path d="M97.5 86.0C91.0 87.0 84.4 88.7 78.6 91.4C72.9 94.0 67.2 97.6 62.9 101.9C58.7 106.2 55.0 111.6 52.9 117.1C50.8 122.6 49.8 129.0 50.2 134.9C50.7 140.8 52.6 147.0 55.4 152.5C58.2 157.9 62.5 163.1 67.1 167.4C71.8 171.7 77.5 175.3 83.3 178.2C89.2 181.2 95.6 183.3 102.2 185.1C108.7 186.8 115.6 187.8 122.5 188.7C129.4 189.7 136.5 190.1 143.5 190.8C150.5 191.5 157.6 192.0 164.5 192.9C171.4 193.8 178.2 194.9 184.9 196.5C191.5 198.0 198.0 200.1 204.4 202.0C210.8 203.9 217.4 206.5 223.2 207.9C229.0 209.2 234.7 210.6 239.1 210.1C243.4 209.7 247.3 208.1 249.3 205.1C251.3 202.2 251.6 197.4 251.0 192.5C250.4 187.7 248.3 181.5 245.7 175.8C243.1 170.1 239.3 163.9 235.6 158.2C231.9 152.5 227.7 146.9 223.2 141.6C218.8 136.3 214.0 131.2 209.0 126.4C204.0 121.7 198.6 117.2 193.1 113.2C187.6 109.1 181.8 105.5 175.9 102.3C169.9 99.1 163.8 96.3 157.5 94.0C151.2 91.6 144.6 89.6 138.0 88.2C131.4 86.7 124.6 85.6 117.8 85.3C111.1 84.9 104.1 85.0 97.5 86.0Z" fill="#A374EF"/><path d="M134.4 210.4C127.6 210.5 120.8 211.1 114.2 212.0C107.5 212.9 100.9 214.2 94.5 215.8C88.1 217.5 81.8 219.5 75.7 221.9C69.6 224.3 63.5 227.0 57.8 230.2C52.0 233.4 46.4 237.0 41.2 241.1C36.0 245.1 30.9 249.7 26.6 254.5C22.2 259.4 18.1 264.8 14.9 270.4C11.7 276.0 9.0 282.1 7.6 288.1C6.1 294.1 5.5 300.5 6.2 306.3C6.9 312.1 8.8 318.1 11.8 322.9C14.8 327.7 19.2 332.1 24.0 335.4C28.9 338.6 34.9 340.9 40.9 342.3C46.9 343.7 53.6 344.0 60.1 343.7C66.5 343.5 73.1 342.3 79.5 340.8C85.8 339.2 92.1 337.0 98.1 334.4C104.1 331.8 109.9 328.6 115.6 325.2C121.3 321.8 126.8 317.8 132.2 313.8C137.7 309.8 142.9 305.3 148.3 301.1C153.7 297.0 159.0 292.5 164.6 288.9C170.2 285.4 175.9 281.8 181.7 279.7C187.5 277.6 193.7 276.2 199.4 276.3C205.1 276.3 210.9 277.8 216.0 280.3C221.1 282.8 225.7 287.0 229.9 291.4C234.2 295.7 237.7 301.4 241.6 306.5C245.5 311.6 249.1 317.2 253.4 321.9C257.8 326.6 262.4 331.1 267.7 334.4C272.9 337.8 278.8 340.5 284.7 342.1C290.7 343.7 297.2 344.3 303.3 344.0C309.4 343.6 315.8 342.1 321.6 339.8C327.3 337.5 332.8 334.1 337.8 330.1C342.7 326.2 347.0 321.1 351.2 316.2C355.3 311.3 358.8 305.5 362.9 300.6C366.9 295.7 370.8 290.4 375.4 286.7C380.0 282.9 385.1 279.8 390.5 278.2C395.9 276.6 401.9 276.3 407.7 277.1C413.5 277.9 419.6 280.3 425.3 283.1C431.0 285.9 436.5 289.9 442.0 293.8C447.5 297.8 452.7 302.4 458.1 306.6C463.4 310.8 468.7 315.2 474.2 319.1C479.8 322.9 485.4 326.6 491.2 329.7C497.0 332.8 503.0 335.6 509.2 337.7C515.3 339.9 521.8 341.7 528.2 342.6C534.6 343.6 541.3 344.2 547.7 343.7C554.0 343.2 560.5 342.0 566.1 339.7C571.7 337.5 577.2 334.2 581.4 330.2C585.5 326.2 589.0 321.0 591.0 315.7C593.1 310.3 594.0 304.0 593.8 298.1C593.6 292.1 592.1 285.7 589.9 279.8C587.7 274.0 584.3 268.2 580.5 262.9C576.7 257.6 572.1 252.6 567.3 248.1C562.5 243.6 557.1 239.5 551.6 235.9C546.0 232.2 540.2 229.1 534.2 226.3C528.3 223.5 522.2 221.1 515.9 219.1C509.6 217.0 503.2 215.4 496.6 214.0C490.1 212.7 483.4 211.8 476.7 211.2C470.0 210.6 463.1 210.3 456.4 210.5C449.6 210.7 442.8 211.3 436.2 212.2C429.5 213.1 422.9 214.4 416.5 216.0C410.1 217.6 403.8 219.7 397.6 222.0C391.5 224.4 385.5 227.0 379.6 230.1C373.8 233.2 368.2 236.7 362.6 240.5C357.1 244.2 351.7 248.6 346.3 252.7C340.9 256.7 335.6 261.4 330.1 264.9C324.6 268.4 319.0 271.8 313.3 273.6C307.6 275.4 301.7 276.2 296.0 275.6C290.2 275.0 284.4 272.8 278.9 270.1C273.3 267.4 267.9 263.2 262.5 259.3C257.1 255.5 251.8 250.9 246.4 247.0C240.9 243.0 235.5 239.1 229.8 235.6C224.1 232.2 218.3 229.1 212.3 226.4C206.3 223.6 200.2 221.2 193.9 219.2C187.7 217.1 181.2 215.4 174.7 214.1C168.2 212.8 161.5 211.7 154.8 211.1C148.0 210.5 141.2 210.3 134.4 210.4Z" fill="#5B2FCF"/><path d="M298.4 8.6C292.9 9.0 287.1 11.1 281.8 13.9C276.5 16.7 271.2 21.1 266.4 25.6C261.6 30.1 257.0 35.5 252.9 40.9C248.9 46.2 245.1 51.9 242.0 57.7C239.0 63.6 236.3 69.7 234.6 75.8C232.8 82.0 231.8 88.4 231.7 94.7C231.7 101.0 232.6 107.5 234.3 113.6C235.9 119.8 238.7 125.8 241.5 131.6C244.4 137.5 248.1 143.2 251.6 148.9C255.0 154.6 258.8 160.2 262.3 165.9C265.8 171.6 269.0 177.6 272.6 182.9C276.2 188.2 279.8 193.8 283.7 197.7C287.5 201.6 291.7 205.0 295.8 206.2C300.0 207.3 304.7 206.7 308.8 204.7C312.9 202.7 316.8 198.5 320.5 194.1C324.3 189.6 327.7 183.7 331.3 178.2C334.8 172.8 338.1 166.8 341.7 161.1C345.2 155.4 349.0 149.9 352.4 144.1C355.7 138.4 359.3 132.7 361.9 126.7C364.5 120.8 366.9 114.7 368.1 108.5C369.3 102.3 369.8 95.9 369.3 89.6C368.8 83.4 367.2 77.1 365.1 71.0C363.0 64.9 360.0 58.9 356.6 53.2C353.3 47.5 349.3 41.9 345.0 36.7C340.8 31.5 336.0 26.3 331.1 22.1C326.1 17.9 320.7 14.1 315.3 11.8C309.9 9.6 304.0 8.3 298.4 8.6Z" fill="#5B2FCF"/></symbol>
+ <symbol id="truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+ <symbol id="wt" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><path d="M6 9h12l2 11H4z"/></symbol>
+ <symbol id="warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></symbol>
+ <symbol id="chk" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+ <symbol id="del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="srch" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+ <symbol id="imp" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M12 10v7M9 14l3 3 3-3"/></symbol>
+ <symbol id="gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/></symbol>
+</svg>
+<div class="wrap">
+ <header>
+  <h1><svg viewBox="-12 -12 624 372.7" role="img" aria-label="Mayris"><use href="#mark"/></svg>화물차 추천</h1>
+  <nav><a href="#calc" id="t-calc" title="계산" aria-label="계산"><svg class="i"><use href="#calc"/></svg></a><a href="#weights" id="t-weights" title="무게표" aria-label="무게표"><svg class="i"><use href="#wt"/></svg></a></nav>
+ </header>
+ <div id="msg" class="msg hide"></div>
+
+ <section id="calcView">
+  <p id="demoNote" class="cnt hide" style="margin:0 0 12px">데모 · 샘플 무게표 · 저장 안 됨 · <a href="sample-order.xlsx" download style="color:var(--g);font-weight:500">샘플 오더 받기</a></p>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="오더 엑셀 올리기"><svg class="i"><use href="#up"/></svg>오더 엑셀</div>
+  <input type="file" id="file" accept=".xlsx,.xls,.csv" class="hide">
+  <div id="res" class="hide">
+   <div class="card">
+    <div class="ord"><span id="ordNo"></span><button class="ib" id="again" title="다른 파일" aria-label="다른 파일 올리기"><svg class="i"><use href="#up"/></svg></button></div>
+    <div class="big" id="total"></div>
+    <div class="pick"><svg class="i"><use href="#truck"/></svg><span id="pick"></span></div>
+    <div class="meter"><i id="fill"></i><b id="over"></b><u id="lim" title="100%"></u></div>
+    <div class="mt"><span></span><span id="mPct"></span></div>
+    <div class="chips" id="chips"></div>
+   </div>
+   <div class="miss hide" id="missBox"></div>
+   <table><tbody id="rows"></tbody></table>
+  </div>
+ </section>
+
+ <section id="weightsView" class="hide">
+  <div class="row set">
+   <span class="lb"><svg class="i"><use href="#gauge"/></svg>추천 한도 %</span>
+   <input id="limIn" class="kg" type="number" min="50" max="200" step="5" aria-label="추천 한도 %">
+   <button class="ib p" id="limSave" title="저장" aria-label="한도 저장"><svg class="i"><use href="#chk"/></svg></button>
+  </div>
+  <form class="row add set" id="addForm">
+   <input id="aName" placeholder="품목" required aria-label="품목">
+   <input id="aSpec" placeholder="규격" aria-label="규격">
+   <input id="aKg" class="kg" type="number" step="any" min="0" placeholder="kg" required aria-label="개당 kg">
+   <button class="ib p" title="추가" aria-label="추가"><svg class="i"><use href="#plus"/></svg></button>
+  </form>
+  <div class="row">
+   <input id="q" type="search" placeholder="찾기" aria-label="품목 찾기">
+   <button class="ib" id="impBtn" title="엑셀로 넣기" aria-label="무게표 엑셀로 넣기"><svg class="i"><use href="#imp"/></svg></button>
+   <input type="file" id="impFile" accept=".xlsx,.xls,.csv" class="hide">
+  </div>
+  <p class="cnt" id="wCount"></p>
+  <table><tbody id="wRows"></tbody></table>
+ </section>
+</div>
+
+<script>
+{
+const TRUCKS=[["1톤",1000],["1.4톤",1400],["2.5톤",2500],["3.5톤",3500],["5톤",5000],["11톤",11000],["25톤",25000]];
+let LIM=1.2;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s??"").replace(/\s+/g,"").toLowerCase();
+const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+const num=v=>{const n=parseFloat(String(v??"").replace(/,/g,""));return isFinite(n)?n:NaN};
+const ic=(id,cls="i")=>`<svg class="${cls}"><use href="#${id}"/></svg>`;
+
+let weights=[],order=null,db=null,col=null,missArr=[];
+
+function msg(t,ok){const m=$("msg");if(!t){m.className="msg hide";return}m.className="msg"+(ok?" ok":"");m.innerHTML=ic(ok?"chk":"warn")+"<span></span>";m.lastChild.textContent=t}
+
+/* 화면 전환 */
+function route(){
+ const w=location.hash==="#weights";
+ $("calcView").classList.toggle("hide",w);$("weightsView").classList.toggle("hide",!w);
+ $("t-calc").toggleAttribute("aria-current",false);$("t-weights").toggleAttribute("aria-current",false);
+ $(w?"t-weights":"t-calc").setAttribute("aria-current","page");
+}
+addEventListener("hashchange",route);route();
+
+/* 무게 찾기 */
+function findW(name,spec){
+ const n=norm(name),s=norm(spec);
+ return (s&&weights.find(w=>norm(w.name)===n&&norm(w.spec)===s))||weights.find(w=>norm(w.name)===n&&!norm(w.spec))||(!s?weights.find(w=>norm(w.name)===n):null);
+}
+
+/* 엑셀 읽기 */
+const COLS={name:[/품목명|품명|제품명|상품명/,/품목|제품|상품|자재|item/i],spec:[/규격|사양|사이즈|spec|size/i],qty:[/수량|qty|출고량|주문량/i],unit:[/단위|unit/i],kg:[/개당|단위중량|무게|중량|kg/i]};
+function findHeader(rows,need){
+ for(let r=0;r<Math.min(rows.length,15);r++){
+  const cells=rows[r].map(c=>String(c??"").trim()),idx={};
+  for(const k of Object.keys(COLS))for(const re of COLS[k]){const i=cells.findIndex((c,j)=>c&&re.test(c)&&!Object.values(idx).includes(j)&&!/코드|code/i.test(c));if(i>=0){idx[k]=i;break}}
+  if(need.every(k=>idx[k]!=null))return{r,idx};
+ }
+ return null;
+}
+function readBook(buf){const wb=XLSX.read(buf,{type:"array"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:true})}
+function orderNo(row){
+ const cells=(row||[]).map(c=>String(c??"").trim()).filter(Boolean);
+ for(let i=0;i<cells.length;i++)if(/오더|주문|order/i.test(cells[i])){const m=cells[i].match(/[:：]\s*(.+)$/);if(m)return m[1];if(cells[i+1])return cells[i+1]}
+ return cells[0]||"";
+}
+function fail(t){order=null;$("res").classList.add("hide");$("drop").classList.remove("hide");msg(t)}
+async function loadOrder(f){
+ try{
+  const rows=readBook(await f.arrayBuffer()),h=findHeader(rows,["name","qty"]);
+  if(!h){fail("품목·수량 칸을 못 찾았어요");return}
+  const items=[];
+  for(let r=h.r+1;r<rows.length;r++){
+   const row=rows[r],name=String(row[h.idx.name]??"").trim(),qty=num(row[h.idx.qty]);
+   if(!name||/^(합\s*계|소\s*계|총\s*계|계)$/.test(name)||!(qty>0))continue;
+   items.push({name,spec:h.idx.spec!=null?String(row[h.idx.spec]??"").trim():"",qty,unit:h.idx.unit!=null?String(row[h.idx.unit]??"").trim():""});
+  }
+  if(!items.length){fail("품목이 없어요");return}
+  order={no:orderNo(rows[0]),items};msg("");render();
+ }catch(e){fail("파일을 못 읽었어요")}
+}
+
+/* 차 고르기 */
+function pickTrucks(kg){
+ if(kg<=0)return{text:"-",list:[]};
+ const one=TRUCKS.find(t=>kg<=t[1]*LIM);
+ if(one)return{text:one[0]+" × 1",list:[one]};
+ const big=TRUCKS[TRUCKS.length-1],full=Math.floor(kg/(big[1]*LIM)),rest=kg-full*big[1]*LIM,list=Array(full).fill(big);
+ if(rest>0.0001)list.push(TRUCKS.find(t=>rest<=t[1]*LIM));
+ const cnt={};list.forEach(t=>cnt[t[0]]=(cnt[t[0]]||0)+1);
+ return{text:Object.entries(cnt).map(([k,v])=>k+" × "+v).join(" + "),list,multi:true};
+}
+
+/* 결과 */
+function render(){
+ if(!order)return;
+ let total=0;const miss=new Map();
+ $("rows").innerHTML=order.items.map(it=>{
+  const w=findW(it.name,it.spec),sum=w?w.kg*it.qty:0;total+=sum;
+  if(!w){const k=norm(it.name)+"|"+norm(it.spec);if(!miss.has(k))miss.set(k,it)}
+  return`<tr class="${w?"":"x"}"><td>${esc(it.name)}<small>${esc(it.spec)}</small></td><td class="n">${fmt(it.qty)} ${esc(it.unit)}</td><td class="n">${w?fmt(sum)+" kg":"?"}</td></tr>`;
+ }).join("");
+ $("drop").classList.add("hide");$("res").classList.remove("hide");
+ $("ordNo").textContent=order.no||"";
+ $("total").innerHTML=fmt(total)+"<small>kg</small>";
+ const p=pickTrucks(total),first=p.list[0];
+ $("pick").textContent=p.text;
+ const load=first?(p.multi?Math.min(total,first[1]*LIM):total):0,ratio=first?load/first[1]:0,box=Math.max(LIM,1);
+ const fw=Math.min(100,ratio/box*100),line=100/box;
+ $("fill").style.width=Math.min(fw,line)+"%";
+ $("over").style.left=line+"%";$("over").style.width=Math.max(0,fw-line)+"%";
+ $("lim").style.left=line+"%";
+ $("mPct").textContent=first?Math.round(ratio*100)+"%":"";
+ missArr=[...miss.values()];
+ $("chips").innerHTML=(ratio>1?`<span class="chip">${ic("warn")}과적 ${Math.round(ratio*100)}%</span>`:"")+(missArr.length?`<span class="chip">${ic("wt")}무게 없음 ${missArr.length}</span>`:"");
+ $("missBox").classList.toggle("hide",!missArr.length);
+ $("missBox").innerHTML=missArr.map((it,i)=>`<div class="mr">${ic("warn")}<div class="nm">${esc(it.name)}<small>${esc(it.spec)}</small></div><span class="mc"><input class="kg" type="number" step="any" min="0" placeholder="kg" id="mk${i}" aria-label="개당 kg"><button class="ib c" data-i="${i}" title="저장" aria-label="저장">${ic("chk")}</button></span></div>`).join("");
+}
+$("missBox").addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const it=missArr[+b.dataset.i],inp=$("mk"+b.dataset.i),kg=num(inp.value);
+ if(!(kg>0)){inp.focus();return}
+ b.disabled=true;await upsert(it.name,it.spec,kg);
+});
+
+/* 파일 */
+const drop=$("drop"),file=$("file");
+drop.addEventListener("click",()=>file.click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}});
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("on")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("on")}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadOrder(f)});
+file.addEventListener("change",()=>{if(file.files[0])loadOrder(file.files[0]);file.value=""});
+$("again").addEventListener("click",()=>file.click());
+
+/* 무게표 저장 */
+async function upsert(name,spec,kg){
+ name=String(name).trim();spec=String(spec||"").trim();
+ const ex=weights.find(w=>norm(w.name)===norm(name)&&norm(w.spec)===norm(spec));
+ if(!col){if(ex)ex.kg=kg;else weights.push({id:"l"+Date.now()+Math.random(),name,spec,kg});renderW();render();return true}
+ try{if(ex)await col.doc(ex.id).update({kg,at:Date.now()});else await col.add({name,spec,kg,at:Date.now()});return true}
+ catch(e){msg(e&&e.code==="quota_exceeded"?"무게표가 꽉 찼어요":"저장 못 했어요 · 권한 확인");return false}
+}
+async function removeW(id){
+ if(!col){weights=weights.filter(w=>w.id!==id);renderW();render();return}
+ try{await col.doc(id).delete()}catch(e){msg("삭제 못 했어요 · 권한 확인")}
+}
+function renderW(){
+ const q=norm($("q").value);
+ const list=weights.filter(w=>!q||norm(w.name+w.spec).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ko")||a.spec.localeCompare(b.spec,"ko"));
+ $("wCount").textContent=weights.length?(q?list.length+" / ":"")+weights.length+"개":"비어 있음 · 위에서 추가하거나 엑셀로 넣기";
+ $("wRows").innerHTML=list.map(w=>`<tr><td>${esc(w.name)}<small>${esc(w.spec)}</small></td><td class="n"><input class="kg" type="number" step="any" min="0" value="${esc(w.kg)}" data-id="${esc(w.id)}" aria-label="개당 kg"></td><td class="n" style="width:52px"><button class="ib" data-del="${esc(w.id)}" title="삭제" aria-label="삭제">${ic("del")}</button></td></tr>`).join("");
+}
+$("q").addEventListener("input",renderW);
+$("wRows").addEventListener("change",async e=>{
+ const i=e.target.closest("input[data-id]");if(!i)return;
+ const kg=num(i.value),w=weights.find(x=>x.id===i.dataset.id);
+ if(!(kg>0)||!w){i.value=w?w.kg:"";return}
+ if(kg!==w.kg)await upsert(w.name,w.spec,kg);
+});
+$("wRows").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-del]");if(!b)return;
+ if(b.dataset.sure){removeW(b.dataset.del);return}
+ b.dataset.sure="1";b.classList.add("c");b.title="한 번 더";
+ setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.classList.remove("c");b.title="삭제"}},3000);
+});
+$("addForm").addEventListener("submit",async e=>{
+ e.preventDefault();const kg=num($("aKg").value);if(!(kg>0))return;
+ if(await upsert($("aName").value,$("aSpec").value,kg)){$("aName").value="";$("aSpec").value="";$("aKg").value="";$("aName").focus()}
+});
+$("impBtn").addEventListener("click",()=>$("impFile").click());
+$("impFile").addEventListener("change",async()=>{
+ const f=$("impFile").files[0];$("impFile").value="";if(!f)return;
+ try{
+  const rows=readBook(await f.arrayBuffer()),h=findHeader(rows,["name","kg"]);
+  if(!h){msg("품목·무게 칸을 못 찾았어요");return}
+  const list=[];
+  for(let r=h.r+1;r<rows.length;r++){const n=String(rows[r][h.idx.name]??"").trim(),kg=num(rows[r][h.idx.kg]);if(n&&kg>0)list.push([n,h.idx.spec!=null?String(rows[r][h.idx.spec]??"").trim():"",kg])}
+  let done=0;
+  for(const [n,s,kg] of list){msg("넣는 중 "+done+"/"+list.length,true);if(await upsert(n,s,kg))done++}
+  msg(done+"개 넣음",true);setTimeout(()=>msg(""),3000);
+ }catch(err){msg("파일을 못 읽었어요")}
+});
+
+/* 추천 한도 */
+function applyLim(){if(document.activeElement!==$("limIn"))$("limIn").value=Math.round(LIM*100);render()}
+$("limSave").addEventListener("click",async()=>{
+ const v=num($("limIn").value);
+ if(!(v>=50&&v<=200)){$("limIn").focus();return}
+ if(v/100===LIM)return;
+ LIM=v/100;applyLim();
+ if(db){try{await db.doc("settings/main").set({limitPct:v,at:Date.now()});msg("한도 "+v+"%",true);setTimeout(()=>msg(""),2000)}catch(e){msg("저장 못 했어요 · 권한 확인")}}
+});
+applyLim();renderW();
+
+/* 공유 저장소 (데모: claude 밖에서는 샘플 무게표) */
+if(!window.claude){weights=[["프레타이","400mm",0.35],["프레타이","500mm",0.42],["프레타이","600mm",0.5],["알프레타이","400mm",0.45],["알프레타이","500mm",0.55],["폼타이","300mm",0.28],["폼타이","400mm",0.36],["웨지핀","",0.05],["천막 펌프","",12.5],["방수천막","3x5m",2.8],["방수천막","5x8m",7.5],["방수천막","8x10m",14]].map((w,i)=>({id:"s"+i,name:w[0],spec:w[1],kg:w[2]}));renderW();document.getElementById("demoNote").classList.remove("hide")}
+const timer=window.claude?setTimeout(()=>{if(!weights.length)msg("무게표 연결 안 됨 · 인터넷 확인")},10000):0;
+window.claude?.use?.("db").then(d=>{
+ if(!d){clearTimeout(timer);msg("저장 안 됨 · 이 화면에서만 적용");return}
+ db=d;col=db.collection("weights");
+ db.doc("settings/main").onSnapshot(s=>{const v=Number(s.exists&&s.data().limitPct);if(v>=50&&v<=200&&v/100!==LIM){LIM=v/100;applyLim()}},()=>{});
+ col.onSnapshot(s=>{
+  if(!s.metadata.fromCache){clearTimeout(timer);if($("msg").textContent.startsWith("무게표 연결"))msg("")}
+  weights=s.docs.map(x=>{const v=x.data()||{};return{id:x.id,name:String(v.name??""),spec:String(v.spec??""),kg:Number(v.kg)||0}}).filter(w=>w.name&&w.kg>0);
+  renderW();render();
+ },()=>{clearTimeout(timer);msg("연결 끊김 · 다시 열어 주세요")});
+}).catch(()=>{clearTimeout(timer);msg("저장 안 됨 · 이 화면에서만 적용")});
+}
+</script>
+</body>
+</html>
