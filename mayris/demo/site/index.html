@@ -33,6 +33,7 @@
 .elev{flex:1 1 100%;padding:18px}
 .eh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end;margin-bottom:12px}
 .eh b{font-size:20px}
+.fsel select{font:inherit;font-size:14px;color:var(--ink);font-weight:600;border:1px solid var(--line);border-radius:8px;padding:2px 4px;margin-left:2px;background:var(--surface);cursor:pointer}
 .grid{display:flex;gap:8px;align-items:flex-start;position:relative}
 .floors,.dates{display:flex;flex-direction:column;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 .floors{text-align:right}
@@ -75,7 +76,7 @@ tr[data-row]{cursor:pointer}
 <div id="hdr"></div>
 <main id="app"></main>
 <div class="toast" id="toast" hidden role="status"></div>
-<script src="../shared/store.js?v=3"></script>
+<script src="../shared/store.js?v=4"></script>
 <script>
 {
 const M=window.MAYRIS,{SPECS,md,wd,fmtN,today,perSum,floorsOf,iso}=M;
@@ -158,7 +159,7 @@ function render(){
    <label>동 이름<input name="id" required placeholder="예: 104" maxlength="6"></label>
    <label>구분 (선택)<input name="label" placeholder="예: 오피스텔" maxlength="10"></label>
    <label>지상 층수<input name="top" type="number" min="5" max="80" required value="35"></label>
-   <label>갱폼 시작층<input name="from" type="number" min="1" max="10" required value="4"></label>
+   <label>갱폼 시작층<input name="from" type="number" min="1" max="10" required value="1"></label>
    <label>라인 수<input name="lines" type="number" min="1" max="6" required value="4"></label>
    <label>피난안전층 (선택)<input name="ref" type="number" min="1" max="80" placeholder="예: 25"></label>
    <label>한 층 걸리는 날<input name="cycle" type="number" min="3" max="15" required value="6"></label>
@@ -168,7 +169,7 @@ function render(){
   </tbody></table></div></section>
  <div class="two">
   <section class="card elev">
-   <div class="eh"><div><b>${esc(name(b))}</b><div class="sub">${b.from}층~${b.top}층 갱폼 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span></div>
+   <div class="eh"><div><b>${esc(name(b))}</b><div class="sub"><label class="fsel">갱폼 <select id="from" aria-label="갱폼 시작층">${Array.from({length:Math.min(b.top,15)},(_,i)=>i+1).map(f=>`<option value="${f}" ${f===b.from?"selected":""}>${f}층</option>`).join("")}</select></label>~${b.top}층 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span></div>
    <div class="two" style="gap:20px">
     <div style="flex:1 1 220px">${elev(db,site,b)}</div>
     <div class="side">
@@ -276,7 +277,7 @@ function loadImage(file,site){
    /* 동호수배치도가 있으면 그 동들로 새 현장을 만들어요 */
    if(tbl.length){const db=M.load();site.img=old;
     tgt={id:"u"+M.uid(),name:"새 현장 · 배치도",info:`${tbl.length}개 동 · 최고 ${Math.max(...tbl.map(x=>x.top))}층`,plan:"one",
-     bld:tbl.map((x,i)=>({id:x.id,lines:x.lines,top:x.top,tops:x.tops.some(t=>t<x.top)?x.tops:undefined,voids:Object.keys(x.voids).length?x.voids:undefined,from:Math.min(4,x.top),cycle:6,per:null,slot:i})),img:{src,pos:{}}};
+     bld:tbl.map((x,i)=>({id:x.id,lines:x.lines,top:x.top,tops:x.tops.some(t=>t<x.top)?x.tops:undefined,voids:Object.keys(x.voids).length?x.voids:undefined,from:1,cycle:6,per:null,slot:i})),img:{src,pos:{}}};
     tgt.img.pos=defPos(tgt);db.sites.push(tgt);S.site=db.sites.length-1;M.setSite(S.site);S.b=0;S.pick=null}
    got=await placeTags(w,big,tgt.bld);await w.terminate()}catch(e){}
   Object.assign(tgt.img.pos,got);
@@ -290,6 +291,7 @@ function bind(db,site,b){
  on("add",()=>{S.adding=!S.adding;render();if(S.adding)document.querySelector("#f input").focus()});
  on("reset",()=>{M.reset();S.site=0;S.b=0;S.pick=null;S.applied=null;S.edit=false;render();toast("샘플 데이터로 되돌렸어요")});
  on("up",()=>$("file").click());
+ const fs=$("from");if(fs)fs.onchange=()=>{b.from=+fs.value;M.save();S.pick=null;render();toast(`${b.id}동 갱폼을 ${b.from}층부터 시작해요`)};
  $("file").onchange=e=>{const f=e.target.files[0];if(f)loadImage(f,site)};
  on("edit",()=>{S.edit=!S.edit;render()});
  on("rm",()=>{delete site.img;S.edit=false;M.save();render();toast("올린 배치도를 지웠어요")});

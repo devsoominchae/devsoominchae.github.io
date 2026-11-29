@@ -1,7 +1,7 @@
 /* Mayris 데모 공통 데이터 — 현장 관리 · QTO · 재고 관리가 같이 씀.
    이 브라우저에만 저장돼요(localStorage). 처음 열면 샘플 현장으로 채워요. */
 (function(){
-const KEY="mayris-demo-v1";
+const KEY="mayris-demo-v2";
 const SPECS=[200,250,300];
 const LEAD=3;
 const today=new Date();today.setHours(0,0,0,0);
@@ -17,13 +17,13 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 function seed(){
  const sites=[
   {id:"a",name:"한빛지구 공동주택 신축",info:"지하 3층 · 지상 48층 · 공동주택",plan:"apt",bld:[
-   {id:"101",lines:4,top:47,from:4,refuge:{fl:25,lines:[0,3]},cycle:6,per:{200:310,250:450,300:40},prog:31,slot:0},
-   {id:"102",lines:4,top:48,from:4,refuge:{fl:25,lines:[0,3]},cycle:6,per:{200:310,250:450,300:40},prog:28,slot:1},
-   {id:"103",lines:3,top:44,from:4,refuge:{fl:25,lines:[0]},cycle:6,per:{200:240,250:330,300:40},prog:35,slot:3},
-   {id:"201",label:"오피스텔",lines:2,top:26,from:4,cycle:5,per:{200:150,250:180,300:0},prog:27,slot:2}],
+   {id:"101",lines:4,top:47,from:1,refuge:{fl:25,lines:[0,3]},cycle:6,per:{200:310,250:450,300:40},prog:31,slot:0},
+   {id:"102",lines:4,top:48,from:1,refuge:{fl:25,lines:[0,3]},cycle:6,per:{200:310,250:450,300:40},prog:28,slot:1},
+   {id:"103",lines:3,top:44,from:1,refuge:{fl:25,lines:[0]},cycle:6,per:{200:240,250:330,300:40},prog:35,slot:3},
+   {id:"201",label:"오피스텔",lines:2,top:26,from:1,cycle:5,per:{200:150,250:180,300:0},prog:27,slot:2}],
    target:{200:760,250:2350,300:90}},
   {id:"b",name:"서하동 업무시설 신축",info:"지하 4층 · 지상 25층 · 오피스텔",plan:"one",bld:[
-   {id:"101",label:"오피스텔",lines:2,top:25,from:3,cycle:5,per:null,prog:3,slot:0}],
+   {id:"101",label:"오피스텔",lines:2,top:25,from:1,cycle:5,per:null,prog:3,slot:0}],
    target:{200:0,250:0,300:0}}];
  const ledger=[];
  const IN_FROM=["대성금속 입고","우진산업 입고","대성금속 입고"];
