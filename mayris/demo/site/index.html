@@ -33,6 +33,9 @@
 .pimg.edit .mk:active{cursor:grabbing}
 .scan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ps);border-top-color:var(--p);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#sname{outline:none;border-radius:8px;cursor:text}#sname:hover,#sname:focus{box-shadow:0 0 0 2px var(--line)}
+.emptyplan{padding:48px 16px;text-align:center;color:var(--muted);background:var(--sunken);border-radius:12px}
+.sites button#newsite{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--p)}
 .th{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .hint{font-size:13px;color:var(--muted);margin:10px 4px 0}
 .elev{flex:1 1 100%;padding:18px}
@@ -142,8 +145,21 @@ function floorCard(db,site,b){
   <tr class="sum"><td>합계</td><td class="n">${fmtN(perSum(b))}개</td></tr></tbody></table>
   ${out?`<button class="btn sec" id="unship">출고 취소</button>`:lack.length?`<a class="btn sec" href="../stock/">재고 부족 · 입고하러 가기</a>`:`<button class="btn" id="ship">${f}층 출고</button>`}
  </div>`}
+function elevCard(db,site,b,c,plan){return `  <section class="card elev">
+   <div class="eh"><div><b>${esc(name(b))}</b><div class="sub"><label class="fsel">갱폼 <select id="from" aria-label="갱폼 시작층">${Array.from({length:Math.min(b.top,15)},(_,i)=>i+1).map(f=>`<option value="${f}" ${f===b.from?"selected":""}>${f}층</option>`).join("")}</select></label>~${b.top}층 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span></div>
+   <div class="two" style="gap:20px">
+    <div style="flex:1 1 220px">${elev(db,site,b)}</div>
+    <div class="side">
+     <div class="kv"><span>진행</span><b>${M.doneFloors(db,site,b)} / ${floorsOf(b)}층</b></div>
+     <div class="kv"><span>출고 누계</span><b>${b.per?fmtN(M.doneFloors(db,site,b)*perSum(b))+"개":"-"}</b></div>
+     <div class="kv"><span>남은 물량</span><b>${b.per?fmtN((floorsOf(b)-M.doneFloors(db,site,b))*perSum(b))+"개":"-"}</b></div>
+     <div class="kv"><span>골조 끝 예상</span><b>${!b.per?"-":M.active(db,site,b)?md(plan[Math.max(...Object.keys(plan).map(Number))]):"끝"}</b></div>
+     ${floorCard(db,site,b)}
+    </div></div>
+  </section>
+`}
 function render(){
- const db=M.load(),site=db.sites[S.site];if(S.b>=site.bld.length)S.b=0;const b=site.bld[S.b];
+ const db=M.load(),site=db.sites[S.site];if(S.b>=site.bld.length)S.b=0;const empty=!site.bld.length,b=site.bld[S.b]||{id:"",lines:1,top:1,from:1,cycle:6,per:null};
  const tot=site.bld.reduce((a,x)=>a+floorsOf(x),0),done=site.bld.reduce((a,x)=>a+M.doneFloors(db,site,x),0);
  const act=site.bld.filter(x=>M.active(db,site,x)),need=site.bld.filter(x=>!x.per),low=M.stockPlan(db,site).filter(p=>p.st==="low");
  const c=M.cur(db,site,b),ab=S.applied&&site.bld.find(x=>x.id===S.applied);
@@ -151,12 +167,12 @@ function render(){
  const plan=b.per?M.planDates(db,site,b):{};
  $("app").innerHTML=`
  ${ab&&ab.per?`<div class="banner"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>${esc(ab.id)}동 물량 산출 결과를 반영했어요</b><small>층당 알프레타이 ${SPECS.filter(t=>ab.per[t]).map(t=>t+" · "+fmtN(ab.per[t])).join(" / ")} = ${fmtN(perSum(ab))}개</small></div><a class="btn" href="../stock/">입출고</a></div>`:""}
- <div class="sites">${db.sites.map((x,i)=>`<button class="${i===S.site?"on":""}" data-site="${i}">${esc(x.name)}</button>`).join("")}</div>
- <div class="th"><div><h1>${esc(site.name)}</h1><div class="sub">${esc(site.info)}${String(site.id).startsWith("u")?"":" · 샘플 현장"}</div></div>${String(site.id).startsWith("u")?(S.del?`<div class="tools"><button class="btn sec" id="delno">취소</button><button class="btn" id="delyes" style="background:#D93636">현장 삭제</button></div>`:`<button class="ib" id="del" title="현장 삭제" aria-label="현장 삭제">${ic(I.del)}</button>`):""}</div>
+ <div class="sites">${db.sites.map((x,i)=>`<button class="${i===S.site?"on":""}" data-site="${i}">${esc(x.name)}</button>`).join("")}<button id="newsite" title="현장 추가" aria-label="현장 추가">+ 현장</button></div>
+ <div class="th"><div><h1 ${String(site.id).startsWith("u")?`id="sname" contenteditable="plaintext-only" spellcheck="false" title="눌러서 이름 바꾸기"`:""}>${esc(site.name)}</h1><div class="sub">${esc(site.info)}${String(site.id).startsWith("u")?"":" · 샘플 현장"}</div></div>${String(site.id).startsWith("u")?(S.del?`<div class="tools"><button class="btn sec" id="delno">취소</button><button class="btn" id="delyes" style="background:#D93636">현장 삭제</button></div>`:`<button class="ib" id="del" title="현장 삭제" aria-label="현장 삭제">${ic(I.del)}</button>`):""}</div>
  <div class="stats">
   <div class="card stat"><small>골조 진행</small><b>${tot?Math.round(done/tot*100):0}<i>%</i></b><em>${done} / ${tot}개 층 출고 끝</em></div>
   <div class="card stat"><small>출고 중인 동</small><b>${act.length}<i>개 동</i></b><em>${act.map(x=>x.id+"동 "+M.cur(db,site,x)+"층").join(" · ")||"없음"}</em></div>
-  <div class="card stat ${need.length?"w":""}"><small>물량 산출 필요</small><b>${need.length}<i>개 동</i></b><em>${need.map(x=>x.id+"동").join(" · ")||"모든 동 산출 끝"}</em></div>
+  <div class="card stat ${need.length?"w":""}"><small>물량 산출 필요</small><b>${need.length}<i>개 동</i></b><em>${need.map(x=>x.id+"동").join(" · ")||(empty?"동 없음":"모든 동 산출 끝")}</em></div>
   <a class="card stat ${low.length?"w":""}" href="../stock/"><small>재고 부족 →</small><b>${low.length}<i>개 규격</i></b><em>${low.map(p=>`${p.t} · 여유 ${p.coverW.toFixed(1)}주`).join(" / ")||"재고 넉넉해요"}</em></a>
  </div>
  <section class="card"><div class="ct"><b>동 목록</b><button class="btn ${S.adding?"sec":""}" id="add">${S.adding?"닫기":"+ 동 등록"}</button></div>
@@ -173,23 +189,12 @@ function render(){
   ${site.bld.map((x,i)=>`<tr data-row="${i}" class="${i===S.b?"on":""}"><td><b style="font-weight:600">${esc(name(x))}</b></td><td class="n">${x.from}~${x.top}층 · ${x.lines}라인</td><td>${x.per?`<span class="badge ok">산출 끝</span>`:`<span class="badge w">산출 필요</span>`}</td><td class="n">${x.per?M.doneFloors(db,site,x)+" / "+floorsOf(x)+"층":"-"}</td><td><a class="btn ${x.per?"sec":""}" href="../qto/?site=${site.id}&bld=${encodeURIComponent(x.id)}">${x.per?"다시 산출":"물량 산출"}</a></td></tr>`).join("")}
   </tbody></table></div></section>
  <div class="two">
-  <section class="card elev">
-   <div class="eh"><div><b>${esc(name(b))}</b><div class="sub"><label class="fsel">갱폼 <select id="from" aria-label="갱폼 시작층">${Array.from({length:Math.min(b.top,15)},(_,i)=>i+1).map(f=>`<option value="${f}" ${f===b.from?"selected":""}>${f}층</option>`).join("")}</select></label>~${b.top}층 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span></div>
-   <div class="two" style="gap:20px">
-    <div style="flex:1 1 220px">${elev(db,site,b)}</div>
-    <div class="side">
-     <div class="kv"><span>진행</span><b>${M.doneFloors(db,site,b)} / ${floorsOf(b)}층</b></div>
-     <div class="kv"><span>출고 누계</span><b>${b.per?fmtN(M.doneFloors(db,site,b)*perSum(b))+"개":"-"}</b></div>
-     <div class="kv"><span>남은 물량</span><b>${b.per?fmtN((floorsOf(b)-M.doneFloors(db,site,b))*perSum(b))+"개":"-"}</b></div>
-     <div class="kv"><span>골조 끝 예상</span><b>${!b.per?"-":M.active(db,site,b)?md(plan[Math.max(...Object.keys(plan).map(Number))]):"끝"}</b></div>
-     ${floorCard(db,site,b)}
-    </div></div>
-  </section>
+  ${empty?"":elevCard(db,site,b,c,plan)}
   <section class="card plan ${site.img?"wide":""}"><div class="ct"><b>배치도</b><div class="tools">
    ${site.img?`<button class="ib" id="hide" title="${S.hide?"동 표시 보이기":"동 표시 숨기기"}" aria-label="${S.hide?"동 표시 보이기":"동 표시 숨기기"}" aria-pressed="${S.hide}">${ic(S.hide?I.eyeoff:I.eye)}</button><button class="ib ${S.edit?"on":""}" id="edit" title="동 위치 옮기기" aria-label="동 위치 옮기기" aria-pressed="${S.edit}">${ic(I.move)}</button><button class="ib" id="up" title="배치도 바꾸기" aria-label="배치도 바꾸기">${ic(I.up)}</button><button class="ib" id="rm" title="배치도 지우기" aria-label="배치도 지우기">${ic(I.del)}</button>`
    :`<button class="btn sec" id="up">${ic(I.up)}배치도 올리기</button>`}
    <input type="file" id="file" accept="image/*" hidden></div></div>
-   ${site.img?planImg(db,site):planSvg(db,site)}</section>
+   ${site.img?planImg(db,site):String(site.id).startsWith("u")?`<div class="emptyplan">배치도 이미지를 올리면 동호수배치도를 읽어 동을 자동으로 만들어요</div>`:planSvg(db,site)}</section>
  </div>
  <p class="demo">데모예요. 현장·동·수량은 모두 예시이고, 이 브라우저에만 저장돼요. <button id="reset">샘플로 되돌리기</button></p>`;
  bind(db,site,b);
@@ -402,16 +407,19 @@ function loadImage(file,site){
    let t1=[],t2=[];try{t1=await readTableOld(w,big)}catch(e){}
    try{t2=await readTable(w,big)}catch(e){console.warn(e)}
    tbl=t2.filter(x=>!x.guess).length>t1.length?t2:t1;
-   /* 동호수배치도가 있으면 그 동들로 새 현장을 만들어요 */
-   if(tbl.length){const db=M.load();site.img=old;
-    tgt={id:"u"+M.uid(),name:"새 현장 · 배치도",info:`${tbl.length}개 동 · 최고 ${Math.max(...tbl.map(x=>x.top))}층`,plan:"one",
-     bld:tbl.map((x,i)=>({id:x.id,lines:x.lines,top:x.top,tops:x.tops.some(t=>t<x.top)?x.tops:undefined,voids:Object.keys(x.voids).length?x.voids:undefined,from:1,cycle:6,per:null,slot:i})),img:{src,pos:{}}};
-    tgt.img.pos=defPos(tgt);db.sites.push(tgt);S.site=db.sites.length-1;M.setSite(S.site);S.b=0;S.pick=null}
+   /* 동호수배치도가 있으면 지금 현장의 동 목록에 반영해요: 같은 동은 라인·층만 고치고, 없는 동은 추가 */
+   if(tbl.length){let add=0,upd=0;
+    tbl.forEach(x=>{const shape={lines:x.lines,top:x.top,tops:x.tops.some(t=>t<x.top)?x.tops:undefined,voids:Object.keys(x.voids).length?x.voids:undefined};
+     const e=site.bld.find(b=>b.id===x.id);
+     if(e){Object.assign(e,shape);if(e.from>e.top)e.from=1;upd++}else{site.bld.push({id:x.id,...shape,from:1,cycle:6,per:null,slot:site.bld.length});add++}});
+    site.bld.sort((p,q)=>String(p.id).localeCompare(String(q.id),undefined,{numeric:true}));
+    site.info=`${site.bld.length}개 동 · 최고 ${Math.max(...site.bld.map(b=>b.top))}층`;
+    site.img.pos=Object.assign(defPos(site),site.img.pos||{});S.b=0;S.pick=null;tbl.add=add;tbl.upd=upd}
    got=await placeTags(w,big,tgt.bld);await w.terminate()}catch(e){}
   Object.assign(tgt.img.pos,got);
   if(!M.save()){toast("저장 공간이 모자라요");}
   S.scan=false;const miss=tgt.bld.filter(b=>!got[b.id]).length;S.edit=miss>0;render();
-  const head=tbl.length?`동호수배치도에서 동 ${tbl.length}개를 만들었어요. `:"";
+  const head=tbl.length?`동호수배치도에서 동 ${tbl.length}개를 읽었어요${tbl.add?` (새 동 ${tbl.add}개)`:""}. `:"";
   toast(head+(!miss?(tbl.length?"위치도 모두 찾았어요":`동 ${tgt.bld.length}개를 찾아 올렸어요`):Object.keys(got).length?`${miss}개 동은 끌어서 놓아 주세요`:im.width<1000?"이미지가 작아 동 번호를 못 읽었어요. 원본 이미지로 올려 주세요":"동 이름표를 못 찾았어요. 끌어서 놓아 주세요"))};
   im.onerror=()=>toast("이미지를 열 수 없어요");im.src=r.result};r.readAsDataURL(file)}
 function bind(db,site,b){
@@ -419,7 +427,9 @@ function bind(db,site,b){
  on("add",()=>{S.adding=!S.adding;render();if(S.adding)document.querySelector("#f input").focus()});
  on("reset",()=>{M.reset();S.site=0;S.b=0;S.pick=null;S.applied=null;S.edit=false;render();toast("샘플 데이터로 되돌렸어요")});
  on("up",()=>$("file").click());
- on("del",()=>{S.del=true;render()});on("delno",()=>{S.del=false;render()});
+ on("del",()=>{S.del=true;render()});
+ on("newsite",()=>{const n=db.sites.filter(x=>String(x.id).startsWith("u")).length+1;db.sites.push({id:"u"+M.uid(),name:`새 현장 ${n}`,info:"동 없음",plan:"one",bld:[]});S.site=db.sites.length-1;M.setSite(S.site);S.b=0;S.pick=null;S.edit=false;S.del=false;M.save();render();toast("현장을 만들었어요. 배치도를 올리면 동이 자동으로 만들어져요")});
+ const sn=$("sname");if(sn){sn.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sn.blur()}};sn.onblur=()=>{const v=sn.textContent.trim().slice(0,30);if(v&&v!==site.name){site.name=v;M.save();render()}else sn.textContent=site.name}}on("delno",()=>{S.del=false;render()});
  on("delyes",()=>{const n=site.name;db.sites.splice(S.site,1);S.site=0;M.setSite(0);S.b=0;S.pick=null;S.del=false;S.edit=false;M.save();render();toast(`"${n}" 현장을 삭제했어요`)});
  const fs=$("from");if(fs)fs.onchange=()=>{b.from=+fs.value;M.save();S.pick=null;render();toast(`${b.id}동 갱폼을 ${b.from}층부터 시작해요`)};
  $("file").onchange=e=>{const f=e.target.files[0];if(f)loadImage(f,site)};

@@ -221,6 +221,7 @@ function vReview(){const c=CHECK[S.sel],dc=IDS.filter(i=>S.done[i]).length;
  </div>`}
 
 function render(){
+ if(!BLD){$("app").innerHTML=`<h1>${SITE.name}</h1><p class="lead" style="margin-top:12px">아직 동이 없어요. 현장·동에서 배치도를 올리거나 동을 등록해 주세요.</p><a class="btn" href="../site/">현장·동으로</a>`;return}
  $("app").innerHTML=[vUpload,vCalc,vResult,vReview][S.step]();
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on("start",()=>{go(1);S.pct=0;const t=setInterval(()=>{S.pct=Math.min(100,S.pct+4);if(S.step!==1){clearInterval(t);return}render();if(S.pct>=100){clearInterval(t);setTimeout(()=>go(2),400)}},90)});
