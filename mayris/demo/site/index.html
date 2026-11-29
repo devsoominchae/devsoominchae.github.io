@@ -192,17 +192,24 @@ function render(){
 const CDN="https://cdn.jsdelivr.net/npm/";
 let tessP=null;
 const loadTess=()=>tessP||(tessP=new Promise((ok,no)=>{if(window.Tesseract)return ok();const sc=document.createElement("script");sc.src=CDN+"tesseract.js@5.1.1/dist/tesseract.min.js";sc.onload=ok;sc.onerror=()=>{tessP=null;no()};document.head.appendChild(sc)}));
+/* 이름표 후보: 검정이든 진한 색이든, 꽉 찬 작은 박스 안에 밝은 글씨가 있는 곳 */
 function findTags(cv){
- const W=cv.width,H=cv.height,N=W*H,d=cv.getContext("2d").getImageData(0,0,W,H).data,m=new Uint8Array(N);
- for(let i=0;i<N;i++)if(Math.max(d[i*4],d[i*4+1],d[i*4+2])<45)m[i]=1;
- const seen=new Uint8Array(N),st=new Int32Array(N),out=[],k=W/1160;
- for(let p=0;p<N;p++){if(!m[p]||seen[p])continue;let t=0,n=0,x0=W,y0=H,x1=0,y1=0;st[t++]=p;seen[p]=1;
+ const W=cv.width,H=cv.height,N=W*H,d=cv.getContext("2d").getImageData(0,0,W,H).data,m=new Uint8Array(N),L=new Uint8Array(N);
+ for(let i=0;i<N;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=r*.3+g*.59+b*.11;L[i]=l;if(l<70||(mx-mn>80&&l<130))m[i]=1}
+ /* 비슷한 색끼리만 이어 붙여요 — 나무 그늘 같은 얼룩덜룩한 곳은 깔끔한 박스가 안 돼요 */
+ const seen=new Uint8Array(N),st=new Int32Array(N),out=[];
+ const near=(q,R,G,B)=>{const j=q*4;return Math.abs(d[j]-R)+Math.abs(d[j+1]-G)+Math.abs(d[j+2]-B)<60};
+ for(let p=0;p<N;p++){if(!m[p]||seen[p])continue;const R=d[p*4],G=d[p*4+1],B=d[p*4+2];let t=0,n=0,x0=W,y0=H,x1=0,y1=0;st[t++]=p;seen[p]=1;
   while(t){const q=st[--t],x=q%W,y=(q-x)/W;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
-   if(x>0&&m[q-1]&&!seen[q-1]){seen[q-1]=1;st[t++]=q-1}if(x<W-1&&m[q+1]&&!seen[q+1]){seen[q+1]=1;st[t++]=q+1}
-   if(y>0&&m[q-W]&&!seen[q-W]){seen[q-W]=1;st[t++]=q-W}if(y<H-1&&m[q+W]&&!seen[q+W]){seen[q+W]=1;st[t++]=q+W}}
+   if(n>40000)break;
+   for(const r of [x>0?q-1:-1,x<W-1?q+1:-1,y>0?q-W:-1,y<H-1?q+W:-1])if(r>=0&&m[r]&&!seen[r]&&near(r,R,G,B)){seen[r]=1;st[t++]=r}}
   const w=x1-x0+1,h=y1-y0+1;
-  if(h>12*k&&h<60*k&&w>28*k&&w<140*k&&w/h>1.4&&w/h<4.5&&n/(w*h)>.5)out.push({x0,y0,w,h})}
- return out.slice(0,30)}
+  if(h<10||h>90||w<20||w>220||w/h<1.3||w/h>4.5||n<w*h*.3)continue;
+  /* 박스 안쪽(가장자리 제외)에 밝은 글씨 픽셀이 있어야 해요 */
+  let br=0,tot=0;for(let y=y0+Math.ceil(h*.2);y<=y1-Math.ceil(h*.2);y++)for(let x=x0+Math.ceil(w*.1);x<=x1-Math.ceil(w*.1);x++){tot++;if(L[y*W+x]>170)br++}
+  const fr=br/Math.max(1,tot);if(fr<.05||fr>.6)continue;
+  out.push({x0,y0,w,h,fill:n/(w*h)})}
+ return out.sort((a,b)=>b.fill-a.fill).slice(0,40)}
 async function autoPlace(cv,site){
  const tags=findTags(cv);if(!tags.length)return{};
  await loadTess();
@@ -210,9 +217,12 @@ async function autoPlace(cv,site){
  await w.setParameters({tessedit_char_whitelist:"0123456789",tessedit_pageseg_mode:"7"});
  const ids=site.bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
  for(const t of tags){
-  const s=4,pad=20,c=document.createElement("canvas");c.width=t.w*s+pad*2;c.height=t.h*s+pad*2;const x=c.getContext("2d");
-  x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,t.x0,t.y0,t.w,t.h,pad,pad,t.w*s,t.h*s);
-  const im=x.getImageData(0,0,c.width,c.height),a=im.data;for(let i=0;i<a.length;i+=4){const v=255-(a[i]*.3+a[i+1]*.59+a[i+2]*.11);a[i]=a[i+1]=a[i+2]=v}x.putImageData(im,0,0);
+  /* 글씨 높이가 약 90px가 되게 키우고, 밝은 무채색 글씨만 검정으로 */
+  const s=Math.max(2,Math.min(8,100/t.h)),pad=24,c=document.createElement("canvas");c.width=Math.round(t.w*s)+pad*2;c.height=Math.round(t.h*s)+pad*2;const x=c.getContext("2d");
+  x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(cv,t.x0,t.y0,t.w,t.h,pad,pad,t.w*s,t.h*s);
+  const im=x.getImageData(0,0,c.width,c.height),a=im.data;
+  for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],l=r*.3+g*.59+b*.11,txt=l>160&&Math.max(r,g,b)-Math.min(r,g,b)<80;a[i]=a[i+1]=a[i+2]=txt?0:255}
+  x.putImageData(im,0,0);
   const {data}=await w.recognize(c),txt=data.text.replace(/\D/g,"");
   const hit=ids.find(z=>txt.startsWith(z.id));
   if(hit&&(!found[hit.b.id]||found[hit.b.id].c<data.confidence))found[hit.b.id]={c:data.confidence,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10]}}
@@ -225,11 +235,12 @@ function loadImage(file,site){
   const old=site.img;site.img={src:cv.toDataURL("image/jpeg",.85),pos:defPos(site)};
   if(!M.save()){site.img=old;toast("이미지가 너무 커요. 더 작은 이미지로 올려 주세요");return}
   S.edit=false;S.scan=true;render();
-  let got={};try{got=await autoPlace(cv,site)}catch(e){got={}}
+  const k2=Math.min(1,3000/im.width),big=document.createElement("canvas");big.width=Math.round(im.width*k2);big.height=Math.round(im.height*k2);big.getContext("2d").drawImage(im,0,0,big.width,big.height);
+  let got={};try{got=await autoPlace(big,site)}catch(e){got={}}
   Object.assign(site.img.pos,got);M.save();S.scan=false;
   const miss=site.bld.filter(b=>!got[b.id]).length;
   S.edit=miss>0;render();
-  toast(!miss?`동 ${site.bld.length}개를 찾아 올렸어요`:Object.keys(got).length?`${miss}개 동은 못 찾았어요. 끌어서 놓아 주세요`:"동 이름표를 못 찾았어요. 끌어서 놓아 주세요")};
+  toast(!miss?`동 ${site.bld.length}개를 찾아 올렸어요`:Object.keys(got).length?`${miss}개 동은 못 찾았어요. 끌어서 놓아 주세요`:im.width<1000?"이미지가 작아 동 번호를 못 읽었어요. 원본 이미지로 올려 주세요":"동 이름표를 못 찾았어요. 끌어서 놓아 주세요")};
   im.onerror=()=>toast("이미지를 열 수 없어요");im.src=r.result};r.readAsDataURL(file)}
 function bind(db,site,b){
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
