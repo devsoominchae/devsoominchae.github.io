@@ -33,6 +33,7 @@
 .pimg.edit .mk:active{cursor:grabbing}
 .scan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ps);border-top-color:var(--p);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#bname{outline:none;border-radius:6px;padding:0 2px;cursor:text}#bname:hover,#bname:focus{box-shadow:0 0 0 2px var(--line)}
 #sname{outline:none;border-radius:8px;cursor:text}#sname:hover,#sname:focus{box-shadow:0 0 0 2px var(--line)}
 .emptyplan{padding:48px 16px;text-align:center;color:var(--muted);background:var(--sunken);border-radius:12px}
 .sites button#newsite{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--p)}
@@ -146,7 +147,7 @@ function floorCard(db,site,b){
   ${out?`<button class="btn sec" id="unship">출고 취소</button>`:lack.length?`<a class="btn sec" href="../stock/">재고 부족 · 입고하러 가기</a>`:`<button class="btn" id="ship">${f}층 출고</button>`}
  </div>`}
 function elevCard(db,site,b,c,plan){return `  <section class="card elev">
-   <div class="eh"><div><b>${esc(name(b))}</b><div class="sub"><label class="fsel">갱폼 <select id="from" aria-label="갱폼 시작층">${Array.from({length:Math.min(b.top,15)},(_,i)=>i+1).map(f=>`<option value="${f}" ${f===b.from?"selected":""}>${f}층</option>`).join("")}</select></label>~${b.top}층 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span></div>
+   <div class="eh"><div><b><span id="bname" contenteditable="plaintext-only" spellcheck="false" title="눌러서 동 이름 바꾸기">${esc(b.id)}</span>동${b.label?" · "+esc(b.label):""}</b><div class="sub"><label class="fsel">갱폼 <select id="from" aria-label="갱폼 시작층">${Array.from({length:Math.min(b.top,15)},(_,i)=>i+1).map(f=>`<option value="${f}" ${f===b.from?"selected":""}>${f}층</option>`).join("")}</select></label>~${b.top}층 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span></div>
    <div class="two" style="gap:20px">
     <div style="flex:1 1 220px">${elev(db,site,b)}</div>
     <div class="side">
@@ -429,6 +430,12 @@ function bind(db,site,b){
  on("up",()=>$("file").click());
  on("del",()=>{S.del=true;render()});
  on("newsite",()=>{const n=db.sites.filter(x=>String(x.id).startsWith("u")).length+1;db.sites.push({id:"u"+M.uid(),name:`새 현장 ${n}`,info:"동 없음",plan:"one",bld:[]});S.site=db.sites.length-1;M.setSite(S.site);S.b=0;S.pick=null;S.edit=false;S.del=false;M.save();render();toast("현장을 만들었어요. 배치도를 올리면 동이 자동으로 만들어져요")});
+ const bn=$("bname");if(bn&&b){bn.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();bn.blur()}if(e.key==="Escape"){bn.textContent=b.id;bn.blur()}};
+  bn.onblur=()=>{const v=bn.textContent.trim().replace(/동$/,"").slice(0,8);if(!v||v===b.id){bn.textContent=b.id;return}
+   if(site.bld.some(x=>x!==b&&x.id===v)){bn.textContent=b.id;toast(`${v}동은 이미 있어요`);return}
+   const old=b.id;db.ledger.forEach(x=>{if(x.site===site.id&&x.bld===old)x.bld=v});
+   if(site.img&&site.img.pos&&site.img.pos[old]){site.img.pos[v]=site.img.pos[old];delete site.img.pos[old]}
+   if(S.applied===old)S.applied=v;b.id=v;M.save();render();toast(`${old}동을 ${v}동으로 바꿨어요`)}}
  const sn=$("sname");if(sn){sn.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sn.blur()}};sn.onblur=()=>{const v=sn.textContent.trim().slice(0,30);if(v&&v!==site.name){site.name=v;M.save();render()}else sn.textContent=site.name}}on("delno",()=>{S.del=false;render()});
  on("delyes",()=>{const n=site.name;db.sites.splice(S.site,1);S.site=0;M.setSite(0);S.b=0;S.pick=null;S.del=false;S.edit=false;M.save();render();toast(`"${n}" 현장을 삭제했어요`)});
  const fs=$("from");if(fs)fs.onchange=()=>{b.from=+fs.value;M.save();S.pick=null;render();toast(`${b.id}동 갱폼을 ${b.from}층부터 시작해요`)};
