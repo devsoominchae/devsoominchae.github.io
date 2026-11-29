@@ -91,5 +91,26 @@ function setSite(i){const db=load();db.ui=db.ui||{};db.ui.site=i;save()}
 function header(on){const f=[["site","현장·동"],["qto","물량 산출"],["stock","입출고·재고"]];
  return `<header class="top"><div class="hd"><a class="lock" href="../../" aria-label="Mayris 홈"><svg viewBox="-12 -12 624 372.7" aria-hidden="true"><use href="#mark"/></svg><span class="wm">MAYRIS</span></a>
  <nav class="flow" aria-label="업무 순서">${f.map(([k,l])=>`<a href="../${k}/" class="${k===on?"on":""}"${k===on?' aria-current="page"':""}>${l}</a>`).join("")}</nav></div></header>`}
-window.MAYRIS={siteIdx,setSite,header,KEY,SPECS,LEAD,today,addWork,iso,parse,md,wd,fmtN,uid,load,save,reset,perSum,floorsOf,cur,doneFloors,active,stock,stockPlan,planDates,outOf,ship,lacking};
+
+/* 날짜 고르기 — 입력칸처럼 생긴 버튼 + 작은 달력 */
+const CAL=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>`;
+const ARW=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+function dp(id,v,label){return `<div class="dp" data-dp="${id}" data-v="${v}"><button type="button" class="dpb" aria-haspopup="dialog" aria-expanded="false" aria-label="${label||"날짜"} ${md(v)}"><span>${md(v)} (${wd(v)})</span>${CAL}</button></div>`}
+let dpClose=null;
+function dpBind(onPick){
+ document.querySelectorAll(".dp").forEach(box=>{const btn=box.querySelector(".dpb");
+  btn.onclick=e=>{e.stopPropagation();const was=box.querySelector(".dpp");if(dpClose)dpClose();if(was)return;
+   const v=parse(box.dataset.v);let y=v.getFullYear(),m=v.getMonth();
+   const pop=document.createElement("div");pop.className="dpp";pop.setAttribute("role","dialog");pop.onclick=ev=>ev.stopPropagation();
+   const draw=()=>{const st=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();let c="";for(let i=0;i<st;i++)c+="<span></span>";
+    for(let d=1;d<=n;d++){const dt=new Date(y,m,d),s=iso(dt);c+=`<button type="button" data-d="${s}" class="${s===box.dataset.v?"on":""}${s===iso(today)?" td":""}${dt.getDay()%6===0?" we":""}">${d}</button>`}
+    pop.innerHTML=`<div class="dph"><button type="button" data-n="-1" aria-label="이전 달">${ARW("M15 6l-6 6 6 6")}</button><b>${y}년 ${m+1}월</b><button type="button" data-n="1" aria-label="다음 달">${ARW("M9 6l6 6-6 6")}</button></div><div class="dpw">${[..."일월화수목금토"].map(x=>`<span>${x}</span>`).join("")}</div><div class="dpg">${c}</div>`;
+    pop.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{m+=+b.dataset.n;if(m<0){m=11;y--}if(m>11){m=0;y++}draw()});
+    pop.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{dpClose();onPick(box.dataset.dp,b.dataset.d)})};
+   draw();box.appendChild(pop);btn.setAttribute("aria-expanded","true");
+   const out=()=>dpClose(),key=ev=>{if(ev.key==="Escape"){dpClose();btn.focus()}};
+   document.addEventListener("click",out);document.addEventListener("keydown",key);
+   dpClose=()=>{pop.remove();btn.setAttribute("aria-expanded","false");document.removeEventListener("click",out);document.removeEventListener("keydown",key);dpClose=null}};
+ })}
+window.MAYRIS={dp,dpBind,siteIdx,setSite,header,KEY,SPECS,LEAD,today,addWork,iso,parse,md,wd,fmtN,uid,load,save,reset,perSum,floorsOf,cur,doneFloors,active,stock,stockPlan,planDates,outOf,ship,lacking};
 })();

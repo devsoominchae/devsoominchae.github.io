@@ -56,6 +56,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:640px){.flow{margin-left:0;width:100%}.flow a{flex:1;justify-content:center;padding:0 8px}}
 .ib{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:0;background:var(--fill);color:var(--ink);cursor:pointer}
 .ib:hover{background:#DDE1E6}.ib.on{background:var(--p);color:#fff}
-.dchip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--sunken);color:var(--sub);font:inherit;font-size:14px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
-.dchip:hover{background:var(--fill)}
-.dchip input{position:absolute;inset:0;opacity:0;pointer-events:none;width:100%}
+.dp{position:relative}
+.dpb{font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dpb svg{color:var(--muted);flex:none}
+.dpb:hover{border-color:#C9CED6}
+.dpb[aria-expanded=true]{border-color:var(--p);box-shadow:0 0 0 3px var(--ps)}
+.dpp{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:280px;padding:12px;background:var(--surface);border-radius:14px;box-shadow:0 8px 28px rgba(2,32,71,.16),0 0 0 1px var(--line)}
+.dph{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dph b{font-size:15px}
+.dph button{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--sub);cursor:pointer}
+.dph button:hover{background:var(--sunken)}
+.dpw,.dpg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dpw span{font-size:12px;color:var(--muted);padding:4px 0}
+.dpg button{font-weight:400;height:34px;border:0;border-radius:8px;background:none;font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.dpg button:hover{background:var(--sunken)}
+.dpg button.we{color:var(--muted)}
+.dpg button.td{color:var(--p);font-weight:700}
+.dpg button.on{background:var(--p);color:#fff;font-weight:700}

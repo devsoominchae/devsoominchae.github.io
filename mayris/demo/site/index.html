@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mayris 현장 관리 데모</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/ui.css?v=3">
 <style>
 /* 현장·동 — 배치도(업로드 가능)에서 동을 고르고, 입면에서 층을 눌러 자재 확인·출고 */
 .two{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
@@ -27,6 +27,8 @@
 .mk.nq em{color:#FFB020}
 .pimg.edit .mk{cursor:grab;outline:2px dashed #fff;outline-offset:2px}
 .pimg.edit .mk:active{cursor:grabbing}
+.scan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ps);border-top-color:var(--p);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .hint{font-size:13px;color:var(--muted);margin:10px 4px 0}
 .elev{flex:1 1 440px;padding:18px}
 .eh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end;margin-bottom:12px}
@@ -39,8 +41,10 @@
 .floors span,.dates span,.cells .r{height:13px;line-height:13px;margin-bottom:2px;white-space:nowrap}
 .cells{display:flex;flex-direction:column;flex:1;min-width:140px;max-width:320px}
 .cells .r{display:grid;gap:2px;cursor:pointer;border-radius:3px;position:relative}
-.cells .r:hover{outline:2px solid var(--ink);outline-offset:1px;z-index:2}
-.cells .r.pick{outline:2px solid var(--p);outline-offset:1px;z-index:3}
+.cells .r .c{transition:filter .12s}
+.cells .r:hover .c{filter:brightness(.93)}
+.cells .r.pick .c{filter:brightness(.82) saturate(1.25)}
+.floors span.on,.dates span.on{color:var(--ink);font-weight:700}
 .c{border-radius:2px}
 .c.done{background:var(--done)}.c.now{background:var(--p)}.c.next{background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)}.c.todo{background:var(--fill)}.c.ref{background:#D4D8DE}.c.void{background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)}
 .nope{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.82);border-radius:12px;text-align:center;padding:16px}
@@ -71,7 +75,7 @@ tr[data-row]{cursor:pointer}
 <div id="hdr"></div>
 <main id="app"></main>
 <div class="toast" id="toast" hidden role="status"></div>
-<script src="../shared/store.js"></script>
+<script src="../shared/store.js?v=3"></script>
 <script>
 {
 const M=window.MAYRIS,{SPECS,md,wd,fmtN,today,perSum,floorsOf,iso}=M;
@@ -79,7 +83,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("hdr").innerHTML=M.header("site");
 const qs=new URLSearchParams(location.search);
-const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false,edit:false};
+const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false,edit:false,scan:false};
 if(S.applied){const db=M.load();const i=db.sites[S.site].bld.findIndex(x=>x.id===S.applied);if(i>=0)S.b=i}
 const SLOTS={apt:[[250,175,45,92],[470,175,45,92],[220,365,45,64],[500,370,0,64],[365,395,0,52],[620,300,0,52]],one:[[360,250,0,92],[190,250,0,64],[540,360,0,64],[190,390,0,52]]};
 const ic=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -107,15 +111,15 @@ function defPos(site){const n=site.bld.length;return Object.fromEntries(site.bld
 function planImg(db,site){
  const pos=site.img.pos||(site.img.pos=defPos(site));
  return `<div class="pimg ${S.edit?"edit":""}" id="pimg"><img src="${site.img.src}" alt="${esc(site.name)} 배치도">
- ${site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><b>${esc(b.id)}동</b>${b.per?`<span class="pg"><i style="width:${r}%"></i></span><em>${r}%</em>`:`<em>산출 전</em>`}</button>`}).join("")}
- </div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
+ ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><b>${esc(b.id)}동</b>${b.per?`<span class="pg"><i style="width:${r}%"></i></span><em>${r}%</em>`:`<em>산출 전</em>`}</button>`}).join("")}
+ ${S.scan?`<div class="scan"><span class="spin"></span>동 찾는 중</div>`:""}</div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
 function elev(db,site,b){
  const shipped=new Set(db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id).map(x=>x.fl));
  const c=M.cur(db,site,b),plan=b.per?M.planDates(db,site,b):{},nx=Object.keys(plan).map(Number).filter(f=>f>c).sort((x,y)=>x-y)[0];
  const rows=[];for(let fl=b.top;fl>=1;fl--)rows.push(fl);
- const dateOf=f=>{if(!b.per||f<b.from)return"";const o=M.outOf(db,site,b,f);return o?`<span>${md(o.date)}</span>`:plan[f]?`<span class="pl">${md(plan[f])}</span>`:""};
+ const dateOf=f=>{if(!b.per||f<b.from)return"";const o=M.outOf(db,site,b,f);const on=S.pick===f?" on":"";return o?`<span class="${on}">${md(o.date)}</span>`:plan[f]?`<span class="pl${on}">${md(plan[f])}</span>`:""};
  const cols=`grid-template-columns:repeat(${b.lines},minmax(0,1fr))`;
- return `<div class="grid"><div class="floors">${rows.map(f=>`<span>${f%5===0||f===b.top||f===1?f+"F":""}</span>`).join("")}</div>
+ return `<div class="grid"><div class="floors">${rows.map(f=>`<span class="${S.pick===f?"on":""}">${S.pick===f||f%5===0||f===b.top||f===1?f+"F":""}</span>`).join("")}</div>
  <div class="cells">${rows.map(f=>`<div class="r ${S.pick===f?"pick":""}" data-f="${f}" style="${cols}" title="${f}층">${Array.from({length:b.lines},(_,li)=>`<span class="c ${cellState(b,shipped,c,nx,f,li)}"></span>`).join("")}</div>`).join("")}</div>
  <div class="dates" aria-label="층별 출고일">${rows.map(f=>dateOf(f)||"<span></span>").join("")}</div>
  ${b.per?"":`<div class="nope"><b>아직 물량 산출 전이에요</b><a class="btn" href="../qto/?site=${site.id}&bld=${encodeURIComponent(b.id)}">물량 산출하기</a></div>`}</div>
@@ -184,13 +188,49 @@ function render(){
  <p class="demo">데모예요. 현장·동·수량은 모두 예시이고, 이 브라우저에만 저장돼요. <button id="reset">샘플로 되돌리기</button></p>`;
  bind(db,site,b);
 }
+/* 배치도 자동 인식: 어두운 동 이름표(예: 101동)를 찾고, 그 안의 숫자만 읽어요 */
+const CDN="https://cdn.jsdelivr.net/npm/";
+let tessP=null;
+const loadTess=()=>tessP||(tessP=new Promise((ok,no)=>{if(window.Tesseract)return ok();const sc=document.createElement("script");sc.src=CDN+"tesseract.js@5.1.1/dist/tesseract.min.js";sc.onload=ok;sc.onerror=()=>{tessP=null;no()};document.head.appendChild(sc)}));
+function findTags(cv){
+ const W=cv.width,H=cv.height,N=W*H,d=cv.getContext("2d").getImageData(0,0,W,H).data,m=new Uint8Array(N);
+ for(let i=0;i<N;i++)if(Math.max(d[i*4],d[i*4+1],d[i*4+2])<45)m[i]=1;
+ const seen=new Uint8Array(N),st=new Int32Array(N),out=[],k=W/1160;
+ for(let p=0;p<N;p++){if(!m[p]||seen[p])continue;let t=0,n=0,x0=W,y0=H,x1=0,y1=0;st[t++]=p;seen[p]=1;
+  while(t){const q=st[--t],x=q%W,y=(q-x)/W;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   if(x>0&&m[q-1]&&!seen[q-1]){seen[q-1]=1;st[t++]=q-1}if(x<W-1&&m[q+1]&&!seen[q+1]){seen[q+1]=1;st[t++]=q+1}
+   if(y>0&&m[q-W]&&!seen[q-W]){seen[q-W]=1;st[t++]=q-W}if(y<H-1&&m[q+W]&&!seen[q+W]){seen[q+W]=1;st[t++]=q+W}}
+  const w=x1-x0+1,h=y1-y0+1;
+  if(h>12*k&&h<60*k&&w>28*k&&w<140*k&&w/h>1.4&&w/h<4.5&&n/(w*h)>.5)out.push({x0,y0,w,h})}
+ return out.slice(0,30)}
+async function autoPlace(cv,site){
+ const tags=findTags(cv);if(!tags.length)return{};
+ await loadTess();
+ const w=await Tesseract.createWorker("eng",1,{workerPath:CDN+"tesseract.js@5.1.1/dist/worker.min.js",corePath:CDN+"tesseract.js-core@5.1.1",langPath:CDN+"@tesseract.js-data/eng/4.0.0"});
+ await w.setParameters({tessedit_char_whitelist:"0123456789",tessedit_pageseg_mode:"7"});
+ const ids=site.bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
+ for(const t of tags){
+  const s=4,pad=20,c=document.createElement("canvas");c.width=t.w*s+pad*2;c.height=t.h*s+pad*2;const x=c.getContext("2d");
+  x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,t.x0,t.y0,t.w,t.h,pad,pad,t.w*s,t.h*s);
+  const im=x.getImageData(0,0,c.width,c.height),a=im.data;for(let i=0;i<a.length;i+=4){const v=255-(a[i]*.3+a[i+1]*.59+a[i+2]*.11);a[i]=a[i+1]=a[i+2]=v}x.putImageData(im,0,0);
+  const {data}=await w.recognize(c),txt=data.text.replace(/\D/g,"");
+  const hit=ids.find(z=>txt.startsWith(z.id));
+  if(hit&&(!found[hit.b.id]||found[hit.b.id].c<data.confidence))found[hit.b.id]={c:data.confidence,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10]}}
+ await w.terminate();
+ return Object.fromEntries(Object.entries(found).map(([k,v])=>[k,v.p]))}
 function loadImage(file,site){
- const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
   const k=Math.min(1,1600/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
   cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
-  const old=site.img;site.img={src:cv.toDataURL("image/jpeg",.85),pos:old&&old.pos||defPos(site)};
+  const old=site.img;site.img={src:cv.toDataURL("image/jpeg",.85),pos:defPos(site)};
   if(!M.save()){site.img=old;toast("이미지가 너무 커요. 더 작은 이미지로 올려 주세요");return}
-  S.edit=true;render();toast("동 버튼을 끌어 건물 위에 놓아 주세요")};im.onerror=()=>toast("이미지를 열 수 없어요");im.src=r.result};r.readAsDataURL(file)}
+  S.edit=false;S.scan=true;render();
+  let got={};try{got=await autoPlace(cv,site)}catch(e){got={}}
+  Object.assign(site.img.pos,got);M.save();S.scan=false;
+  const miss=site.bld.filter(b=>!got[b.id]).length;
+  S.edit=miss>0;render();
+  toast(!miss?`동 ${site.bld.length}개를 찾아 올렸어요`:Object.keys(got).length?`${miss}개 동은 못 찾았어요. 끌어서 놓아 주세요`:"동 이름표를 못 찾았어요. 끌어서 놓아 주세요")};
+  im.onerror=()=>toast("이미지를 열 수 없어요");im.src=r.result};r.readAsDataURL(file)}
 function bind(db,site,b){
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on("add",()=>{S.adding=!S.adding;render();if(S.adding)document.querySelector("#f input").focus()});
