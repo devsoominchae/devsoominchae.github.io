@@ -88,7 +88,7 @@ if(S.applied){const db=M.load();const i=db.sites[S.site].bld.findIndex(x=>x.id==
 const SLOTS={apt:[[250,175,45,92],[470,175,45,92],[220,365,45,64],[500,370,0,64],[365,395,0,52],[620,300,0,52]],one:[[360,250,0,92],[190,250,0,64],[540,360,0,64],[190,390,0,52]]};
 const ic=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const I={up:"M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",move:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3",del:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"};
-function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,Math.max(2600,t.length*90))}
 const name=b=>b.id+"동"+(b.label?" · "+b.label:"");
 const pct=(db,site,b)=>Math.round(M.doneFloors(db,site,b)/floorsOf(b)*100);
 const dfmt=d=>`${md(d)}(${wd(d)})`;
@@ -146,7 +146,7 @@ function render(){
  $("app").innerHTML=`
  ${ab&&ab.per?`<div class="banner"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>${esc(ab.id)}동 물량 산출 결과를 반영했어요</b><small>층당 알프레타이 ${SPECS.filter(t=>ab.per[t]).map(t=>t+" · "+fmtN(ab.per[t])).join(" / ")} = ${fmtN(perSum(ab))}개</small></div><a class="btn" href="../stock/">입출고</a></div>`:""}
  <div class="sites">${db.sites.map((x,i)=>`<button class="${i===S.site?"on":""}" data-site="${i}">${esc(x.name)}</button>`).join("")}</div>
- <div><h1>${esc(site.name)}</h1><div class="sub">${esc(site.info)} · 샘플 현장</div></div>
+ <div><h1>${esc(site.name)}</h1><div class="sub">${esc(site.info)}${String(site.id).startsWith("u")?"":" · 샘플 현장"}</div></div>
  <div class="stats">
   <div class="card stat"><small>골조 진행</small><b>${tot?Math.round(done/tot*100):0}<i>%</i></b><em>${done} / ${tot}개 층 출고 끝</em></div>
   <div class="card stat"><small>출고 중인 동</small><b>${act.length}<i>개 동</i></b><em>${act.map(x=>x.id+"동 "+M.cur(db,site,x)+"층").join(" · ")||"없음"}</em></div>
@@ -210,37 +210,78 @@ function findTags(cv){
   const fr=br/Math.max(1,tot);if(fr<.05||fr>.6)continue;
   out.push({x0,y0,w,h,fill:n/(w*h)})}
  return out.sort((a,b)=>b.fill-a.fill).slice(0,40)}
-async function autoPlace(cv,site){
- const tags=findTags(cv);if(!tags.length)return{};
+async function ocrWorker(){
  await loadTess();
  const w=await Tesseract.createWorker("eng",1,{workerPath:CDN+"tesseract.js@5.1.1/dist/worker.min.js",corePath:CDN+"tesseract.js-core@5.1.1",langPath:CDN+"@tesseract.js-data/eng/4.0.0"});
  await w.setParameters({tessedit_char_whitelist:"0123456789",tessedit_pageseg_mode:"7"});
- const ids=site.bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
- for(const t of tags){
-  /* 글씨 높이가 약 90px가 되게 키우고, 밝은 무채색 글씨만 검정으로 */
-  const s=Math.max(2,Math.min(8,100/t.h)),pad=24,c=document.createElement("canvas");c.width=Math.round(t.w*s)+pad*2;c.height=Math.round(t.h*s)+pad*2;const x=c.getContext("2d");
-  x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(cv,t.x0,t.y0,t.w,t.h,pad,pad,t.w*s,t.h*s);
-  const im=x.getImageData(0,0,c.width,c.height),a=im.data;
-  for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],l=r*.3+g*.59+b*.11,txt=l>160&&Math.max(r,g,b)-Math.min(r,g,b)<80;a[i]=a[i+1]=a[i+2]=txt?0:255}
-  x.putImageData(im,0,0);
-  const {data}=await w.recognize(c),txt=data.text.replace(/\D/g,"");
-  const hit=ids.find(z=>txt.startsWith(z.id));
-  if(hit&&(!found[hit.b.id]||found[hit.b.id].c<data.confidence))found[hit.b.id]={c:data.confidence,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10]}}
- await w.terminate();
+ return w}
+/* 박스 안의 밝은 무채색 글씨만 검정으로 바꿔 숫자를 읽어요 */
+async function readNum(w,cv,t){
+ const s=Math.max(2,Math.min(8,100/t.h)),pad=24,c=document.createElement("canvas");c.width=Math.round(t.w*s)+pad*2;c.height=Math.round(t.h*s)+pad*2;const x=c.getContext("2d");
+ x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(cv,t.x0,t.y0,t.w,t.h,pad,pad,t.w*s,t.h*s);
+ const im=x.getImageData(0,0,c.width,c.height),a=im.data;
+ for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],l=r*.3+g*.59+b*.11,txt=l>160&&Math.max(r,g,b)-Math.min(r,g,b)<80;a[i]=a[i+1]=a[i+2]=txt?0:255}
+ x.putImageData(im,0,0);
+ const {data}=await w.recognize(c);return{txt:data.text.replace(/\D/g,""),c:data.confidence}}
+async function placeTags(w,cv,bld){
+ const tags=findTags(cv),ids=bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
+ for(const t of tags){const r=await readNum(w,cv,t),hit=ids.find(z=>r.txt.startsWith(z.id));
+  if(hit&&(!found[hit.b.id]||found[hit.b.id].c<r.c))found[hit.b.id]={c:r.c,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10]}}
  return Object.fromEntries(Object.entries(found).map(([k,v])=>[k,v.p]))}
+/* 동호수배치도 읽기: 회색 "101동" 띠 → 그 위 평형 줄의 세로 구분선으로 라인 수 → 칸 높이로 층수 */
+async function readTable(w,cv){
+ const W=cv.width,H=cv.height,N=W*H,d=cv.getContext("2d").getImageData(0,0,W,H).data,L=new Float32Array(N),C=new Uint8Array(N),G=new Uint8Array(N),k=W/1200;
+ for(let i=0;i<N;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g,b),sa=mx-Math.min(r,g,b),l=r*.3+g*.59+b*.11;L[i]=l;C[i]=sa>45&&l>60?1:0;G[i]=l>35&&l<100&&sa<25?1:0}
+ const seen=new Uint8Array(N),st=new Int32Array(N),bars=[];
+ for(let p=0;p<N;p++){if(!G[p]||seen[p])continue;let t=0,n=0,x0=W,y0=H,x1=0,y1=0;st[t++]=p;seen[p]=1;
+  while(t){const q=st[--t],x=q%W,y=(q-x)/W;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   for(const r of [x>0?q-1:-1,x<W-1?q+1:-1,y>0?q-W:-1,y<H-1?q+W:-1])if(r>=0&&G[r]&&!seen[r]){seen[r]=1;st[t++]=r}}
+  const w2=x1-x0+1,h=y1-y0+1;if(h>=8*k&&h<=45*k&&w2>=50*k&&w2/h>2.5&&n/(w2*h)>.6)bars.push({x0,y0,w:w2,h})}
+ const rowC=(y,a,b)=>{let s=0;for(let x=a;x<b;x++)s+=C[y*W+x];return s/Math.max(1,b-a)};
+ const dv=(y,x)=>L[y*W+x]<Math.min(L[y*W+x-2],L[y*W+x+2])-15,dh=(y,x)=>L[y*W+x]<Math.min(L[(y-2)*W+x],L[(y+2)*W+x])-15;
+ const peaks=(arr,thr)=>{const g=[];arr.forEach((v,i)=>{if(v<thr)return;if(g.length&&i-g[g.length-1][g[g.length-1].length-1]<=2)g[g.length-1].push(i);else g.push([i])});return g.map(z=>Math.round(z.reduce((a,b)=>a+b,0)/z.length))};
+ const out=[];
+ for(const bar of bars.slice(0,60)){
+  const x0=bar.x0,x1=bar.x0+bar.w;let y=bar.y0-2,lim=bar.y0-Math.round(60*k);
+  while(y>lim&&rowC(y,x0,x1)<.3)y--;if(y<=lim)continue;
+  const tb=y;while(y>0&&rowC(y,x0,x1)>=.3)y--;const tt=y+1;if(tb-tt<6)continue;
+  /* 세로 구분선 */
+  const vs=[];for(let x=Math.max(2,x0-3);x<Math.min(W-2,x1+3);x++){let c=0;for(let yy=tt;yy<=tb;yy++)c+=dv(yy,x);vs.push(c/(tb-tt+1))}
+  const inner=peaks(vs,.6).map(v=>v+Math.max(2,x0-3)).filter(v=>v>x0+4&&v<x1-4);
+  const edges=[x0,...inner,x1],bands=edges.slice(1).map((e,i)=>[edges[i]+3,e-3]).filter(([a,b])=>b-a>4);
+  if(!bands.length||bands.length>12)continue;
+  /* 표 맨 아래 줄과 줄마다 맨 위 */
+  y=tt-1;while(y>0&&rowC(y,x0,x1)<.15)y--;const gb=y;if(tt-gb>80*k)continue;
+  const tops=bands.map(([a,b])=>{let yy=gb,gap=0,top=gb;while(yy>0){if(rowC(yy,a,b)>.4){top=yy;gap=0}else if(++gap>40*k)break;yy--}return top});
+  const [a0,b0]=bands[tops.indexOf(Math.min(...tops))],hs=[];for(let yy=Math.max(2,Math.min(...tops));yy<=Math.min(H-3,gb);yy++){let c=0;for(let x=a0;x<b0;x++)c+=dh(yy,x);hs.push(c/(b0-a0))}
+  const rs=peaks(hs,.5),df=rs.slice(1).map((v,i)=>v-rs[i]).sort((p,q)=>p-q),per=df.length>2?df[df.length>>1]:16*k;
+  const top=Math.max(...tops.map(t=>Math.round((gb-t+1)/per)));if(top<3||top>80)continue;
+  const r=await readNum(w,cv,bar);if(r.txt.length<2||r.txt.length>4)continue;
+  const id=r.txt.length===4&&/^\d{3}[58]$/.test(r.txt)?r.txt.slice(0,3):r.txt.slice(0,3);
+  if(!out.some(o=>o.id===id))out.push({id,lines:bands.length,top})}
+ return out.sort((a,b)=>a.id.localeCompare(b.id))}
 function loadImage(file,site){
  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
   const k=Math.min(1,1600/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
   cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
-  const old=site.img;site.img={src:cv.toDataURL("image/jpeg",.85),pos:defPos(site)};
+  const src=cv.toDataURL("image/jpeg",.85),old=site.img;site.img={src,pos:defPos(site)};
   if(!M.save()){site.img=old;toast("이미지가 너무 커요. 더 작은 이미지로 올려 주세요");return}
   S.edit=false;S.scan=true;render();
   const k2=Math.min(1,3000/im.width),big=document.createElement("canvas");big.width=Math.round(im.width*k2);big.height=Math.round(im.height*k2);big.getContext("2d").drawImage(im,0,0,big.width,big.height);
-  let got={};try{got=await autoPlace(big,site)}catch(e){got={}}
-  Object.assign(site.img.pos,got);M.save();S.scan=false;
-  const miss=site.bld.filter(b=>!got[b.id]).length;
-  S.edit=miss>0;render();
-  toast(!miss?`동 ${site.bld.length}개를 찾아 올렸어요`:Object.keys(got).length?`${miss}개 동은 못 찾았어요. 끌어서 놓아 주세요`:im.width<1000?"이미지가 작아 동 번호를 못 읽었어요. 원본 이미지로 올려 주세요":"동 이름표를 못 찾았어요. 끌어서 놓아 주세요")};
+  let got={},tbl=[],tgt=site;
+  try{const w=await ocrWorker();
+   tbl=await readTable(w,big);
+   /* 동호수배치도가 있으면 그 동들로 새 현장을 만들어요 */
+   if(tbl.length){const db=M.load();site.img=old;
+    tgt={id:"u"+M.uid(),name:"새 현장 · 배치도",info:`${tbl.length}개 동 · 최고 ${Math.max(...tbl.map(x=>x.top))}층`,plan:"one",
+     bld:tbl.map((x,i)=>({id:x.id,lines:x.lines,top:x.top,from:Math.min(4,x.top),cycle:6,per:null,slot:i})),img:{src,pos:{}}};
+    tgt.img.pos=defPos(tgt);db.sites.push(tgt);S.site=db.sites.length-1;M.setSite(S.site);S.b=0;S.pick=null}
+   got=await placeTags(w,big,tgt.bld);await w.terminate()}catch(e){}
+  Object.assign(tgt.img.pos,got);
+  if(!M.save()){toast("저장 공간이 모자라요");}
+  S.scan=false;const miss=tgt.bld.filter(b=>!got[b.id]).length;S.edit=miss>0;render();
+  const head=tbl.length?`동호수배치도에서 동 ${tbl.length}개를 만들었어요. `:"";
+  toast(head+(!miss?(tbl.length?"위치도 모두 찾았어요":`동 ${tgt.bld.length}개를 찾아 올렸어요`):Object.keys(got).length?`${miss}개 동은 끌어서 놓아 주세요`:im.width<1000?"이미지가 작아 동 번호를 못 읽었어요. 원본 이미지로 올려 주세요":"동 이름표를 못 찾았어요. 끌어서 놓아 주세요"))};
   im.onerror=()=>toast("이미지를 열 수 없어요");im.src=r.result};r.readAsDataURL(file)}
 function bind(db,site,b){
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
