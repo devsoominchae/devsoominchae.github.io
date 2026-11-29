@@ -7,33 +7,63 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
-/* 1단계 현장·동 — 동을 등록하고, 배치도·입면으로 층별 진행을 봄 */
+/* 현장·동 — 배치도(업로드 가능)에서 동을 고르고, 입면에서 층을 눌러 자재 확인·출고 */
 .two{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .plan{flex:1 1 420px;padding:16px}
 .plan svg{width:100%;height:auto;display:block;border-radius:12px}
+.plan .ct{padding:4px 4px 12px}
+.tools{display:flex;gap:6px;align-items:center}
 .bld{cursor:pointer}.bld:focus{outline:none}.bld:focus-visible .fp{stroke:#FFB020;stroke-width:5}
+.pimg{position:relative;border-radius:12px;overflow:hidden;user-select:none;touch-action:none}
+.pimg img{display:block;width:100%;height:auto;pointer-events:none}
+.plan.wide{flex-basis:100%}
+.mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:56px;padding:5px 9px 6px;border:0;border-radius:10px;background:rgba(25,31,40,.9);color:#fff;font:inherit;font-size:13px;line-height:1.2;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);text-align:center}
+.mk b{font-weight:700}
+.mk em{font-style:normal;font-size:12px;font-weight:600;color:#D9CCFA;font-variant-numeric:tabular-nums}
+.mk .pg{height:4px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.mk .pg i{display:block;height:100%;background:#C7B6F3}
+.mk.on{background:var(--p);box-shadow:0 0 0 3px #fff,0 2px 10px rgba(0,0,0,.3)}
+.mk.on em{color:#fff}.mk.on .pg i{background:#fff}
+.mk.nq em{color:#FFB020}
+.pimg.edit .mk{cursor:grab;outline:2px dashed #fff;outline-offset:2px}
+.pimg.edit .mk:active{cursor:grabbing}
+.hint{font-size:13px;color:var(--muted);margin:10px 4px 0}
 .elev{flex:1 1 440px;padding:18px}
 .eh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end;margin-bottom:12px}
 .eh b{font-size:20px}
-.grid{display:flex;gap:10px;align-items:flex-start;position:relative}
-.floors{display:flex;flex-direction:column;font-size:10px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
-.floors span,.cells .r{height:13px;line-height:13px;margin-bottom:2px}
-.cells{display:flex;flex-direction:column;flex:1;min-width:150px;max-width:340px}
-.cells .r{display:grid;gap:2px;cursor:pointer;border-radius:3px}
-.cells .r:hover{outline:2px solid var(--ink);outline-offset:1px}
-.cells .r.pick{outline:2px solid var(--p);outline-offset:1px}
+.grid{display:flex;gap:8px;align-items:flex-start;position:relative}
+.floors,.dates{display:flex;flex-direction:column;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.floors{text-align:right}
+.dates{width:34px;flex:none}
+.dates span.pl{color:#9B86E0}
+.floors span,.dates span,.cells .r{height:13px;line-height:13px;margin-bottom:2px;white-space:nowrap}
+.cells{display:flex;flex-direction:column;flex:1;min-width:140px;max-width:320px}
+.cells .r{display:grid;gap:2px;cursor:pointer;border-radius:3px;position:relative}
+.cells .r:hover{outline:2px solid var(--ink);outline-offset:1px;z-index:2}
+.cells .r.pick{outline:2px solid var(--p);outline-offset:1px;z-index:3}
 .c{border-radius:2px}
 .c.done{background:var(--done)}.c.now{background:var(--p)}.c.next{background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)}.c.todo{background:var(--fill)}.c.ref{background:#D4D8DE}.c.void{background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)}
 .nope{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.82);border-radius:12px;text-align:center;padding:16px}
 .legend{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:12px;color:var(--sub);margin-top:12px}
 .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.side{flex:1 1 220px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.side{flex:1 1 230px;display:flex;flex-direction:column;gap:10px;font-size:15px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .kv span:first-child{color:var(--muted)}
 .kv b{font-variant-numeric:tabular-nums}
-.pickinfo{background:var(--sunken);border-radius:12px;padding:12px 14px;font-size:14px}
+.fl{background:var(--sunken);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.fl .fh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fl .fh b{font-size:17px}
+.mat{width:100%;min-width:0;font-size:14px;border-collapse:collapse}
+.mat td{padding:7px 0;border-top:1px solid var(--line);white-space:nowrap}
+.mat tr:first-child td{border-top:0}
+.mat td.n{text-align:right;font-variant-numeric:tabular-nums}
+.mat tr.sum td{font-weight:700}
+.mat .lack{color:var(--warn);font-size:12px;font-weight:600;margin-left:6px}
+.fl .btn{width:100%}
+.fl .msg{font-size:13px;color:var(--muted)}
 tr.on td{background:var(--ps)}
 tr[data-row]{cursor:pointer}
+@media(max-width:640px){.mk{min-width:44px;padding:3px 6px 4px;font-size:11px}.mk em{font-size:10px}}
 </style>
 </head>
 <body>
@@ -44,21 +74,25 @@ tr[data-row]{cursor:pointer}
 <script src="../shared/store.js"></script>
 <script>
 {
-const M=window.MAYRIS,{SPECS,md,wd,fmtN,addWork,today,perSum,floorsOf}=M;
+const M=window.MAYRIS,{SPECS,md,wd,fmtN,today,perSum,floorsOf,iso}=M;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("hdr").innerHTML=M.header("site");
 const qs=new URLSearchParams(location.search);
-const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false};
+const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false,edit:false};
 if(S.applied){const db=M.load();const i=db.sites[S.site].bld.findIndex(x=>x.id===S.applied);if(i>=0)S.b=i}
 const SLOTS={apt:[[250,175,45,92],[470,175,45,92],[220,365,45,64],[500,370,0,64],[365,395,0,52],[620,300,0,52]],one:[[360,250,0,92],[190,250,0,64],[540,360,0,64],[190,390,0,52]]};
+const ic=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={up:"M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",move:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3",del:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"};
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 const name=b=>b.id+"동"+(b.label?" · "+b.label:"");
-function cellState(b,c,fl,li){if(fl<b.from)return"void";if(b.refuge&&fl===b.refuge.fl&&b.refuge.lines.includes(li))return"ref";if(!b.per)return"todo";if(fl<c)return"done";if(fl===c)return"now";if(fl===c+1)return"next";return"todo"}
+const pct=(db,site,b)=>Math.round(M.doneFloors(db,site,b)/floorsOf(b)*100);
+const dfmt=d=>`${md(d)}(${wd(d)})`;
+function cellState(b,shipped,c,nx,fl,li){if(fl<b.from)return"void";if(b.refuge&&fl===b.refuge.fl&&b.refuge.lines.includes(li))return"ref";if(!b.per)return"todo";if(shipped.has(fl))return"done";if(fl===c)return"now";if(fl===nx)return"next";return"todo"}
 function planSvg(db,site){
  const sl=SLOTS[site.plan];
- const grad=site.bld.map(b=>{const r=Math.round(M.doneFloors(db,site,b)/floorsOf(b)*100);return `<linearGradient id="g${esc(b.id)}" x1="0" y1="1" x2="0" y2="0"><stop offset="${r}%" stop-color="#C7B6F3"/><stop offset="${r}%" stop-color="${b.per?"#F1ECFC":"#FFFFFF"}"/></linearGradient>`}).join("");
- const blds=site.bld.map((b,i)=>{const [x,y,rot,sz]=sl[b.slot]||sl[0];const on=S.b===i;const r=Math.round(M.doneFloors(db,site,b)/floorsOf(b)*100);const f=`url(#g${esc(b.id)})`,st=on?"#5B2FCF":b.per?"#8A94A3":"#B45309",sw=on?4:2;
+ const grad=site.bld.map(b=>{const r=pct(db,site,b);return `<linearGradient id="g${esc(b.id)}" x1="0" y1="1" x2="0" y2="0"><stop offset="${r}%" stop-color="#C7B6F3"/><stop offset="${r}%" stop-color="${b.per?"#F1ECFC":"#FFFFFF"}"/></linearGradient>`}).join("");
+ const blds=site.bld.map((b,i)=>{const [x,y,rot,sz]=sl[b.slot]||sl[0];const on=S.b===i;const r=pct(db,site,b);const f=`url(#g${esc(b.id)})`,st=on?"#5B2FCF":b.per?"#8A94A3":"#B45309",sw=on?4:2;
   const shape=rot?`<rect class="fp" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}" rx="6" transform="rotate(${rot})" fill="${f}" stroke="${st}" stroke-width="${sw}" ${b.per?"":'stroke-dasharray="6 4"'}/><rect x="${-sz/2-26}" y="${-sz/4}" width="${sz/2}" height="${sz/2}" rx="4" transform="rotate(${rot})" fill="${f}" stroke="${st}" stroke-width="${sw-1}"/>`
    :`<rect class="fp" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}" rx="6" fill="${f}" stroke="${st}" stroke-width="${sw}" ${b.per?"":'stroke-dasharray="6 4"'}/>`;
   return `<g class="bld" data-b="${i}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}">${shape}<rect x="-30" y="-14" width="60" height="22" rx="11" fill="#191F28"/><text y="2" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${esc(b.id)}동</text><text y="24" fill="${b.per?"#4E5968":"#B45309"}" font-size="12" font-weight="600" text-anchor="middle">${b.per?r+"%":"산출 전"}</text></g>`}).join("");
@@ -67,37 +101,55 @@ function planSvg(db,site){
  <path d="M110 80H650V430Q640 460 600 462H190Q120 455 110 400Z" fill="#F7F8FA" stroke="#E5484D" stroke-width="2.5" stroke-dasharray="12 5 3 5"/>
  ${site.plan==="apt"?`<rect x="300" y="250" width="120" height="70" rx="6" fill="#E3E7EC"/><text x="360" y="290" font-size="12" fill="#8A94A3" text-anchor="middle">주민공동시설</text><path d="M300 100h120v40H300z" fill="#DDEFE4"/><text x="360" y="125" font-size="11" fill="#5F8A6E" text-anchor="middle">놀이터</text>`:`<rect x="470" y="170" width="150" height="100" rx="6" fill="#E3E7EC"/><text x="545" y="225" font-size="12" fill="#8A94A3" text-anchor="middle">근린생활시설</text>`}
  <g transform="translate(640 110)"><circle r="18" fill="#fff" stroke="#C9CED6"/><path d="M0 -13L5 3H-5Z" fill="#191F28"/><text y="13" font-size="9" text-anchor="middle" fill="#191F28" font-weight="700">N</text></g>
- ${blds}<text x="360" y="512" font-size="11" fill="#8A94A3" text-anchor="middle">배치는 데모용 예시예요</text></svg>`}
+ ${blds}</svg>`}
+/* 올린 배치도 위에 동 버튼 */
+function defPos(site){const n=site.bld.length;return Object.fromEntries(site.bld.map((b,i)=>[b.id,[Math.round((i+1)/(n+1)*1000)/10,50]]))}
+function planImg(db,site){
+ const pos=site.img.pos||(site.img.pos=defPos(site));
+ return `<div class="pimg ${S.edit?"edit":""}" id="pimg"><img src="${site.img.src}" alt="${esc(site.name)} 배치도">
+ ${site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><b>${esc(b.id)}동</b>${b.per?`<span class="pg"><i style="width:${r}%"></i></span><em>${r}%</em>`:`<em>산출 전</em>`}</button>`}).join("")}
+ </div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
 function elev(db,site,b){
- const c=M.cur(db,site,b),rows=[];for(let fl=b.top;fl>=1;fl--)rows.push(fl);
+ const shipped=new Set(db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id).map(x=>x.fl));
+ const c=M.cur(db,site,b),plan=b.per?M.planDates(db,site,b):{},nx=Object.keys(plan).map(Number).filter(f=>f>c).sort((x,y)=>x-y)[0];
+ const rows=[];for(let fl=b.top;fl>=1;fl--)rows.push(fl);
+ const dateOf=f=>{if(!b.per||f<b.from)return"";const o=M.outOf(db,site,b,f);return o?`<span>${md(o.date)}</span>`:plan[f]?`<span class="pl">${md(plan[f])}</span>`:""};
  const cols=`grid-template-columns:repeat(${b.lines},minmax(0,1fr))`;
  return `<div class="grid"><div class="floors">${rows.map(f=>`<span>${f%5===0||f===b.top||f===1?f+"F":""}</span>`).join("")}</div>
- <div class="cells">${rows.map(f=>`<div class="r ${S.pick===f?"pick":""}" data-f="${f}" style="${cols}" title="${f}층">${Array.from({length:b.lines},(_,li)=>`<span class="c ${cellState(b,c,f,li)}"></span>`).join("")}</div>`).join("")}</div>
- ${b.per?"":`<div class="nope"><b>아직 물량 산출 전이에요</b><span class="sub">시공도로 층물량을 뽑아야 출고·재고를 관리할 수 있어요</span><a class="btn" href="../qto/?site=${site.id}&bld=${encodeURIComponent(b.id)}">2. 물량 산출하기</a></div>`}</div>
- <div class="legend"><span><i style="background:var(--done)"></i>출고 끝</span><span><i style="background:var(--p)"></i>이번 출고</span><span><i style="background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)"></i>다음 예정</span><span><i style="background:var(--fill)"></i>남은 층</span><span><i style="background:#D4D8DE"></i>피난안전구역</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)"></i>필로티·저층부</span></div>`}
-function pickInfo(db,site,b){
- if(!S.pick)return `<div class="pickinfo" style="color:var(--muted)">입면에서 층을 누르면 그 층 물량과 출고일이 보여요</div>`;
- const f=S.pick;if(f<b.from)return `<div class="pickinfo"><b>${f}층</b> · 갱폼 없는 층이에요</div>`;
- if(!b.per)return `<div class="pickinfo"><b>${f}층</b> · 물량 산출 전이에요</div>`;
- const out=db.ledger.find(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id&&x.fl===f);
- const c=M.cur(db,site,b),d=out?null:addWork(today,(f-c)*b.cycle+1);
- return `<div class="pickinfo"><b>${f}층</b> · ${out?`${md(out.date)}(${wd(out.date)}) 출고 끝`:`${md(d)}(${wd(d)}) 출고 예정`}<br>알프레타이 ${SPECS.filter(t=>b.per[t]).map(t=>`${t} · ${fmtN(b.per[t])}`).join(" / ")} = <b>${fmtN(perSum(b))}개</b></div>`}
+ <div class="cells">${rows.map(f=>`<div class="r ${S.pick===f?"pick":""}" data-f="${f}" style="${cols}" title="${f}층">${Array.from({length:b.lines},(_,li)=>`<span class="c ${cellState(b,shipped,c,nx,f,li)}"></span>`).join("")}</div>`).join("")}</div>
+ <div class="dates" aria-label="층별 출고일">${rows.map(f=>dateOf(f)||"<span></span>").join("")}</div>
+ ${b.per?"":`<div class="nope"><b>아직 물량 산출 전이에요</b><a class="btn" href="../qto/?site=${site.id}&bld=${encodeURIComponent(b.id)}">물량 산출하기</a></div>`}</div>
+ <div class="legend"><span><i style="background:var(--done)"></i>출고 끝</span><span><i style="background:var(--p)"></i>이번 출고</span><span><i style="background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)"></i>다음 예정</span><span><i style="background:var(--fill)"></i>남은 층</span><span><i style="background:#D4D8DE"></i>피난안전구역</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)"></i>필로티·저층부</span><span style="color:#9B86E0">날짜 · 예정일</span></div>`}
+function floorCard(db,site,b){
+ const f=S.pick;if(!f)return"";
+ if(f<b.from)return `<div class="fl"><div class="fh"><b>${f}층</b><span class="badge g">갱폼 없음</span></div></div>`;
+ if(!b.per)return `<div class="fl"><div class="fh"><b>${f}층</b><span class="badge w">산출 전</span></div></div>`;
+ const out=M.outOf(db,site,b,f),plan=M.planDates(db,site,b),lack=out?[]:M.lacking(db,site,b);
+ const st=M.stock(db,site);
+ return `<div class="fl">
+  <div class="fh"><b>${f}층 자재</b>${out?`<span class="badge ok">${dfmt(out.date)} 출고</span>`:`<span class="badge p">${dfmt(plan[f])} 예정</span>`}</div>
+  <table class="mat"><tbody>${SPECS.filter(t=>b.per[t]).map(t=>`<tr><td>알프레타이 ${t}</td><td class="n">${fmtN(b.per[t])}개${lack.includes(t)?`<span class="lack">재고 ${fmtN(st[t])}</span>`:""}</td></tr>`).join("")}
+  <tr class="sum"><td>합계</td><td class="n">${fmtN(perSum(b))}개</td></tr></tbody></table>
+  ${out?`<button class="btn sec" id="unship">출고 취소</button>`:lack.length?`<a class="btn sec" href="../stock/">재고 부족 · 입고하러 가기</a>`:`<button class="btn" id="ship">${f}층 출고</button>`}
+ </div>`}
 function render(){
  const db=M.load(),site=db.sites[S.site];if(S.b>=site.bld.length)S.b=0;const b=site.bld[S.b];
  const tot=site.bld.reduce((a,x)=>a+floorsOf(x),0),done=site.bld.reduce((a,x)=>a+M.doneFloors(db,site,x),0);
- const act=site.bld.filter(x=>M.active(db,site,x)),need=site.bld.filter(x=>!x.per),urgent=M.stockPlan(db,site).filter(p=>p.st==="now"||p.st==="soon");
+ const act=site.bld.filter(x=>M.active(db,site,x)),need=site.bld.filter(x=>!x.per),low=M.stockPlan(db,site).filter(p=>p.st==="low");
  const c=M.cur(db,site,b),ab=S.applied&&site.bld.find(x=>x.id===S.applied);
+ if(S.pick===null)S.pick=b.per&&c<=b.top?c:b.top;
+ const plan=b.per?M.planDates(db,site,b):{};
  $("app").innerHTML=`
- ${ab&&ab.per?`<div class="banner"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>${esc(ab.id)}동 물량 산출 결과를 반영했어요</b><small>층당 알프레타이 ${SPECS.filter(t=>ab.per[t]).map(t=>t+" · "+fmtN(ab.per[t])).join(" / ")} = ${fmtN(perSum(ab))}개 · 이제 3단계에서 출고하면 층이 채워져요</small></div><a class="btn" href="../stock/">3. 입출고</a></div>`:""}
+ ${ab&&ab.per?`<div class="banner"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>${esc(ab.id)}동 물량 산출 결과를 반영했어요</b><small>층당 알프레타이 ${SPECS.filter(t=>ab.per[t]).map(t=>t+" · "+fmtN(ab.per[t])).join(" / ")} = ${fmtN(perSum(ab))}개</small></div><a class="btn" href="../stock/">입출고</a></div>`:""}
  <div class="sites">${db.sites.map((x,i)=>`<button class="${i===S.site?"on":""}" data-site="${i}">${esc(x.name)}</button>`).join("")}</div>
  <div><h1>${esc(site.name)}</h1><div class="sub">${esc(site.info)} · 샘플 현장</div></div>
  <div class="stats">
   <div class="card stat"><small>골조 진행</small><b>${tot?Math.round(done/tot*100):0}<i>%</i></b><em>${done} / ${tot}개 층 출고 끝</em></div>
   <div class="card stat"><small>출고 중인 동</small><b>${act.length}<i>개 동</i></b><em>${act.map(x=>x.id+"동 "+M.cur(db,site,x)+"층").join(" · ")||"없음"}</em></div>
   <div class="card stat ${need.length?"w":""}"><small>물량 산출 필요</small><b>${need.length}<i>개 동</i></b><em>${need.map(x=>x.id+"동").join(" · ")||"모든 동 산출 끝"}</em></div>
-  <a class="card stat ${urgent.length?"w":""}" href="../stock/"><small>발주 필요 →</small><b>${urgent.length}<i>개 규격</i></b><em>${urgent.map(p=>`${p.t} · ${p.st==="now"?"오늘":md(p.orderBy)+"까지"}`).join(" / ")||"재고 넉넉해요"}</em></a>
+  <a class="card stat ${low.length?"w":""}" href="../stock/"><small>재고 부족 →</small><b>${low.length}<i>개 규격</i></b><em>${low.map(p=>`${p.t} · 여유 ${p.coverW.toFixed(1)}주`).join(" / ")||"재고 넉넉해요"}</em></a>
  </div>
- <section class="card"><div class="ct"><b>1. 동 목록</b><button class="btn ${S.adding?"sec":""}" id="add">${S.adding?"닫기":"+ 동 등록"}</button></div>
+ <section class="card"><div class="ct"><b>동 목록</b><button class="btn ${S.adding?"sec":""}" id="add">${S.adding?"닫기":"+ 동 등록"}</button></div>
   ${S.adding?`<form class="form" id="f">
    <label>동 이름<input name="id" required placeholder="예: 104" maxlength="6"></label>
    <label>구분 (선택)<input name="label" placeholder="예: 오피스텔" maxlength="10"></label>
@@ -111,40 +163,67 @@ function render(){
   ${site.bld.map((x,i)=>`<tr data-row="${i}" class="${i===S.b?"on":""}"><td><b style="font-weight:600">${esc(name(x))}</b></td><td class="n">${x.from}~${x.top}층 · ${x.lines}라인</td><td>${x.per?`<span class="badge ok">산출 끝</span>`:`<span class="badge w">산출 필요</span>`}</td><td class="n">${x.per?fmtN(perSum(x))+"개":"-"}</td><td class="n">${x.per?M.doneFloors(db,site,x)+" / "+floorsOf(x)+"층":"-"}</td><td><a class="btn ${x.per?"sec":""}" href="../qto/?site=${site.id}&bld=${encodeURIComponent(x.id)}">${x.per?"다시 산출":"물량 산출"}</a></td></tr>`).join("")}
   </tbody></table></div></section>
  <div class="two">
-  <section class="card plan"><div class="ct" style="padding:4px 4px 12px"><b>배치도</b><span class="sub">동을 누르면 층별로 보여요</span></div>${planSvg(db,site)}</section>
+  <section class="card plan ${site.img?"wide":""}"><div class="ct"><b>배치도</b><div class="tools">
+   ${site.img?`<button class="ib ${S.edit?"on":""}" id="edit" title="동 위치 옮기기" aria-label="동 위치 옮기기" aria-pressed="${S.edit}">${ic(I.move)}</button><button class="ib" id="up" title="배치도 바꾸기" aria-label="배치도 바꾸기">${ic(I.up)}</button><button class="ib" id="rm" title="배치도 지우기" aria-label="배치도 지우기">${ic(I.del)}</button>`
+   :`<button class="btn sec" id="up">${ic(I.up)}배치도 올리기</button>`}
+   <input type="file" id="file" accept="image/*" hidden></div></div>
+   ${site.img?planImg(db,site):planSvg(db,site)}</section>
   <section class="card elev">
    <div class="eh"><div><b>${esc(name(b))}</b><div class="sub">${b.from}층~${b.top}층 갱폼 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span></div>
    <div class="two" style="gap:20px">
-    <div style="flex:1 1 200px">${elev(db,site,b)}</div>
+    <div style="flex:1 1 220px">${elev(db,site,b)}</div>
     <div class="side">
      <div class="kv"><span>진행</span><b>${M.doneFloors(db,site,b)} / ${floorsOf(b)}층</b></div>
-     <div class="kv"><span>층당 알프레타이</span><b>${b.per?fmtN(perSum(b))+"개":"-"}</b></div>
      <div class="kv"><span>출고 누계</span><b>${b.per?fmtN(M.doneFloors(db,site,b)*perSum(b))+"개":"-"}</b></div>
      <div class="kv"><span>남은 물량</span><b>${b.per?fmtN((floorsOf(b)-M.doneFloors(db,site,b))*perSum(b))+"개":"-"}</b></div>
-     <div class="kv"><span>골조 끝 예상</span><b>${!b.per?"-":M.active(db,site,b)?md(addWork(today,(b.top-c+1)*b.cycle)):"끝"}</b></div>
-     ${pickInfo(db,site,b)}
+     <div class="kv"><span>골조 끝 예상</span><b>${!b.per?"-":M.active(db,site,b)?md(plan[Math.max(...Object.keys(plan).map(Number))]):"끝"}</b></div>
+     ${floorCard(db,site,b)}
     </div></div>
   </section>
  </div>
  <p class="demo">데모예요. 현장·동·수량은 모두 예시이고, 이 브라우저에만 저장돼요. <button id="reset">샘플로 되돌리기</button></p>`;
- bind(db,site);
+ bind(db,site,b);
 }
-function bind(db,site){
+function loadImage(file,site){
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const k=Math.min(1,1600/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+  cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+  const old=site.img;site.img={src:cv.toDataURL("image/jpeg",.85),pos:old&&old.pos||defPos(site)};
+  if(!M.save()){site.img=old;toast("이미지가 너무 커요. 더 작은 이미지로 올려 주세요");return}
+  S.edit=true;render();toast("동 버튼을 끌어 건물 위에 놓아 주세요")};im.onerror=()=>toast("이미지를 열 수 없어요");im.src=r.result};r.readAsDataURL(file)}
+function bind(db,site,b){
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on("add",()=>{S.adding=!S.adding;render();if(S.adding)document.querySelector("#f input").focus()});
- on("reset",()=>{M.reset();S.site=0;S.b=0;S.pick=null;S.applied=null;render();toast("샘플 데이터로 되돌렸어요")});
+ on("reset",()=>{M.reset();S.site=0;S.b=0;S.pick=null;S.applied=null;S.edit=false;render();toast("샘플 데이터로 되돌렸어요")});
+ on("up",()=>$("file").click());
+ $("file").onchange=e=>{const f=e.target.files[0];if(f)loadImage(f,site)};
+ on("edit",()=>{S.edit=!S.edit;render()});
+ on("rm",()=>{delete site.img;S.edit=false;M.save();render();toast("올린 배치도를 지웠어요")});
+ on("ship",()=>{const f=S.pick;M.ship(db,site,b,f,iso(today));const n=M.cur(db,site,b);S.pick=n<=b.top?n:f;render();toast(`${b.id}동 ${f}층 출고 · 재고에서 빠졌어요`)});
+ on("unship",()=>{const o=M.outOf(db,site,b,S.pick);db.ledger=db.ledger.filter(x=>x!==o);M.save();render();toast(`${b.id}동 ${S.pick}층 출고를 취소했어요`)});
  const f=$("f");if(f)f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));const id=v.id.trim().replace(/동$/,"");
   if(!id){toast("동 이름을 넣어 주세요");return}
   if(site.bld.some(x=>x.id===id)){toast(`${id}동은 이미 있어요`);return}
   const used=new Set(site.bld.map(x=>x.slot)),slot=SLOTS[site.plan].findIndex((_,i)=>!used.has(i));
-  if(slot<0){toast("데모 배치도에는 더 넣을 자리가 없어요");return}
+  if(slot<0&&!site.img){toast("데모 배치도에는 더 넣을 자리가 없어요");return}
   const top=+v.top,from=Math.min(+v.from,top),ref=+v.ref,lines=+v.lines;
-  site.bld.push({id,label:v.label.trim()||undefined,lines,top,from,cycle:+v.cycle,per:null,slot,refuge:ref>=from&&ref<=top?{fl:ref,lines:lines>2?[0,lines-1]:[0]}:undefined});
+  site.bld.push({id,label:v.label.trim()||undefined,lines,top,from,cycle:+v.cycle,per:null,slot:Math.max(0,slot),refuge:ref>=from&&ref<=top?{fl:ref,lines:lines>2?[0,lines-1]:[0]}:undefined});
+  if(site.img&&site.img.pos)site.img.pos[id]=[50,50];
   M.save();S.adding=false;S.b=site.bld.length-1;S.pick=null;render();toast(`${id}동을 등록했어요. 이제 물량을 산출해 주세요`)};
- document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.site=+x.dataset.site;M.setSite(S.site);S.b=0;S.pick=null;S.applied=null;render()});
- document.querySelectorAll("[data-row]").forEach(r=>r.onclick=e=>{if(e.target.closest("a"))return;S.b=+r.dataset.row;S.pick=null;render()});
- document.querySelectorAll(".bld").forEach(g=>{const go=()=>{S.b=+g.dataset.b;S.pick=null;render()};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+ const pickB=i=>{S.b=i;S.pick=null;render()};
+ document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.site=+x.dataset.site;M.setSite(S.site);S.b=0;S.pick=null;S.applied=null;S.edit=false;render()});
+ document.querySelectorAll("[data-row]").forEach(r=>r.onclick=e=>{if(e.target.closest("a"))return;pickB(+r.dataset.row)});
+ document.querySelectorAll(".bld").forEach(g=>{const go=()=>pickB(+g.dataset.b);g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
  document.querySelectorAll("[data-f]").forEach(r=>r.onclick=()=>{S.pick=+r.dataset.f;render()});
+ const box=$("pimg");
+ document.querySelectorAll("[data-mk]").forEach(m=>{
+  const i=+m.dataset.mk;
+  if(!S.edit){m.onclick=()=>pickB(i);return}
+  m.onpointerdown=e=>{e.preventDefault();m.setPointerCapture(e.pointerId);const R=box.getBoundingClientRect();
+   const mv=ev=>{const x=Math.min(98,Math.max(2,(ev.clientX-R.left)/R.width*100)),y=Math.min(97,Math.max(3,(ev.clientY-R.top)/R.height*100));m.style.left=x+"%";m.style.top=y+"%";site.img.pos[site.bld[i].id]=[Math.round(x*10)/10,Math.round(y*10)/10]};
+   const up=()=>{m.onpointermove=null;m.onpointerup=null;M.save()};
+   m.onpointermove=mv;m.onpointerup=up;m.onpointercancel=up};
+ });
 }
 render();
 }

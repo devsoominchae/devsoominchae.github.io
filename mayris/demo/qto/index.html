@@ -33,10 +33,6 @@ h1{font-size:clamp(24px,3.4vw,30px);line-height:1.3;margin:0 0 6px;letter-spacin
 button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2px}
 .sample{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;padding:20px;align-items:center}
 .sinfo{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-top:16px}
-.feats div{padding:18px 20px}
-.feats b{display:block;margin-bottom:2px}
-.feats span{color:var(--muted);font-size:14px}
 .big{font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--p);font-variant-numeric:tabular-nums}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:18px 0}
 .bar i{display:block;height:100%;background:var(--p);border-radius:99px;transition:width .3s}
@@ -152,8 +148,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout
 const WALLS=`<g fill="none" stroke="#3DDC84" stroke-width="2.5"><path d="M110 90H710V525H535V532.5H450V525H110Z"/><path d="M110 250H300M110 380H260M300 90V250M300 300V525M455 90V230M540 90V200M540 200H710M600 200V300M600 300H710M455 300H600M455 300V380M380 380H600M600 380V525M455 380V525"/></g><g stroke="#67E8F9" stroke-width="3"><path d="M110 200V226M110 262V284M110 420V446M160 90H200M360 90H400M500 90H530M630 90H670"/></g>`;
 function vUpload(){return `${stepsBar()}
  <div class="pickb" role="group" aria-label="산출할 동">${SITE.bld.map(b=>`<button data-bld="${b.id}" class="${b===BLD?"on":""}" aria-pressed="${b===BLD}">${b.id}동<span class="badge ${b.per?"ok":"w"}">${b.per?"산출 끝":"산출 필요"}</span></button>`).join("")}</div>
- <h1>${SITE.name} · ${BLD.id}동 물량 산출</h1>
- <p class="lead">파일을 올릴 필요 없어요. 준비된 갱폼 시공도로 면적·유닛 수·발판 길이를 계산하고, 애매한 곳만 골라 드려요.</p>
+ <h1 style="margin-bottom:16px">${SITE.name} · ${BLD.id}동 물량 산출</h1>
  <div class="card sample">
   <svg viewBox="60 50 700 520" role="img" aria-label="샘플 기준층 평면도" style="width:100%;height:auto;display:block;border-radius:12px;background:#0B0D12">${WALLS}</svg>
   <div class="sinfo">
@@ -164,11 +159,7 @@ function vUpload(){return `${stepsBar()}
    <span style="color:var(--muted);font-size:13px">실제 제품에서는 PDF·DWG 도면을 올려요</span>
   </div>
  </div>
- <div class="feats">
-  <div class="card"><b>도면 치수를 읽어요</b><span>외곽 둘레와 유닛 길이를 자동으로 재요</span></div>
-  <div class="card"><b>애매한 곳만 골라요</b><span>코너·돌출·창호처럼 사람이 볼 곳만</span></div>
-  <div class="card"><b>엑셀로 받아요</b><span>유닛별 물량표 그대로</span></div>
- </div>`}
+`}
 function vCalc(){const p=S.pct,st=p<35?0:p<75?1:2;const L=["도면 읽기","외곽·유닛 나누기","면적·발판 계산"];
  return `${stepsBar()}<div class="card" style="padding:28px;max-width:560px">
  <div class="big">${p}%</div><h1 style="margin-top:8px">${["도면을 읽고 있어요","갱폼 유닛을 나누고 있어요","물량을 계산하고 있어요"][st]}</h1>

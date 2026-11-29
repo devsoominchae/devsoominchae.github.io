@@ -54,32 +54,42 @@ function seed(){
 }
 let mem=null;
 function load(){if(mem)return mem;try{const s=localStorage.getItem(KEY);if(s){mem=JSON.parse(s);return mem}}catch(e){}mem=seed();save();return mem}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem));return true}catch(e){return false}}
 function reset(){try{localStorage.removeItem(KEY)}catch(e){}mem=null;return load()}
 
 /* 계산 */
 const perSum=b=>b.per?SPECS.reduce((a,t)=>a+b.per[t],0):0;
 const floorsOf=b=>b.top-b.from+1;
-function shippedFloors(db,site,b){return db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id).map(x=>x.fl)}
-function cur(db,site,b){const f=shippedFloors(db,site,b);return f.length?Math.max(...f)+1:b.from}
-const doneFloors=(db,site,b)=>Math.max(0,Math.min(cur(db,site,b),b.top+1)-b.from);
+function outsOf(db,site,b){return db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id)}
+function shippedSet(db,site,b){return new Set(outsOf(db,site,b).map(x=>x.fl))}
+const outOf=(db,site,b,fl)=>outsOf(db,site,b).find(x=>x.fl===fl);
+/* 다음 출고 층 = 아직 안 나간 가장 낮은 층 */
+function cur(db,site,b){const s=shippedSet(db,site,b);for(let f=b.from;f<=b.top;f++)if(!s.has(f))return f;return b.top+1}
+function doneFloors(db,site,b){const s=shippedSet(db,site,b);let n=0;for(let f=b.from;f<=b.top;f++)if(s.has(f))n++;return n}
 const active=(db,site,b)=>!!b.per&&cur(db,site,b)<=b.top;
+/* 안 나간 층의 출고 예정일: 마지막 출고일 + 주기, 이후 층마다 주기씩 */
+function planDates(db,site,b){
+ const s=shippedSet(db,site,b),o=outsOf(db,site,b),map={};
+ let d=o.length?addWork(parse(o.map(x=>x.date).sort().pop()),b.cycle):new Date(today);
+ if(d<today)d=new Date(today);while(d.getDay()%6===0)d.setDate(d.getDate()+1);
+ for(let f=b.from;f<=b.top;f++){if(s.has(f))continue;map[f]=d;d=addWork(d,b.cycle)}
+ return map}
+function ship(db,site,b,fl,date){const e={id:uid(),site:site.id,type:"out",date:date||iso(today),bld:b.id,fl,q:{...b.per},user:1,t:Date.now()};db.ledger.push(e);save();return e}
 function stock(db,site){const s={200:0,250:0,300:0};db.ledger.filter(x=>x.site===site.id).forEach(x=>SPECS.forEach(t=>s[t]+=(x.type==="in"?1:-1)*(x.q[t]||0)));return s}
+const lacking=(db,site,b)=>{const st=stock(db,site);return SPECS.filter(t=>(b.per[t]||0)>st[t])};
+/* 규격별 주 사용량과 여유(주) — 출고 중인 동 기준, 주 5일 */
 function stockPlan(db,site){
- const st=stock(db,site);
+ const st=stock(db,site),act=site.bld.filter(b=>active(db,site,b));
  return SPECS.map(t=>{
-  const act=site.bld.filter(b=>active(db,site,b));
-  const daily=act.reduce((a,b)=>a+b.per[t]/b.cycle,0);
-  if(!daily)return{t,stock:st[t],daily:0,cover:Infinity,orderBy:null,qty:0,st:"none"};
-  const cover=st[t]/daily,lead=Math.floor(cover)-LEAD-1;
-  const need=act.reduce((a,b)=>a+b.per[t]*Math.min(3,b.top-cur(db,site,b)+1),0);
-  const qty=Math.max(0,Math.ceil((need-st[t]+daily*LEAD)/100)*100);
-  return{t,stock:st[t],daily,cover,orderBy:addWork(today,Math.max(0,lead)),qty,st:lead<=0?"now":lead<=3?"soon":"ok"};
+  const weekly=act.reduce((a,b)=>a+b.per[t]/b.cycle*5,0);
+  if(!weekly)return{t,stock:st[t],weekly:0,coverW:Infinity,st:"none"};
+  const coverW=st[t]/weekly;
+  return{t,stock:st[t],weekly,coverW,st:coverW<1?"low":"ok"};
  })}
 function siteIdx(){const db=load();const q=new URLSearchParams(location.search).get("site");if(q){const i=db.sites.findIndex(x=>x.id===q);if(i>=0){db.ui=db.ui||{};db.ui.site=i;save()}}return Math.min((db.ui&&db.ui.site)||0,db.sites.length-1)}
 function setSite(i){const db=load();db.ui=db.ui||{};db.ui.site=i;save()}
-function header(on){const f=[["site","현장·동",1],["qto","물량 산출",2],["stock","입출고·재고",3]];
+function header(on){const f=[["site","현장·동"],["qto","물량 산출"],["stock","입출고·재고"]];
  return `<header class="top"><div class="hd"><a class="lock" href="../../" aria-label="Mayris 홈"><svg viewBox="-12 -12 624 372.7" aria-hidden="true"><use href="#mark"/></svg><span class="wm">MAYRIS</span></a>
- <nav class="flow" aria-label="업무 순서">${f.map(([k,l,n])=>`<a href="../${k}/" class="${k===on?"on":""}"${k===on?' aria-current="page"':""}><b>${n}</b>${l}</a>`).join("")}</nav></div></header>`}
-window.MAYRIS={siteIdx,setSite,header,KEY,SPECS,LEAD,today,addWork,iso,parse,md,wd,fmtN,uid,load,save,reset,perSum,floorsOf,cur,doneFloors,active,stock,stockPlan};
+ <nav class="flow" aria-label="업무 순서">${f.map(([k,l])=>`<a href="../${k}/" class="${k===on?"on":""}"${k===on?' aria-current="page"':""}>${l}</a>`).join("")}</nav></div></header>`}
+window.MAYRIS={siteIdx,setSite,header,KEY,SPECS,LEAD,today,addWork,iso,parse,md,wd,fmtN,uid,load,save,reset,perSum,floorsOf,cur,doneFloors,active,stock,stockPlan,planDates,outOf,ship,lacking};
 })();

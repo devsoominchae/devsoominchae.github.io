@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
-/* 3단계 입출고·재고 — 규격별 재고와 발주 시점이 주인공, 아래에서 입고·출고를 적고 기록을 봄 */
+/* 입출고·재고 — 규격별 재고와 여유(주), 출고 등록, 재고 관리(입고), 기록 */
 .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
 .spec{padding:18px 20px;display:flex;flex-direction:column;gap:6px}
 .spec .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -20,8 +20,15 @@
 .meter i{display:block;height:100%;background:var(--p);border-radius:99px}
 .spec.w .meter i{background:#E8913A}
 .spec small{color:var(--muted);font-size:13px}
-.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px}
-.forms .form{grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr))}
+.forms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}
+@media(max-width:900px){.forms{grid-template-columns:1fr}}
+.btn:disabled{opacity:.45;cursor:default}
+table.stk{min-width:460px}
+table.stk td{padding:8px 16px}
+table.stk input{font:inherit;font-size:15px;width:96px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;text-align:right}
+.inrow{display:flex;gap:10px;padding:14px 20px 20px;flex-wrap:wrap}
+.inrow input{flex:1 1 180px;font:inherit;font-size:16px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px}
+.forms .form{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
 .forms .full{grid-column:1/-1}
 .auto{grid-column:1/-1;background:var(--sunken);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--sub)}
 .auto b{color:var(--ink)}
@@ -42,46 +49,51 @@ tr.new td{background:var(--ps)}
 <script src="../shared/store.js"></script>
 <script>
 {
-const M=window.MAYRIS,{SPECS,md,wd,fmtN,iso,today,perSum,LEAD}=M;
+const M=window.MAYRIS,{SPECS,md,wd,fmtN,iso,today,perSum}=M;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("hdr").innerHTML=M.header("stock");
-const S={site:M.siteIdx(),filter:"all",show:20,outB:null};
+const S={site:M.siteIdx(),filter:"all",show:20,outB:null,outF:null,outD:iso(today),inD:iso(today)};
+const CAL=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>`;
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 const sgn=(x,t)=>{const v=x.q[t]||0;if(!v)return"-";return(x.type==="in"?"+":"−")+fmtN(v)};
+const chip=(id,v)=>`<button type="button" class="dchip" data-date="${id}" aria-label="날짜 바꾸기">${CAL}<span>${md(v)}(${wd(v)})</span><input type="date" id="${id}" value="${v}" tabindex="-1" aria-hidden="true"></button>`;
 function render(){
- const db=M.load(),site=db.sites[S.site],plan=M.stockPlan(db,site);
+ const db=M.load(),site=db.sites[S.site],plan=M.stockPlan(db,site),st=M.stock(db,site);
  const ready=site.bld.filter(b=>b.per&&M.active(db,site,b));
  const noPer=site.bld.filter(b=>!b.per);
- if(!ready.find(b=>b.id===S.outB))S.outB=ready[0]?ready[0].id:null;
- const ob=ready.find(b=>b.id===S.outB),of=ob?M.cur(db,site,ob):null;
+ if(!ready.find(b=>b.id===S.outB)){S.outB=ready[0]?ready[0].id:null;S.outF=null}
+ const ob=ready.find(b=>b.id===S.outB);
+ let open=[];if(ob){const s=new Set(db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===ob.id).map(x=>x.fl));for(let f=ob.from;f<=ob.top;f++)if(!s.has(f))open.push(f)}
+ if(!open.includes(S.outF))S.outF=open[0]||null;
+ const of=S.outF,lack=ob?M.lacking(db,site,ob):[];
+ const tot=t=>db.ledger.filter(x=>x.site===site.id).reduce((a,x)=>{a[x.type]+=x.q[t]||0;return a},{in:0,out:0});
  const L=db.ledger.filter(x=>x.site===site.id&&(S.filter==="all"||x.type===S.filter)).slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.t||0)-(a.t||0));
- const maxCover=Math.max(...plan.filter(p=>p.daily).map(p=>p.cover),10);
  $("app").innerHTML=`
  <div class="sites">${db.sites.map((x,i)=>`<button class="${i===S.site?"on":""}" data-site="${i}">${esc(x.name)}</button>`).join("")}</div>
- <div><h1>입출고 · 재고</h1><div class="sub">${esc(site.name)} · 알프레타이 · 입고까지 ${LEAD}일 기준</div></div>
- ${noPer.length?`<div class="banner" style="background:var(--warns);color:var(--warn)"><div><b>${noPer.map(b=>b.id+"동").join(", ")}은 아직 물량 산출 전이에요</b><small>산출해야 출고할 층물량이 정해져요</small></div><a class="btn" href="../qto/?bld=${encodeURIComponent(noPer[0].id)}">2. 물량 산출</a></div>`:""}
- <div class="specs">${plan.map(p=>{const w=p.st==="now"||p.st==="soon";return `<div class="card spec ${w?"w":""}">
-  <div class="top"><span>알프레타이 ${p.t}</span>${!p.daily?`<span class="badge g">사용 안 함</span>`:p.st==="now"?`<span class="badge w">오늘 발주</span>`:p.st==="soon"?`<span class="badge w">${md(p.orderBy)}(${wd(p.orderBy)})까지 발주</span>`:`<span class="badge ok">${md(p.orderBy)}쯤 발주</span>`}</div>
+ <div><h1>입출고 · 재고</h1><div class="sub">${esc(site.name)} · 알프레타이</div></div>
+ ${noPer.length?`<div class="banner" style="background:var(--warns);color:var(--warn)"><div><b>${noPer.map(b=>b.id+"동").join(", ")}은 아직 물량 산출 전이에요</b></div><a class="btn" href="../qto/?bld=${encodeURIComponent(noPer[0].id)}">물량 산출</a></div>`:""}
+ <div class="specs">${plan.map(p=>{const w=p.st==="low";return `<div class="card spec ${w?"w":""}">
+  <div class="top"><span>알프레타이 ${p.t}</span>${!p.weekly?`<span class="badge g">사용 안 함</span>`:`<span class="badge ${w?"w":"ok"}">여유 ${p.coverW.toFixed(1)}주</span>`}</div>
   <b class="q">${fmtN(p.stock)}<i>개</i></b>
-  ${p.daily?`<div class="meter" title="버틸 수 있는 날"><i style="width:${Math.min(100,p.cover/maxCover*100)}%"></i></div><small>하루 ${fmtN(p.daily)}개 사용 · ${Math.floor(p.cover)}일 버텨요${p.qty?` · 권장 발주 ${fmtN(p.qty)}개`:""}</small>`:`<small>출고 중인 동에서 쓰지 않아요</small>`}
+  ${p.weekly?`<div class="meter" title="여유 ${p.coverW.toFixed(1)}주 (4주 = 가득)"><i style="width:${Math.min(100,p.coverW/4*100)}%"></i></div><small>주 ${fmtN(p.weekly)}개 사용</small>`:`<small>출고 중인 동에서 쓰지 않아요</small>`}
  </div>`}).join("")}</div>
  <div class="forms">
-  <section class="card"><div class="ct"><b>입고 등록</b><span class="sub">공장·거래처에서 들어온 수량</span></div>
-   <form class="form" id="fin">
-    <label>날짜<input type="date" name="date" value="${iso(today)}" required></label>
-    ${SPECS.map(t=>`<label>${t}<input type="number" name="q${t}" min="0" step="10" placeholder="0" value="${plan.find(p=>p.t===t).qty||""}"></label>`).join("")}
-    <label class="full">거래처 · 메모<input name="memo" placeholder="예: 대성금속 입고" maxlength="30" value="대성금속 입고"></label>
-    <button class="btn lg full">입고 등록</button>
-   </form></section>
-  <section class="card"><div class="ct"><b>출고 등록</b><span class="sub">동·층을 고르면 층물량이 자동으로 들어가요</span></div>
-   ${ready.length?`<form class="form" id="fout">
-    <label>날짜<input type="date" name="date" value="${iso(today)}" required></label>
+  <section class="card"><div class="ct"><b>출고 등록</b>${ob?chip("outD",S.outD):""}</div>
+   ${ob?`<form class="form" id="fout">
     <label>동<select name="bld" id="ob">${ready.map(b=>`<option value="${esc(b.id)}" ${b.id===S.outB?"selected":""}>${esc(b.id)}동</option>`).join("")}</select></label>
-    <label>층<input type="number" name="fl" value="${of}" readonly aria-readonly="true"></label>
-    <div class="auto">${esc(ob.id)}동 ${of}층 층물량 · ${SPECS.filter(t=>ob.per[t]).map(t=>`${t} <b>${fmtN(ob.per[t])}</b>`).join(" / ")} = <b>${fmtN(perSum(ob))}개</b>${SPECS.some(t=>ob.per[t]>(plan.find(p=>p.t===t).stock))?` · <span style="color:var(--warn);font-weight:600">재고가 모자란 규격이 있어요</span>`:""}</div>
-    <button class="btn lg full">${of}층 출고 등록</button>
+    <label>층<select name="fl" id="of">${open.map(f=>`<option value="${f}" ${f===of?"selected":""}>${f}층${f===open[0]?" · 다음":""}</option>`).join("")}</select></label>
+    <div class="auto">${SPECS.filter(t=>ob.per[t]).map(t=>`${t} <b>${fmtN(ob.per[t])}</b>`).join(" / ")} = <b>${fmtN(perSum(ob))}개</b>${lack.length?` · <span style="color:var(--warn);font-weight:600">재고 부족 · ${lack.join(", ")}</span>`:""}</div>
+    <button class="btn lg full" ${lack.length?"disabled":""}>${of}층 출고 등록</button>
    </form>`:`<div class="form"><div class="auto">출고할 동이 없어요. ${noPer.length?"먼저 물량을 산출해 주세요.":"모든 동 골조가 끝났어요."}</div></div>`}
+  </section>
+  <section class="card"><div class="ct"><b>재고 관리</b>${chip("inD",S.inD)}</div>
+   <form id="fin">
+   <div class="tbl"><table class="stk"><thead><tr><th>규격</th><th class="n">입고 누계</th><th class="n">출고 누계</th><th class="n">현재 재고</th><th class="n">입고</th></tr></thead><tbody>
+   ${SPECS.map(t=>{const a=tot(t),p=plan.find(x=>x.t===t);return `<tr><td><b style="font-weight:600">${t}</b></td><td class="n">${fmtN(a.in)}</td><td class="n">${fmtN(a.out)}</td><td class="n"><b style="${p.st==="low"?"color:var(--warn)":""}">${fmtN(st[t])}</b></td><td class="n"><input type="number" name="q${t}" min="0" step="10" placeholder="0" aria-label="${t} 입고 수량"></td></tr>`}).join("")}
+   </tbody></table></div>
+   <div class="inrow"><input name="memo" placeholder="거래처 · 메모" maxlength="30" value="대성금속 입고" aria-label="거래처 · 메모"><button class="btn lg">입고 등록</button></div>
+   </form>
   </section>
  </div>
  <section class="card"><div class="ct"><b>입출고 기록</b><div class="filters">${[["all","전체"],["in","입고"],["out","출고"]].map(([k,l])=>`<button data-filter="${k}" class="${S.filter===k?"on":""}">${l}</button>`).join("")}</div></div>
@@ -96,16 +108,17 @@ function render(){
 function bind(db,site,ob,of){
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on("more",()=>{S.show+=30;render()});
- on("reset",()=>{M.reset();S.site=0;render();toast("샘플 데이터로 되돌렸어요")});
+ on("reset",()=>{M.reset();S.site=0;S.outB=null;render();toast("샘플 데이터로 되돌렸어요")});
  document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.site=+x.dataset.site;M.setSite(S.site);S.outB=null;render()});
  document.querySelectorAll("[data-filter]").forEach(x=>x.onclick=()=>{S.filter=x.dataset.filter;render()});
  document.querySelectorAll("[data-undo]").forEach(x=>x.onclick=()=>{db.ledger=db.ledger.filter(e=>e.id!==x.dataset.undo);M.save();render();toast("기록을 취소했어요")});
- const sel=$("ob");if(sel)sel.onchange=()=>{S.outB=sel.value;render()};
+ document.querySelectorAll("[data-date]").forEach(c=>{const inp=$(c.dataset.date);c.onclick=()=>{try{inp.showPicker()}catch(e){inp.focus()}};inp.onchange=()=>{if(inp.value){S[c.dataset.date]=inp.value;render()}}});
+ const sel=$("ob");if(sel)sel.onchange=()=>{S.outB=sel.value;S.outF=null;render()};
+ const fsel=$("of");if(fsel)fsel.onchange=()=>{S.outF=+fsel.value;render()};
  const fi=$("fin");if(fi)fi.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(fi));const q={};SPECS.forEach(t=>q[t]=Math.max(0,Math.round(+v["q"+t]||0)));
-  if(!SPECS.some(t=>q[t])){toast("수량을 하나 이상 넣어 주세요");return}
-  db.ledger.push({id:M.uid(),site:site.id,type:"in",date:v.date,memo:v.memo.trim()||"입고",q,user:1,t:Date.now()});M.save();S.filter="all";render();toast(`입고 ${fmtN(SPECS.reduce((a,t)=>a+q[t],0))}개를 등록했어요`)};
- const fo=$("fout");if(fo)fo.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(fo));
-  db.ledger.push({id:M.uid(),site:site.id,type:"out",date:v.date,bld:ob.id,fl:of,q:{...ob.per},user:1,t:Date.now()});M.save();S.filter="all";render();toast(`${ob.id}동 ${of}층 출고를 등록했어요 · 현장·동 입면에도 반영돼요`)};
+  if(!SPECS.some(t=>q[t])){toast("입고 수량을 하나 이상 넣어 주세요");return}
+  db.ledger.push({id:M.uid(),site:site.id,type:"in",date:S.inD,memo:v.memo.trim()||"입고",q,user:1,t:Date.now()});M.save();S.filter="all";render();toast(`입고 ${fmtN(SPECS.reduce((a,t)=>a+q[t],0))}개를 등록했어요`)};
+ const fo=$("fout");if(fo)fo.onsubmit=e=>{e.preventDefault();M.ship(db,site,ob,of,S.outD);S.filter="all";S.outF=null;render();toast(`${ob.id}동 ${of}층 출고를 등록했어요`)};
 }
 render();
 }
