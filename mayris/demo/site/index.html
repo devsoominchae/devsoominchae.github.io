@@ -17,15 +17,12 @@
 .pimg{max-width:720px;margin:0 auto;position:relative;border-radius:12px;overflow:hidden;user-select:none;touch-action:none}
 .pimg img{display:block;width:100%;height:auto;pointer-events:none}
 .plan.wide{flex-basis:100%}
-.mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:56px;padding:5px 9px 6px;border:0;border-radius:10px;background:rgba(25,31,40,.9);color:#fff;font:inherit;font-size:13px;line-height:1.2;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);text-align:center}
-.mk b{font-weight:700}
-.mk em{font-style:normal;font-size:12px;font-weight:600;color:#D9CCFA;font-variant-numeric:tabular-nums}
-.mk .pg{height:4px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
-.mk .pg i{display:block;height:100%;background:#C7B6F3}
-.mk.on{background:var(--p);box-shadow:0 0 0 3px #fff,0 2px 10px rgba(0,0,0,.3)}
-.mk.on em{color:#fff}.mk.on .pg i{background:#fff}
-.mk.nq em{color:#FFB020}
-.pimg.edit .mk{cursor:grab;outline:2px dashed #fff;outline-offset:2px}
+.mk{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;padding:2px 7px;border:0;border-radius:999px;background:linear-gradient(90deg,#5B2FCF var(--r),rgba(25,31,40,.86) var(--r));color:#fff;font:inherit;font-size:11px;line-height:16px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.mk em{font-style:normal;font-weight:600;opacity:.85}
+.mk.nq{background:rgba(25,31,40,.86)}.mk.nq em{color:#FFB020;opacity:1}
+.mk:hover{z-index:2;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
+.mk.on{z-index:3;box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
+.pimg.edit .mk{cursor:grab;outline:1.5px dashed #fff;outline-offset:2px}
 .pimg.edit .mk:active{cursor:grabbing}
 .scan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ps);border-top-color:var(--p);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
@@ -68,7 +65,7 @@
 .fl .msg{font-size:13px;color:var(--muted)}
 tr.on td{background:var(--ps)}
 tr[data-row]{cursor:pointer}
-@media(max-width:640px){.mk{min-width:44px;padding:3px 6px 4px;font-size:11px}.mk em{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -112,7 +109,7 @@ function defPos(site){const n=site.bld.length;return Object.fromEntries(site.bld
 function planImg(db,site){
  const pos=site.img.pos||(site.img.pos=defPos(site));
  return `<div class="pimg ${S.edit?"edit":""}" id="pimg"><img src="${site.img.src}" alt="${esc(site.name)} 배치도">
- ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><b>${esc(b.id)}동</b>${b.per?`<span class="pg"><i style="width:${r}%"></i></span><em>${r}%</em>`:`<em>산출 전</em>`}</button>`}).join("")}
+ ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}).join("")}
  ${S.scan?`<div class="scan"><span class="spin"></span>동 찾는 중</div>`:""}</div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
 function elev(db,site,b){
  const shipped=new Set(db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id).map(x=>x.fl));
