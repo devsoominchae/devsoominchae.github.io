@@ -139,7 +139,7 @@ async function solve(F,T,p0,pool,stat){
  const tops=lines.map(l=>Math.max(...floorsOf(l))),bots=lines.map(l=>Math.min(...floorsOf(l))),voids={};
  /* 가짜 표 거르기: 라인별 맨 아래~꼭대기 칸 중 읽힌 칸이 40% 미만이거나 층이 3개 미만이면 표가 아님 */
  const want=lines.reduce((s,l,i)=>s+tops[i]-bots[i]+1,0),got=lines.reduce((s,l)=>s+floorsOf(l).length,0);
- if(got<want*.4||Math.max(...tops)-Math.min(...bots)<2)return null;
+ if(got<want*.4||Math.max(...tops)-Math.min(...bots)<3)return null;
  bots.forEach((b,i)=>{if(b>1)voids[i]=Array.from({length:b-1},(_,k)=>k+1)});
  return{lines:lines.length,ln:lines,top:Math.max(...tops),tops,voids,x0:xs[0]-cw/2,x1:xs[xs.length-1]+cw/2,ybot:a-p*.5,ytop:a-p*(Math.max(...tops)+.5),cw,p}}
 
