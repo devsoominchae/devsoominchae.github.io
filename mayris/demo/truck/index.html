@@ -6,7 +6,7 @@
 <title>화물차 추천 데모 · Mayris</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 조용한 실무 도구. 글은 최소, 아이콘으로 말함.
+/* VOICE: 조용한 실무 도구. 아이콘은 행동(올리기·삭제)에만, 나머지는 짧은 글자로. 담백 'AI 티 안 나게' 규칙.
    IDEA: 배차 메모 한 장 — 숫자 하나, 차 하나.
    PICTURE: 큰 무게 숫자와 적재 막대 하나.
    COLOUR/TYPE: 흰 바탕, 짙은 회색 글씨. Mayris 보라는 로고·주요 버튼·선택된 탭에만, 확인할 것만 주황. Outfit 숫자 + Pretendard(없으면 Noto Sans KR).
@@ -20,35 +20,36 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 h1{font-size:18px;margin:0;display:flex;align-items:center;gap:10px;color:var(--ink)}
 h1 svg{height:26px;width:auto;flex:none}
-nav{display:flex;gap:4px;background:var(--gbg);padding:4px;border-radius:12px}
-nav a{display:grid;place-items:center;width:48px;height:44px;border-radius:9px;color:var(--mute)}
-nav a[aria-current=page]{background:var(--bg);color:var(--g);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+nav{display:flex;gap:16px}
+nav a{display:flex;align-items:center;height:40px;padding:0 2px;color:var(--mute);text-decoration:none;font-size:15px;font-weight:500;border-bottom:2px solid transparent}nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
 button,input{font:inherit;font-size:16px}
-.ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none}
+.ib{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none}
 .ib.p{background:var(--g);border-color:var(--g);color:#fff}
 .ib.c{background:var(--c);border-color:var(--c);color:#fff}
 .ib:disabled{opacity:.5}
-input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ib.t{width:auto;padding:0 12px;font-size:14px;font-weight:600}
+input{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .kg{width:96px;text-align:right}
 :focus-visible{outline:2px solid var(--g);outline-offset:1px}
-.drop{background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;border:2px dashed var(--line);border-radius:16px;padding:40px 16px;color:var(--mute);cursor:pointer}
-.drop svg.i{width:40px;height:40px;color:var(--g)}
+.drop{background:var(--bg);display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:32px 16px;color:var(--ink);font-size:15px;font-weight:500;cursor:pointer}
+.drop svg.i{width:20px;height:20px;color:var(--mute)}
 .drop.on,.drop:hover{border-color:var(--g);background:var(--soft)}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px}
 .ord{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
-.big{color:var(--ink);font:600 clamp(44px,13vw,64px)/1 Outfit,sans-serif;letter-spacing:-.02em;margin:10px 0 4px;white-space:nowrap}
+.big{color:var(--ink);font:700 clamp(40px,11vw,52px)/1 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:10px 0 4px;white-space:nowrap}
 .big small{font-size:.4em;color:var(--mute);margin-left:4px}
-.pick{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;color:var(--ink)}
+.pick{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:500;color:var(--ink)}
 .pick svg.i{width:24px;height:24px;color:var(--mute)}
-.meter{position:relative;height:12px;border-radius:6px;background:var(--gbg);margin:16px 0 6px;overflow:hidden}
-.meter i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:6px}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--gbg);margin:16px 0 6px;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:4px}
 .meter b{position:absolute;inset:0 auto 0 0;background:var(--c)}
 .meter u{position:absolute;top:0;bottom:0;width:2px;background:var(--mute)}
 .mt{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--cbg);color:var(--cink);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--cbg);color:var(--cink);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500}
 .chip svg.i{width:18px;height:18px}
-.miss{margin-top:16px;border:2px solid var(--c);background:var(--cbg);border-radius:16px;padding:6px 14px}
+.miss{margin-top:16px;border:1px solid var(--c);background:var(--cbg);border-radius:12px;padding:4px 14px}
 .mr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0}
 .mr+.mr{border-top:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
 .mc{display:flex;gap:8px;margin-left:auto}
@@ -56,7 +57,7 @@ input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:
 .mr .nm small{display:block;font-weight:400;opacity:.8}
 .mr>svg.i{color:var(--c)}
 .mr .ib.c{color:#fff}
-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px;background:var(--bg);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;background:var(--bg);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 td:first-child{padding-left:14px}td:last-child{padding-right:14px}tr:last-child td{border-bottom:0}
 td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.n{padding-left:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -64,10 +65,10 @@ td small{color:var(--mute);margin-left:6px}
 tr.x td{color:var(--cink);background:var(--cbg)}
 .row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .row input:not(.kg){flex:1}
-.set{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:16px}
+.set{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:16px}
 .set .lb{flex:1;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px}
 .cnt{color:var(--mute);font-size:13px;margin:4px 0 0}
-.msg{display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--cbg);color:var(--cink);font-size:14px;margin-bottom:14px}
+.msg{display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:8px;background:var(--cbg);color:var(--cink);font-size:14px;margin-bottom:14px}
 .ok{background:var(--soft);color:var(--ink)}
 .hide{display:none!important}
 @media(max-width:420px){.row.add{flex-wrap:wrap}.row.add input:first-child{flex-basis:100%}}
@@ -93,19 +94,19 @@ tr.x td{color:var(--cink);background:var(--cbg)}
 <div class="wrap">
  <header>
   <h1><svg viewBox="-12 -12 624 372.7" role="img" aria-label="Mayris"><use href="#mark"/></svg>화물차 추천</h1>
-  <nav><a href="#calc" id="t-calc" title="계산" aria-label="계산"><svg class="i"><use href="#calc"/></svg></a><a href="#weights" id="t-weights" title="무게표" aria-label="무게표"><svg class="i"><use href="#wt"/></svg></a></nav>
+  <nav><a href="#calc" id="t-calc">계산</a><a href="#weights" id="t-weights">무게표</a></nav>
  </header>
  <div id="msg" class="msg hide"></div>
 
  <section id="calcView">
   <p id="demoNote" class="cnt hide" style="margin:0 0 12px">데모 · 샘플 무게표 · 저장 안 됨 · <a href="sample-order.xlsx" download style="color:var(--g);font-weight:500">샘플 오더 받기</a></p>
-  <div class="drop" id="drop" tabindex="0" role="button" aria-label="오더 엑셀 올리기"><svg class="i"><use href="#up"/></svg>오더 엑셀</div>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="오더 엑셀 올리기"><svg class="i"><use href="#up"/></svg>오더 엑셀 올리기</div>
   <input type="file" id="file" accept=".xlsx,.xls,.csv" class="hide">
   <div id="res" class="hide">
    <div class="card">
-    <div class="ord"><span id="ordNo"></span><button class="ib" id="again" title="다른 파일" aria-label="다른 파일 올리기"><svg class="i"><use href="#up"/></svg></button></div>
+    <div class="ord"><span id="ordNo"></span><button class="ib t" id="again">다른 파일</button></div>
     <div class="big" id="total"></div>
-    <div class="pick"><svg class="i"><use href="#truck"/></svg><span id="pick"></span></div>
+    <div class="pick"><span id="pick"></span></div>
     <div class="meter"><i id="fill"></i><b id="over"></b><u id="lim" title="100%"></u></div>
     <div class="mt"><span></span><span id="mPct"></span></div>
     <div class="chips" id="chips"></div>
@@ -117,19 +118,19 @@ tr.x td{color:var(--cink);background:var(--cbg)}
 
  <section id="weightsView" class="hide">
   <div class="row set">
-   <span class="lb"><svg class="i"><use href="#gauge"/></svg>추천 한도 %</span>
+   <span class="lb">추천 한도 %</span>
    <input id="limIn" class="kg" type="number" min="50" max="200" step="5" aria-label="추천 한도 %">
-   <button class="ib p" id="limSave" title="저장" aria-label="한도 저장"><svg class="i"><use href="#chk"/></svg></button>
+   <button class="ib t" id="limSave" aria-label="한도 저장">저장</button>
   </div>
   <form class="row add set" id="addForm">
    <input id="aName" placeholder="품목" required aria-label="품목">
    <input id="aSpec" placeholder="규격" aria-label="규격">
    <input id="aKg" class="kg" type="number" step="any" min="0" placeholder="kg" required aria-label="개당 kg">
-   <button class="ib p" title="추가" aria-label="추가"><svg class="i"><use href="#plus"/></svg></button>
+   <button class="ib p t">추가</button>
   </form>
   <div class="row">
    <input id="q" type="search" placeholder="찾기" aria-label="품목 찾기">
-   <button class="ib" id="impBtn" title="엑셀로 넣기" aria-label="무게표 엑셀로 넣기"><svg class="i"><use href="#imp"/></svg></button>
+   <button class="ib t" id="impBtn" aria-label="무게표 엑셀로 넣기">엑셀로 넣기</button>
    <input type="file" id="impFile" accept=".xlsx,.xls,.csv" class="hide">
   </div>
   <p class="cnt" id="wCount"></p>
@@ -150,7 +151,7 @@ const ic=(id,cls="i")=>`<svg class="${cls}"><use href="#${id}"/></svg>`;
 
 let weights=[],order=null,db=null,col=null,missArr=[];
 
-function msg(t,ok){const m=$("msg");if(!t){m.className="msg hide";return}m.className="msg"+(ok?" ok":"");m.innerHTML=ic(ok?"chk":"warn")+"<span></span>";m.lastChild.textContent=t}
+function msg(t,ok){const m=$("msg");if(!t){m.className="msg hide";return}m.className="msg"+(ok?" ok":"");m.innerHTML="<span></span>";m.lastChild.textContent=t}
 
 /* 화면 전환 */
 function route(){
@@ -231,9 +232,9 @@ function render(){
  $("lim").style.left=line+"%";
  $("mPct").textContent=first?Math.round(ratio*100)+"%":"";
  missArr=[...miss.values()];
- $("chips").innerHTML=(ratio>1?`<span class="chip">${ic("warn")}과적 ${Math.round(ratio*100)}%</span>`:"")+(missArr.length?`<span class="chip">${ic("wt")}무게 없음 ${missArr.length}</span>`:"");
+ $("chips").innerHTML=(ratio>1?`<span class="chip">과적 ${Math.round(ratio*100)}%</span>`:"")+(missArr.length?`<span class="chip">무게 없음 ${missArr.length}</span>`:"");
  $("missBox").classList.toggle("hide",!missArr.length);
- $("missBox").innerHTML=missArr.map((it,i)=>`<div class="mr">${ic("warn")}<div class="nm">${esc(it.name)}<small>${esc(it.spec)}</small></div><span class="mc"><input class="kg" type="number" step="any" min="0" placeholder="kg" id="mk${i}" aria-label="개당 kg"><button class="ib c" data-i="${i}" title="저장" aria-label="저장">${ic("chk")}</button></span></div>`).join("");
+ $("missBox").innerHTML=missArr.map((it,i)=>`<div class="mr"><div class="nm">${esc(it.name)}<small>${esc(it.spec)}</small></div><span class="mc"><input class="kg" type="number" step="any" min="0" placeholder="kg" id="mk${i}" aria-label="개당 kg"><button class="ib c t" data-i="${i}" aria-label="${esc(it.name)} 무게 저장">저장</button></span></div>`).join("");
 }
 $("missBox").addEventListener("click",async e=>{
  const b=e.target.closest("button");if(!b)return;

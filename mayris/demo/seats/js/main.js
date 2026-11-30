@@ -8,7 +8,7 @@ function track(e, o = {}) {   // Outlook 캘린더 예약 성공 건수만 익�
 (async () => {
   try {
     const ok = await initAuth();
-    if (!ok) { $app.innerHTML = `<div class="login"><h1>🪑 모바일 좌석 예약</h1><p>회사 계정(Outlook)으로 로그인하면 좌석을 확인하고 예약할 수 있어요.</p><button id="li">Microsoft로 로그인</button><a href="?link=1" style="color:var(--mute)">로그인 없이 Outlook으로 예약 (임시)</a></div>`; document.getElementById('li').onclick = login; return }
+    if (!ok) { $app.innerHTML = `<div class="login"><h1>모바일 좌석 예약</h1><p>회사 계정(Outlook)으로 로그인하면 좌석을 확인하고 예약할 수 있어요.</p><button id="li">Microsoft로 로그인</button><a href="?link=1" style="color:var(--mute)">로그인 없이 Outlook으로 예약 (임시)</a></div>`; document.getElementById('li').onclick = login; return }
     await loadRooms(); await loadLatestStatus();
     syncPastReservations().catch(e => console.warn('과거 예약 동기화 실패:', e));
   } catch (e) {
@@ -16,7 +16,7 @@ function track(e, o = {}) {   // Outlook 캘린더 예약 성공 건수만 익�
     const m = String(e && (e.errorMessage || e.message) || e);
     if (/access_denied|consent|AADSTS65001|AADSTS90094|admin/i.test(m)) {
       history.replaceState(null, '', location.pathname);
-      $app.innerHTML = `<div class="login"><h1>🪑 모바일 좌석 예약</h1>
+      $app.innerHTML = `<div class="login"><h1>모바일 좌석 예약</h1>
   <div class="msg err" style="text-align:left"><b>로그인이 거부됐어요 (access_denied)</b><br>이 앱은 Outlook 캘린더 접근에 대한 <b>관리자 승인</b>이 아직 없어서 로그인할 수 없어요. 승인이 완료되면 아래 버튼으로 다시 로그인하세요.</div>
   <button id="li">다시 로그인</button><a href="?link=1" style="color:var(--mute)">로그인 없이 Outlook으로 예약 (임시)</a></div>`;
       document.getElementById('li').onclick = login; return;

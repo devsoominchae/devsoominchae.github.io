@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mayris 현장 관리 데모</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/ui.css?v=3">
+<link rel="stylesheet" href="../shared/ui.css?v=4">
 <style>
 /* 현장·동 — 배치도(업로드 가능)에서 동을 고르고, 입면에서 층을 눌러 자재 확인·출고 */
 .two{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
@@ -43,7 +43,7 @@
 .hint{font-size:13px;color:var(--muted);margin:10px 4px 0}
 .elev{flex:1 1 100%;padding:18px}
 .eh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end;margin-bottom:12px}
-.eh b{font-size:20px}
+.eh b{font-size:18px;font-weight:500}
 .fsel select{font:inherit;font-size:14px;color:var(--ink);font-weight:600;border:1px solid var(--line);border-radius:8px;padding:2px 4px;margin-left:2px;background:var(--surface);cursor:pointer}
 .grid{display:flex;gap:8px;align-items:flex-start;position:relative}
 .floors,.dates{display:flex;flex-direction:column;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -66,9 +66,9 @@
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .kv span:first-child{color:var(--muted)}
 .kv b{font-variant-numeric:tabular-nums}
-.fl{background:var(--sunken);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.fl{background:var(--sunken);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .fl .fh{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.fl .fh b{font-size:17px}
+.fl .fh b{font-size:16px;font-weight:500}
 .mat{width:100%;min-width:0;font-size:14px;border-collapse:collapse}
 .mat td{padding:7px 0;border-top:1px solid var(--line);white-space:nowrap}
 .mat tr:first-child td{border-top:0}
@@ -164,7 +164,7 @@ function elev(db,site,b){
  return `<div class="grid"><div class="floors">${rows.map(f=>`<span class="${S.pick===f?"on":""}">${f}F</span>`).join("")}</div>
  <div class="cells">${rows.map(f=>`<div class="r ${S.pick===f?"pick":""}" data-f="${f}" style="${cols}" title="${f}층">${Array.from({length:b.lines},(_,li)=>`<span class="c ${cellState(b,shipped,c,nx,f,li)}"></span>`).join("")}</div>`).join("")}</div>
  <div class="dates" aria-label="층별 출고일">${rows.map(f=>dateOf(f)||"<span></span>").join("")}</div>
- ${b.per?"":`<div class="nope"><b>아직 물량 산출 전이에요</b><a class="btn" href="../qto/?site=${site.id}&bld=${encodeURIComponent(b.id)}">물량 산출하기</a></div>`}</div>
+ ${b.per?"":`<div class="nope"><b>아직 물량 산출 전이에요</b><a class="btn" href="../qto/?site=${site.id}&bld=${encodeURIComponent(b.id)}">물량 산출</a></div>`}</div>
  <div class="legend"><span><i style="background:var(--done)"></i>출고 끝</span><span><i style="background:var(--p)"></i>이번 출고</span><span><i style="background:var(--ps);box-shadow:inset 0 0 0 1px var(--p)"></i>다음 예정</span><span><i style="background:var(--fill)"></i>남은 층</span><span><i style="background:#D4D8DE"></i>피난안전구역</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)"></i>필로티·저층부</span>${b.voids?`<span><i class="c x" style="display:inline-block"></i>세대 없음</span>`:""}<span style="color:#9B86E0">날짜 · 예정일</span></div>`}
 function floorCard(db,site,b){
  const f=S.pick;if(!f)return"";
@@ -176,7 +176,7 @@ function floorCard(db,site,b){
   <div class="fh"><b>${f}층 자재</b>${out?`<span class="badge ok">${dfmt(out.date)} 출고</span>`:`<span class="badge p">${dfmt(plan[f])} 예정</span>`}</div>
   <table class="mat"><tbody>${SPECS.filter(t=>b.per[t]).map(t=>`<tr><td>알프레타이 ${t}</td><td class="n">${fmtN(b.per[t])}개${lack.includes(t)?`<span class="lack">재고 ${fmtN(st[t])}</span>`:""}</td></tr>`).join("")}
   <tr class="sum"><td>합계</td><td class="n">${fmtN(perSum(b))}개</td></tr></tbody></table>
-  ${out?`<button class="btn sec" id="unship">출고 취소</button>`:lack.length?`<a class="btn sec" href="../stock/">재고 부족 · 입고하러 가기</a>`:`<button class="btn" id="ship">${f}층 출고</button>`}
+  ${out?`<button class="btn sec" id="unship">출고 취소</button>`:lack.length?`<a class="btn sec" href="../stock/">입고 등록</a>`:`<button class="btn" id="ship">${f}층 출고</button>`}
  </div>`}
 function shapeCard(db,site,b){
  const fls=[];for(let f=b.top;f>=Math.max(1,b.from);f--)fls.push(f);
@@ -222,7 +222,7 @@ function render(){
   <div class="card stat"><small>골조 진행</small><b>${tot?Math.round(done/tot*100):0}<i>%</i></b><em>${done} / ${tot}개 층 출고 끝</em></div>
   <div class="card stat"><small>출고 중인 동</small><b>${act.length}<i>개 동</i></b><em>${act.map(x=>x.id+"동 "+M.cur(db,site,x)+"층").join(" · ")||"없음"}</em></div>
   <div class="card stat ${need.length?"w":""}"><small>물량 산출 필요</small><b>${need.length}<i>개 동</i></b><em>${need.map(x=>x.id+"동").join(" · ")||(empty?"동 없음":"모든 동 산출 끝")}</em></div>
-  <a class="card stat ${low.length?"w":""}" href="../stock/"><small>재고 부족 →</small><b>${low.length}<i>개 규격</i></b><em>${low.map(p=>`${p.t} · 여유 ${p.coverW.toFixed(1)}주`).join(" / ")||"재고 넉넉해요"}</em></a>
+  <a class="card stat ${low.length?"w":""}" href="../stock/"><small>재고 부족</small><b>${low.length}<i>개 규격</i></b><em>${low.map(p=>`${p.t} · 여유 ${p.coverW.toFixed(1)}주`).join(" / ")||"재고 넉넉해요"}</em></a>
  </div>
  <section class="card"><div class="ct"><b>동 목록</b><button class="btn ${S.adding?"sec":""}" id="add">${S.adding?"닫기":"+ 동 등록"}</button></div>
   ${S.adding?`<form class="form" id="f">
@@ -233,7 +233,7 @@ function render(){
    <label>라인 수<input name="lines" type="number" min="1" max="6" required value="4"></label>
    <label>피난안전층 (선택)<input name="ref" type="number" min="1" max="80" placeholder="예: 25"></label>
    <label>한 층 걸리는 날<input name="cycle" type="number" min="3" max="15" required value="6"></label>
-   <button class="btn lg">등록하기</button></form>`:""}
+   <button class="btn lg">등록</button></form>`:""}
   <div class="tbl"><table><thead><tr><th>동</th><th class="n">층 · 라인</th><th>물량 산출</th><th class="n">진행</th><th></th></tr></thead><tbody>
   ${site.bld.map((x,i)=>`<tr data-row="${i}" class="${i===S.b?"on":""}"><td><b style="font-weight:600">${esc(name(x))}</b></td><td class="n">${x.from}~${x.top}층 · ${x.lines}라인</td><td>${x.per?`<span class="badge ok">산출 끝</span>`:`<span class="badge w">산출 필요</span>`}</td><td class="n">${x.per?M.doneFloors(db,site,x)+" / "+floorsOf(x)+"층":"-"}</td><td><a class="btn ${x.per?"sec":""}" href="../qto/?site=${site.id}&bld=${encodeURIComponent(x.id)}">${x.per?"다시 산출":"물량 산출"}</a></td></tr>`).join("")}
   </tbody></table></div></section>

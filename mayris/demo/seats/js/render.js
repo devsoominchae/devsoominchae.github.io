@@ -5,7 +5,7 @@ function render() {
   const free = SEATS.filter(s => seatState(s.id) === 'free').length;
   const cur = myNow();
   const extras = state.rooms.filter(r => !BYID[r.id]);
-  let h = `<header><div class="top"><h1>🪑 모바일 좌석 예약</h1><span class="acts"><button class="who" id="who">${esc(who)}${account ? ' · 로그아웃' : ''}</button></span></div>
+  let h = `<header><div class="top"><h1>모바일 좌석 예약</h1><span class="acts"><button class="who" id="who">${esc(who)}${account ? ' · 로그아웃' : ''}</button></span></div>
 <div class="days">${days.map(([k, d, i], n) => `${n && d.getDay() < days[n - 1][1].getDay() ? '<span class="wk" aria-hidden="true"></span>' : ''}<button class="day ${k === state.date ? 'on' : ''} ${found.has(k) ? 'found' : ''} ${!PREVIEW && state.mineLoaded && !state.mine.some(m => m.s.slice(0, 10) === k) ? 'empty' : ''}" data-d="${k}">${d.getMonth() + 1}/${d.getDate()}<small>${i == 0 ? '오늘' : wd[d.getDay()]}</small></button>`).join('')}</div></header>
 `;
   const filters = `${[['all', '전체'], ['W32', 'W32'], ['D27', 'D27'], ['D24', 'D24']].map(([k, l]) => `<button class="chip ${state.filter === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')}`;
