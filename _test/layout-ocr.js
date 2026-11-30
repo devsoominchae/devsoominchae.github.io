@@ -81,9 +81,12 @@ const med=a=>{const s=[...a].sort((p,q)=>p-q);return s.length?s[s.length>>1]:0};
 function cluster(U){if(!U.length)return null;const th=med(U.map(u=>u.h)),key=(f,l)=>f*100+l,idx=new Map();U.forEach((u,i)=>{const k=key(u.f,u.l);if(!idx.has(k))idx.set(k,[]);idx.get(k).push(i)});
  const pairs=[];U.forEach(u=>(idx.get(key(u.f+1,u.l))||[]).forEach(j=>{const v=U[j],dy=u.y-v.y;if(Math.abs(u.x-v.x)<th*1.5&&dy>th*1.2&&dy<th*6)pairs.push(dy)}));
  if(!pairs.length)return null;const pitch=med(pairs),par=U.map((_,i)=>i),f=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
- U.forEach((u,i)=>{for(const [dl,df] of [[0,1],[0,2],[1,0],[2,0],[-1,0]])(idx.get(key(u.f+df,u.l+dl))||[]).forEach(j=>{const v=U[j];
+ /* 칸 너비: 같은 층, 라인 번호 1 차이인 호수 사이 거리 (라인 순서가 2·1·4·3 처럼 뒤집혀 있어도 됨) */
+ const hx=[];U.forEach(u=>[1,-1].forEach(dl=>(idx.get(key(u.f,u.l+dl))||[]).forEach(j=>{const v=U[j],dx=Math.abs(v.x-u.x);if(Math.abs(u.y-v.y)<pitch*.35&&dx>th&&dx<th*10)hx.push(dx)})));
+ const cw=hx.length?med(hx):th*3;
+ U.forEach((u,i)=>{for(const [dl,df] of [[0,1],[0,2],[1,0],[2,0],[-1,0],[-2,0]])(idx.get(key(u.f+df,u.l+dl))||[]).forEach(j=>{const v=U[j];
   if(df){if(Math.abs(u.x-v.x)<th*1.5&&Math.abs((u.y-v.y)-pitch*df)<pitch*.35)par[f(i)]=f(j)}
-  else if(Math.abs(u.y-v.y)<pitch*.35&&(v.x-u.x)*dl>0&&(v.x-u.x)*dl<th*12*Math.abs(dl))par[f(i)]=f(j)})});
+  else if(Math.abs(u.y-v.y)<pitch*.35&&Math.abs(Math.abs(v.x-u.x)-Math.abs(dl)*cw)<cw*.4)par[f(i)]=f(j)})});
  const G={};U.forEach((u,i)=>(G[f(i)]=G[f(i)]||[]).push(u));return{groups:Object.values(G).filter(g=>g.length>=8),pitch}}
 function geom(g,p){const a=med(g.map(u=>u.y+p*u.f));g=g.filter(u=>Math.abs(u.y-(a-p*u.f))<p*.4);const xs={};g.forEach(u=>(xs[u.l]=xs[u.l]||[]).push(u.x));
  let lx={};for(const l in xs)lx[l]=med(xs[l]);const n=Object.keys(lx).length;for(const l in lx)if(xs[l].length<2&&n>2)delete lx[l];
