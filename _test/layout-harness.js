@@ -196,5 +196,5 @@ window.__runLayout=async(src)=>{const im=new Image();im.crossOrigin=null;im.src=
  const w=await ocrWorker();let t1=[],t2=[],e1=null,e2=null;try{t1=await readTableOld(w,big)}catch(e){e1=String(e)}try{t2=await readTable(w,big)}catch(e){e2=String(e)}await w.terminate();
  const tbl=t2.filter(x=>!x.guess).length>t1.length?t2:t1;
  const fmt=x=>`${x.id}${x.guess?"?":""}:${x.lines}L/${x.top}F${x.tops&&x.tops.some(t=>t<x.top)?"["+x.tops.join(",")+"]":""}${Object.keys(x.voids||{}).length?" X"+JSON.stringify(x.voids):""}`;
- return {size:[im.width,im.height],pick:tbl===t2?"new":"old",n:tbl.length,res:tbl.map(fmt).join(" | "),old:t1.length,neu:t2.length,e1,e2}};
+ return {size:[im.width,im.height],pick:tbl===t2?"new":"old",n:tbl.length,res:tbl.map(fmt).join(" | "),other:(tbl===t2?t1:t2).map(fmt).join(" | "),e1,e2}};
 "ok";
