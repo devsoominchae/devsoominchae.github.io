@@ -178,7 +178,7 @@ async function readLayout(src,onStep=()=>{}){
  for(let y=step;y<F.h-step/3;y+=step){let c=-1;for(let d=0;d<step/3&&c<0;d++){if(y+d<F.h&&blank(y+d))c=y+d;else if(blank(y-d))c=y-d}cuts.push(c<0?y:c)}cuts.push(F.h);
  const tiles=cuts.slice(1).map((y1,i)=>[cuts[i],y1]).filter(([a,b])=>b-a>4);
  const words=(await Promise.all(tiles.map(([a,b],i)=>ws[i%n].recognize(toCanvas(F,0,a,F.w,b,0)).then(r=>r.data.words.map(wd=>({text:wd.text,bbox:{x0:wd.bbox.x0,x1:wd.bbox.x1,y0:wd.bbox.y0+a,y1:wd.bbox.y1+a}})))))).flat();
- const U=units(words),cl=cluster(U);if(!cl){await Promise.all(ws.map(w=>w.terminate()));return{tables:[],stat:{...stat,units:U.length,ms:Date.now()-t0}}}
+ const U=units(words);if(window.__LDBG!==undefined)window.__LDBG={F,U};const cl=cluster(U);if(!cl){await Promise.all(ws.map(w=>w.terminate()));return{tables:[],stat:{...stat,units:U.length,ms:Date.now()-t0}}}
  const p=cl.pitch,G=merge(cl.groups,p).sort((A,B)=>Math.round(A.a/(p*8))-Math.round(B.a/(p*8))||Math.min(...Object.values(A.lx))-Math.min(...Object.values(B.lx)));
  if(window.__LDBG!==undefined)window.__LDBG={F,G,p,U};
  onStep("빠진 칸 확인");
@@ -195,5 +195,5 @@ async function readLayout(src,onStep=()=>{}){
  const {names,guess}=fill(R.map(r=>r.name),R.map(r=>r.row));
  const tables=R.map((r,i)=>({id:names[i],lines:r.lines,top:r.top,tops:r.tops,voids:r.voids,guess:guess[i],ln:r.ln,box:[r.x0/F.s,r.ytop/F.s,r.x1/F.s,r.ybot/F.s]}));
  return{tables,stat:{...stat,units:U.length,scale:F.s,ms:Date.now()-t0}}}
-window.MAYRIS_LAYOUT={readLayout,flatten,toCanvas,units,mkWorker};
+window.MAYRIS_LAYOUT={readLayout,flatten,toCanvas,units,mkWorker,cluster,merge,geom};
 })();
