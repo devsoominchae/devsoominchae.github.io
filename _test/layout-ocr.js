@@ -90,7 +90,12 @@ function geom(g,p){const a=med(g.map(u=>u.y+p*u.f));g=g.filter(u=>Math.abs(u.y-(
  g=g.filter(u=>lx[u.l]!==undefined&&Math.abs(u.x-lx[u.l])<p);return{a,lx,g}}
 function merge(groups,p){let G=groups.map(g=>geom(g,p)).filter(T=>T.g.length>=6),ch=true;
  while(ch){ch=false;outer:for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const A=G[i],B=G[j];if(Math.abs(A.a-B.a)>p*.3)continue;
-  const com=Object.keys(A.lx).filter(l=>B.lx[l]!==undefined);if(com.length&&com.every(l=>Math.abs(A.lx[l]-B.lx[l])<p*.8)){G[i]=geom(A.g.concat(B.g),p);G.splice(j,1);ch=true;break outer}}}
+  const com=Object.keys(A.lx).filter(l=>B.lx[l]!==undefined);let ok=com.length&&com.every(l=>Math.abs(A.lx[l]-B.lx[l])<p*.8);
+  /* 라인이 겹치지 않으면: 번호와 간격이 이어질 때(예: 1·2라인 조각 + 3·4라인 조각) */
+  if(!com.length){const sp=T=>{const ls=Object.keys(T.lx).map(Number).sort((q,r)=>q-r);return ls.length>1?(T.lx[ls[ls.length-1]]-T.lx[ls[0]])/(ls[ls.length-1]-ls[0]):0};
+   const [L,R]=Math.min(...Object.values(A.lx))<Math.min(...Object.values(B.lx))?[A,B]:[B,A],lmax=Math.max(...Object.keys(L.lx).map(Number)),rmin=Math.min(...Object.keys(R.lx).map(Number)),cw=sp(L)||sp(R);
+   if(cw>0&&rmin>lmax&&rmin-lmax<=2){const gap=R.lx[rmin]-L.lx[lmax];ok=Math.abs(gap-(rmin-lmax)*cw)<cw*.3}}
+  if(ok){G[i]=geom(A.g.concat(B.g),p);G.splice(j,1);ch=true;break outer}}}
  return G}
 
 /* 3) 빠진 칸 다시 읽기 → 라인별 꼭대기층·세대 없는 칸 */
