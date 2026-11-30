@@ -110,6 +110,10 @@ async function solve(F,T,p,pool,stat){
   if(!hit(r)){const g=F.gray,sub=[];const [x0,y0,x1,y1]=box.map(Math.round);for(let y=Math.max(0,y0);y<Math.min(g.h,y1);y+=2)for(let xx=Math.max(0,x0);xx<Math.min(g.w,x1);xx+=2)sub.push(g.d[y*g.w+xx]);
    r=await pool(toCanvas(g,...box,16,med(sub)));stat.cells++}
   if(hit(r))(hits[f]=hits[f]||new Set()).add(l)}));
+ /* 가장 높은 층 위로도 한 줄씩: 한 칸이라도 읽히면 계속 */
+ for(let f=gtop+1;f<=gtop+12;f++){const yc=a-p*f;if(yc<p*.4)break;
+  const got=await Promise.all(lines.map(async l=>{const x=lx[l],r=await pool(toCanvas(F,x-cw*.46,yc-p*.42,x+cw*.46,yc+p*.42,16));stat.cells++;return units(r).some(u=>u.f===f&&u.l===l)?l:null}));
+  const ok=got.filter(l=>l!==null);if(!ok.length)break;ok.forEach(l=>(hits[f]=hits[f]||new Set()).add(l))}
  const tops=lines.map(l=>Math.max(...floorsOf(l))),bots=lines.map(l=>Math.min(...floorsOf(l))),voids={};
  bots.forEach((b,i)=>{if(b>1)voids[i]=Array.from({length:b-1},(_,k)=>k+1)});
  return{lines:lines.length,top:Math.max(...tops),tops,voids,x0:xs[0]-cw/2,x1:xs[xs.length-1]+cw/2,ybot:a-p*.5,ytop:a-p*(Math.max(...tops)+.5),cw}}
