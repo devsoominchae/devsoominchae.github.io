@@ -66,6 +66,8 @@ function flatten(src){
  const B=close({w:W,h:H,d:n},(Math.round(5*s)|1)),f=new Uint8Array(W*H);
  for(let i=0;i<W*H;i++){if(!MD[i]&&!ML[i]){f[i]=255;continue}let v=n[i]/(B.d[i]+1)*255;v=(v-110)*255/120;f[i]=v<0?0:v>255?255:v}
  return{w:W,h:H,d:f,s,th:th0*s,gray:G}}
+/* 영역에 글씨(어두운 점)가 있는지: 빈 칸은 OCR 하지 않아요 */
+function inked(I,x0,y0,x1,y1){x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(I.w,x1|0);y1=Math.min(I.h,y1|0);let c=0;for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2)if(I.d[y*I.w+x]<128&&++c>=6)return true;return false}
 function toCanvas(I,x0=0,y0=0,x1=I.w,y1=I.h,pad=0,bgv=255){x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(I.w,Math.ceil(x1));y1=Math.min(I.h,Math.ceil(y1));
  const cw=Math.max(1,x1-x0),ch=Math.max(1,y1-y0),c=document.createElement("canvas");c.width=cw+pad*2;c.height=ch+pad*2;const x=c.getContext("2d"),im=x.createImageData(c.width,c.height),a=im.data;
  for(let i=0;i<a.length;i+=4){a[i]=a[i+1]=a[i+2]=bgv;a[i+3]=255}
@@ -128,6 +130,7 @@ async function solve(F,T,p0,pool,stat){
  /* 정리한 영상으로 먼저, 안 되면 원래 영상(가운데 값으로 여백)으로 한 번 더 */
  await Promise.all(jobs.map(async([l,f])=>{const yc=a-p*f,x=lx[l],box=[x-cw*.46,yc-p*.42,x+cw*.46,yc+p*.42];
   const hit=r=>units(r).some(u=>u.f===f&&u.l===l);
+  if(!inked(F,...box))return;
   let r=await pool(toCanvas(F,...box,16));stat.cells++;
   if(!hit(r)){const g=F.gray,sub=[];const [x0,y0,x1,y1]=box.map(Math.round);for(let y=Math.max(0,y0);y<Math.min(g.h,y1);y+=2)for(let xx=Math.max(0,x0);xx<Math.min(g.w,x1);xx+=2)sub.push(g.d[y*g.w+xx]);
    r=await pool(toCanvas(g,...box,16,med(sub)));stat.cells++}
@@ -135,7 +138,7 @@ async function solve(F,T,p0,pool,stat){
  lines=lines.filter(l=>floorsOf(l).length>=2);if(!lines.length)return null;
  /* 가장 높은 층 위로도 한 줄씩: 한 칸이라도 읽히면 계속 */
  for(let f=gtop+1;f<=gtop+12;f++){const yc=a-p*f;if(yc<p*.4)break;
-  const got=await Promise.all(lines.map(async l=>{const x=lx[l],r=await pool(toCanvas(F,x-cw*.46,yc-p*.42,x+cw*.46,yc+p*.42,16));stat.cells++;return units(r).some(u=>u.f===f&&u.l===l)?l:null}));
+  const got=await Promise.all(lines.map(async l=>{const x=lx[l],box=[x-cw*.46,yc-p*.42,x+cw*.46,yc+p*.42];if(!inked(F,...box))return null;const r=await pool(toCanvas(F,...box,16));stat.cells++;return units(r).some(u=>u.f===f&&u.l===l)?l:null}));
   const ok=got.filter(l=>l!==null);if(!ok.length)break;ok.forEach(l=>(hits[f]=hits[f]||new Set()).add(l))}
  const tops=lines.map(l=>Math.max(...floorsOf(l))),bots=lines.map(l=>Math.min(...floorsOf(l))),voids={};
  /* 가짜 표 거르기: 라인별 맨 아래~꼭대기 칸 중 읽힌 칸이 40% 미만이거나 층이 3개 미만이면 표가 아님 */
@@ -158,7 +161,7 @@ async function nameOf(wk,gray,res,p,ymax){const {w:W,h:H}=gray,x0=Math.max(0,res
  if(y1-y0<8||x1-x0<8)return null;const sub={w:x1-x0,h:y1-y0,d:new Uint8Array((x1-x0)*(y1-y0))};for(let y=0;y<sub.h;y++)sub.d.set(gray.d.subarray((y0+y)*W+x0,(y0+y)*W+x1),y*sub.w);
  const {img,bands}=bandsOf(sub);let alt=null;
  for(const [b0,b1] of bands.slice(0,8)){const md=med(Array.from(img.d.subarray(Math.max(0,b0)*img.w,b1*img.w).filter((_,i)=>i%7===0)));
-  for(const inv of [false,true]){let I=img;if(inv)I={w:img.w,h:img.h,d:img.d.map(v=>255-v)};
+  for(const inv of md<128?[true,false]:[false]){let I=img;if(inv)I={w:img.w,h:img.h,d:img.d.map(v=>255-v)};
    const c=toCanvas(I,0,b0-4,I.w,b1+4,16,inv?255-md:md);const {data}=await wk.recognize(c);const t=data.text.replace(/\s/g,""),m=RX.exec(t);if(m)return{v:m[1],sure:true};
    /* "동" 없이 숫자만 있는 이름: 그 줄에 숫자 덩어리가 3~4자리 하나뿐일 때 */
    const nums=t.match(/\d+/g)||[];if(!alt&&nums.length===1&&/^\d{3,4}$/.test(nums[0])&&!/[㎡m²세대평형타입]/.test(t))alt={v:nums[0],sure:false}}}
