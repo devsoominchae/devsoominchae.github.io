@@ -86,7 +86,7 @@ function cluster(U){if(!U.length)return null;const th=med(U.map(u=>u.h)),key=(f,
  const cw=hx.length?med(hx):th*3;
  U.forEach((u,i)=>{for(const [dl,df] of [[0,1],[0,2],[1,0],[2,0],[-1,0],[-2,0]])(idx.get(key(u.f+df,u.l+dl))||[]).forEach(j=>{const v=U[j];
   if(df){if(Math.abs(u.x-v.x)<th*1.5&&Math.abs((u.y-v.y)-pitch*df)<pitch*.35)par[f(i)]=f(j)}
-  else if(Math.abs(u.y-v.y)<pitch*.35&&Math.abs(Math.abs(v.x-u.x)-Math.abs(dl)*cw)<cw*.4)par[f(i)]=f(j)})});
+  else if(Math.abs(u.y-v.y)<pitch*.35&&[1,2].slice(0,Math.abs(dl)).some(m=>Math.abs(Math.abs(v.x-u.x)-m*cw)<cw*.4))par[f(i)]=f(j)})});
  const G={};U.forEach((u,i)=>(G[f(i)]=G[f(i)]||[]).push(u));return{groups:Object.values(G).filter(g=>g.length>=8),pitch}}
 function geom(g,p){const a=med(g.map(u=>u.y+p*u.f));g=g.filter(u=>Math.abs(u.y-(a-p*u.f))<p*.4);const xs={};g.forEach(u=>(xs[u.l]=xs[u.l]||[]).push(u.x));
  let lx={};for(const l in xs)lx[l]=med(xs[l]);const n=Object.keys(lx).length;for(const l in lx)if(xs[l].length<2&&n>2)delete lx[l];
@@ -97,7 +97,7 @@ function merge(groups,p){let G=groups.map(g=>geom(g,p)).filter(T=>T.g.length>=6)
   /* 라인이 겹치지 않으면: 번호와 간격이 이어질 때(예: 1·2라인 조각 + 3·4라인 조각) */
   if(!com.length){const sp=T=>{const ls=Object.keys(T.lx).map(Number).sort((q,r)=>q-r);return ls.length>1?(T.lx[ls[ls.length-1]]-T.lx[ls[0]])/(ls[ls.length-1]-ls[0]):0};
    const [L,R]=Math.min(...Object.values(A.lx))<Math.min(...Object.values(B.lx))?[A,B]:[B,A],lmax=Math.max(...Object.keys(L.lx).map(Number)),rmin=Math.min(...Object.keys(R.lx).map(Number)),cw=sp(L)||sp(R);
-   if(cw>0&&rmin>lmax&&rmin-lmax<=2){const gap=R.lx[rmin]-L.lx[lmax];ok=Math.abs(gap-(rmin-lmax)*cw)<cw*.3}}
+   if(cw>0&&rmin>lmax&&rmin-lmax<=2){const gap=R.lx[rmin]-L.lx[lmax];ok=[1,2].slice(0,rmin-lmax).some(m=>Math.abs(gap-m*cw)<cw*.3)}}
   if(ok){G[i]=geom(A.g.concat(B.g),p);G.splice(j,1);ch=true;break outer}}}
  return G}
 
