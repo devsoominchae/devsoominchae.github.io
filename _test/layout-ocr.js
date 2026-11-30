@@ -12,7 +12,7 @@ async function mkWorker(lang,params){await loadTess();const w=await Tesseract.cr
 const DIG={tessedit_char_whitelist:"0123456789 "};
 
 /* ---------- 이미지 도구 (회색 Uint8Array) ---------- */
-function grayOf(src,s){const W=Math.round(src.width*s),H=Math.round(src.height*s),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(src,0,0,W,H);
+function grayOf(src,s){const W=Math.round((src.naturalWidth||src.width)*s),H=Math.round((src.naturalHeight||src.height)*s),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(src,0,0,W,H);
  const d=x.getImageData(0,0,W,H).data,g=new Uint8Array(W*H);for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;return{w:W,h:H,d:g}}
 /* 중앙값 필터 (Huang, 창 2r+1) */
 function median(I,r){const {w,h,d}=I,o=new Uint8Array(w*h),hist=new Int32Array(256),half=((2*r+1)*(2*r+1))>>1;
