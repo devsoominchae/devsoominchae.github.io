@@ -181,28 +181,30 @@ function fill(order,rows=order.map(()=>0)){const n=order.length,vals=order.map(x
  return{names:out.map(String),guess}}
 
 /* 전체 */
+/* onStep(단계, 진행률 0~100): 무거운 계산 전에 한 번 쉬어서 화면(로딩·퍼센트)이 먼저 그려지게 해요 */
+const tick=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 async function readLayout(src,onStep=()=>{}){
- const t0=Date.now(),stat={cells:0};onStep("이미지 정리");
- const F=flatten(src);onStep("호수 읽기");
+ const t0=Date.now(),stat={cells:0};onStep("이미지 정리",2);await tick();
+ const F=flatten(src);onStep("호수 읽기",12);await tick();
  const n=Math.max(2,Math.min(4,(navigator.hardwareConcurrency||4)-1)),ws=await Promise.all(Array.from({length:n},()=>mkWorker("eng",{...DIG,tessedit_pageseg_mode:"6"})));
  /* 글씨 없는 가로줄에서 잘라 여러 조각을 동시에 읽어요 */
  const blank=y=>{for(let x=0;x<F.w;x+=2)if(F.d[y*F.w+x]<128)return false;return true},cuts=[0],step=Math.max(400,Math.ceil(F.h/(n*2)));
  for(let y=step;y<F.h-step/3;y+=step){let c=-1;for(let d=0;d<step/3&&c<0;d++){if(y+d<F.h&&blank(y+d))c=y+d;else if(blank(y-d))c=y-d}cuts.push(c<0?y:c)}cuts.push(F.h);
  const tiles=cuts.slice(1).map((y1,i)=>[cuts[i],y1]).filter(([a,b])=>b-a>4);
- const words=(await Promise.all(tiles.map(([a,b],i)=>ws[i%n].recognize(toCanvas(F,0,a,F.w,b,0)).then(r=>r.data.words.map(wd=>({text:wd.text,bbox:{x0:wd.bbox.x0,x1:wd.bbox.x1,y0:wd.bbox.y0+a,y1:wd.bbox.y1+a}})))))).flat();
+ let tdone=0;const words=(await Promise.all(tiles.map(([a,b],i)=>ws[i%n].recognize(toCanvas(F,0,a,F.w,b,0)).then(r=>(onStep("호수 읽기",18+27*(++tdone)/tiles.length),r)).then(r=>r.data.words.map(wd=>({text:wd.text,bbox:{x0:wd.bbox.x0,x1:wd.bbox.x1,y0:wd.bbox.y0+a,y1:wd.bbox.y1+a}})))))).flat();
  const U=units(words);if(window.__LDBG!==undefined)window.__LDBG={F,U};const cl=cluster(U,F.th);if(!cl){await Promise.all(ws.map(w=>w.terminate()));return{tables:[],stat:{...stat,units:U.length,ms:Date.now()-t0}}}
  const p=cl.pitch,G=merge(cl.groups,p).sort((A,B)=>Math.round(A.a/(p*8))-Math.round(B.a/(p*8))||Math.min(...Object.values(A.lx))-Math.min(...Object.values(B.lx)));
  if(window.__LDBG!==undefined)window.__LDBG={F,G,p,U};
- onStep("빠진 칸 확인");
+ onStep("빠진 칸 확인",45);
  await Promise.all(ws.map(w=>w.setParameters({tessedit_pageseg_mode:"7"})));
  let wi=0;const queue=[];let busy=0;
- const pool=c=>new Promise(res=>{queue.push([c,res]);pump()});
+ let qn=0,qd=0;const pool=c=>new Promise(res=>{qn++;queue.push([c,r=>{qd++;onStep("빠진 칸 확인",45+25*qd/Math.max(qn,8));res(r)}]);pump()});
  function pump(){while(busy<ws.length&&queue.length){const [c,res]=queue.shift(),w=ws[wi++%ws.length];busy++;w.recognize(c).then(r=>{busy--;res(r.data.words);pump()},()=>{busy--;res([]);pump()})}}
  const R=(await Promise.all(G.map(T=>solve(F,T,p,pool,stat).then(r=>r&&Object.assign(r,{row:Math.round(T.a/(p*8))}))))).filter(Boolean);
  await Promise.all(ws.map(w=>w.terminate()));
- onStep("동 이름 읽기");
+ onStep("동 이름 읽기",70);
  const wk=await mkWorker("kor",{tessedit_pageseg_mode:"7"});
- for(const r of R){const below=R.filter(q=>q!==r&&q.ybot>r.ybot+r.p&&Math.min(q.x1,r.x1)>Math.max(q.x0,r.x0)).map(q=>q.ytop);r.name=await nameOf(wk,F.gray,r,r.p,below.length?Math.min(...below):1e9)}
+ let ri=0;for(const r of R){onStep("동 이름 읽기",70+15*(ri++)/Math.max(1,R.length));const below=R.filter(q=>q!==r&&q.ybot>r.ybot+r.p&&Math.min(q.x1,r.x1)>Math.max(q.x0,r.x0)).map(q=>q.ytop);r.name=await nameOf(wk,F.gray,r,r.p,below.length?Math.min(...below):1e9)}
  await wk.terminate();
  const {names,guess}=fill(R.map(r=>r.name),R.map(r=>r.row));
  const tables=R.map((r,i)=>({id:names[i],lines:r.lines,top:r.top,tops:r.tops,voids:r.voids,guess:guess[i],ln:r.ln,box:[r.x0/F.s,r.ytop/F.s,r.x1/F.s,r.ybot/F.s]}));
