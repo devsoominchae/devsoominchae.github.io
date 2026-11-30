@@ -121,7 +121,7 @@ async function solve(F,T,p,pool,stat){
   const ok=got.filter(l=>l!==null);if(!ok.length)break;ok.forEach(l=>(hits[f]=hits[f]||new Set()).add(l))}
  const tops=lines.map(l=>Math.max(...floorsOf(l))),bots=lines.map(l=>Math.min(...floorsOf(l))),voids={};
  bots.forEach((b,i)=>{if(b>1)voids[i]=Array.from({length:b-1},(_,k)=>k+1)});
- return{lines:lines.length,top:Math.max(...tops),tops,voids,x0:xs[0]-cw/2,x1:xs[xs.length-1]+cw/2,ybot:a-p*.5,ytop:a-p*(Math.max(...tops)+.5),cw}}
+ return{lines:lines.length,ln:lines,top:Math.max(...tops),tops,voids,x0:xs[0]-cw/2,x1:xs[xs.length-1]+cw/2,ybot:a-p*.5,ytop:a-p*(Math.max(...tops)+.5),cw}}
 
 /* 4) 동 이름: 표 아래를 글줄로 나눠 하나씩 "101동" 찾기 */
 const RX=/(?:^|[^\d])(\d{2,4})[동둥통몽릉]/;
@@ -178,7 +178,7 @@ async function readLayout(src,onStep=()=>{}){
  for(const r of R){const below=R.filter(q=>q!==r&&q.ybot>r.ybot+p&&Math.min(q.x1,r.x1)>Math.max(q.x0,r.x0)).map(q=>q.ytop);r.name=await nameOf(wk,F.gray,r,p,below.length?Math.min(...below):1e9)}
  await wk.terminate();
  const {names,guess}=fill(R.map(r=>r.name));
- const tables=R.map((r,i)=>({id:names[i],lines:r.lines,top:r.top,tops:r.tops,voids:r.voids,guess:guess[i],box:[r.x0/F.s,r.ytop/F.s,r.x1/F.s,r.ybot/F.s]}));
+ const tables=R.map((r,i)=>({id:names[i],lines:r.lines,top:r.top,tops:r.tops,voids:r.voids,guess:guess[i],ln:r.ln,box:[r.x0/F.s,r.ytop/F.s,r.x1/F.s,r.ybot/F.s]}));
  return{tables,stat:{...stat,units:U.length,scale:F.s,ms:Date.now()-t0}}}
 window.MAYRIS_LAYOUT={readLayout,flatten};
 })();
