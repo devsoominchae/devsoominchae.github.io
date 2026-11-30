@@ -114,7 +114,7 @@ function merge(groups,p){let G=groups.map(g=>geom(g,p)).filter(T=>T.g.length>=4)
 /* 3) 빠진 칸 다시 읽기 → 라인별 꼭대기층·세대 없는 칸 */
 async function solve(F,T,p0,pool,stat){
  const {a,lx}=T,p=T.p||p0,ls0=Object.keys(lx).map(Number),xs=ls0.map(l=>lx[l]).sort((q,r)=>q-r);
- const cw=xs.length>1?med(xs.slice(1).map((x,i)=>x-xs[i])):p*1.8,hits={};
+ const cw=xs.length>1?Math.min(...xs.slice(1).map((x,i)=>x-xs[i])):p*1.8,hits={};
  T.g.forEach(u=>(hits[u.f]=hits[u.f]||new Set()).add(u.l));
  const cnt={};for(const f in hits)hits[f].forEach(l=>cnt[l]=(cnt[l]||0)+1);
  let lines=ls0.filter(l=>cnt[l]>=2).sort((q,r)=>lx[q]-lx[r]);if(!lines.length)return null;
