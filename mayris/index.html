@@ -62,6 +62,9 @@ h2{margin:0;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01e
 .row-name{font-size:16px;font-weight:500}
 .row-desc{font-size:15px;color:var(--sub)}
 .row-meta{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.row-name .badge{margin-left:8px;vertical-align:2px}
+.go{font-size:15px;font-weight:600;color:var(--deep);text-decoration:none;white-space:nowrap;padding:8px 4px}
+.go:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .how{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
 .how div{padding:18px 24px 18px 0;border-bottom:1px solid var(--line)}
 .how dt{font-weight:500;margin-bottom:4px}
@@ -140,34 +143,34 @@ h2{margin:0;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01e
 </div>
 <div class="list">
 <div class="row">
-<div class="row-name"><span class="wm-plain">Mayris QTO</span> 물량산출</div>
+<div class="row-name"><span class="wm-plain">Mayris QTO</span> 물량산출<span class="badge">데모</span></div>
 <p class="row-desc">시공도를 올리면 갱폼 유닛별로 알프레타이를 규격별로 세고, 한 층에 필요한 수량을 층물량으로 뽑아요. 애매한 곳은 사람이 확정해요.</p>
-<div class="row-meta"><span class="badge">데모</span><a href="demo/qto/" class="btn btn-secondary btn-sm">열기</a></div>
+<div class="row-meta"><a href="demo/qto/" class="go">열기</a></div>
 </div>
 <div class="row">
-<div class="row-name"><span class="wm-plain">Mayris</span> 현장 관리</div>
+<div class="row-name"><span class="wm-plain">Mayris</span> 현장 관리<span class="badge">데모</span></div>
 <p class="row-desc">현장에 동을 등록하고 동별로 물량을 산출한 뒤, 층별 출고와 입고·재고, 발주 시점까지 한 흐름으로 관리해요.</p>
-<div class="row-meta"><span class="badge">데모</span><a href="demo/site/" class="btn btn-secondary btn-sm">열기</a></div>
+<div class="row-meta"><a href="demo/site/" class="go">열기</a></div>
 </div>
 <div class="row">
-<div class="row-name">화물차 추천</div>
+<div class="row-name">화물차 추천<span class="badge">데모</span></div>
 <p class="row-desc">오더 엑셀을 올리면 품목 무게를 합쳐 몇 톤 차가 맞는지 알려 줘요. 무게표에 없는 품목은 따로 표시해요.</p>
-<div class="row-meta"><span class="badge">데모</span><a href="demo/truck/" class="btn btn-secondary btn-sm">열기</a></div>
+<div class="row-meta"><a href="demo/truck/" class="go">열기</a></div>
 </div>
 <div class="row">
-<div class="row-name">자율좌석 자리배치</div>
+<div class="row-name">자율좌석 자리배치<span class="badge">데모</span></div>
 <p class="row-desc">휴대폰으로 사무실 도면을 보고 빈자리를 바로 예약해요. 회사 일정(Outlook)과 연동돼요.</p>
-<div class="row-meta"><span class="badge">데모</span><a href="demo/seats/" class="btn btn-secondary btn-sm">열기</a></div>
+<div class="row-meta"><a href="demo/seats/" class="go">열기</a></div>
 </div>
 <div class="row">
-<div class="row-name"><span class="wm-plain">Mayris WorkBoard</span> 워크보드</div>
+<div class="row-name"><span class="wm-plain">Mayris WorkBoard</span> 워크보드<span class="badge">데모</span></div>
 <p class="row-desc">ERP에서 데이터를 못 빼도 매달 엑셀만 공유폴더에 넣으면 10년치 매출이 대시보드로 보여요. 데이터는 회사 안 PC에만 두고, 필요한 화면은 직원이 Claude에게 말로 시켜 만들어요.</p>
-<div class="row-meta"><span class="badge badge-muted">준비 중</span><a href="mailto:dev.soominchae@gmail.com?subject=Mayris%20WorkBoard%20%EB%AC%B8%EC%9D%98" class="btn btn-secondary btn-sm">도입 문의</a></div>
+<div class="row-meta"><a href="demo/workboard/" class="go">열기</a></div>
 </div>
 <div class="row">
-<div class="row-name">맞춤 업무 툴 제작</div>
+<div class="row-name">맞춤 업무 툴 제작<span class="badge badge-muted">문의</span></div>
 <p class="row-desc">회사마다 일하는 방식이 달라요. 그 회사의 엑셀과 업무에 맞춘 툴을 만들어 드려요.</p>
-<div class="row-meta"><span class="badge badge-muted">문의</span><a href="mailto:dev.soominchae@gmail.com" class="btn btn-secondary btn-sm">메일 보내기</a></div>
+<div class="row-meta"><a href="mailto:dev.soominchae@gmail.com" class="go">메일 보내기</a></div>
 </div>
 </div>
 </section>
