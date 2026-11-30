@@ -5,33 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mayris 입출고·재고 데모</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/ui.css?v=3">
+<link rel="stylesheet" href="../shared/ui.css?v=4">
 <style>
 /* 입출고·재고 — 출고 등록(가로 한 줄), 재고 관리(재고·사용량·여유·입고), 기록 */
 .form.out{grid-template-columns:170px 150px 170px minmax(0,1fr) auto}
-.form.out .auto{grid-column:auto;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}
+.form.out .auto{grid-column:auto;min-height:40px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}
 @media(max-width:900px){.form.out{grid-template-columns:repeat(3,minmax(0,1fr))}.form.out .auto,.form.out .btn{grid-column:1/-1}}
 @media(max-width:640px){.form.out{grid-template-columns:1fr 1fr}.form.out .lbl{grid-column:1/-1}}
-.auto{grid-column:1/-1;background:var(--sunken);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--sub)}
+.auto{grid-column:1/-1;background:var(--sunken);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--sub)}
 .auto b{color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:default}
 table.stk{min-width:760px}
 table.stk td{padding:10px 16px}
 table.stk b.q{font-size:17px;font-variant-numeric:tabular-nums}
 table.stk tr.low b.q,table.stk tr.low .cov b{color:var(--warn)}
-table.stk input{font:inherit;font-size:15px;width:100px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;text-align:right}
+table.stk input{font:inherit;font-size:14px;width:100px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;text-align:right}
 .cov{display:flex;align-items:center;gap:10px}
 .cov b{font-size:14px;font-variant-numeric:tabular-nums;min-width:42px}
-.meter{display:block;width:100px;height:6px;border-radius:99px;background:var(--fill);overflow:hidden}
+.meter{display:block;width:100px;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--p);border-radius:99px}
 tr.low .meter i{background:#E8913A}
 .inrow{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:12px;align-items:end;padding:16px 20px 20px;border-top:1px solid var(--line)}
 @media(max-width:640px){.inrow{grid-template-columns:1fr}}
-.lbl,.inrow label,.form.out label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--sub)}
-.inrow input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;width:100%;color:var(--ink)}
-.filters{display:flex;gap:6px}
-.filters button{border:0;font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:0 12px;border-radius:999px;background:var(--sunken);color:var(--sub);cursor:pointer}
-.filters button.on{background:var(--ink);color:#fff}
+.lbl,.inrow label,.form.out label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--sub)}
+.inrow input{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;width:100%;color:var(--ink)}
+.filters{display:flex;gap:4px}
+.filters button{border:0;font:inherit;font-size:14px;font-weight:500;min-height:32px;padding:0 10px;border-radius:6px;background:none;color:var(--sub);cursor:pointer}.filters button:hover{background:var(--sunken)}
+.filters button.on{background:var(--sunken);color:var(--ink)}
 td.in{color:var(--pos)}td.out{color:var(--ink)}
 tr.new td{background:var(--ps)}
 .more{display:flex;justify-content:center;padding:14px}
