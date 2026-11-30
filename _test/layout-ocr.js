@@ -94,11 +94,14 @@ function cluster(U){if(!U.length)return null;const th=med(U.map(u=>u.h)),key=(f,
  hp.forEach(([i,j,dl,sg])=>{if(!vote[dl]||sg===Math.sign(vote[dl]))par[f(i)]=f(j)});
  U.forEach((u,i)=>{for(const df of [1,2])(idx.get(key(u.f+df,u.l))||[]).forEach(j=>{const v=U[j];if(Math.abs(u.x-v.x)<th*1.5&&Math.abs((u.y-v.y)-pitch*df)<pitch*.35)par[f(i)]=f(j)})});
  const G={};U.forEach((u,i)=>(G[f(i)]=G[f(i)]||[]).push(u));return{groups:Object.values(G).filter(g=>g.length>=8),pitch}}
-function geom(g,p){const a=med(g.map(u=>u.y+p*u.f));g=g.filter(u=>Math.abs(u.y-(a-p*u.f))<p*.4);const xs={};g.forEach(u=>(xs[u.l]=xs[u.l]||[]).push(u.x));
+/* 표마다 칸 높이(p)를 따로 구해요: 같은 라인에서 층 차이로 나눈 세로 거리 */
+function geom(g,p0){const byl={};g.forEach(u=>(byl[u.l]=byl[u.l]||[]).push(u));const sl=[];
+ for(const l in byl){const c=byl[l].sort((q,r)=>q.f-r.f);for(let i=1;i<c.length;i++){const df=c[i].f-c[i-1].f;if(df>=1&&df<=3){const v=(c[i-1].y-c[i].y)/df;if(v>p0*.5&&v<p0*1.6)sl.push(v)}}}
+ const p=sl.length>=3?med(sl):p0,a=med(g.map(u=>u.y+p*u.f));g=g.filter(u=>Math.abs(u.y-(a-p*u.f))<p*.4);const xs={};g.forEach(u=>(xs[u.l]=xs[u.l]||[]).push(u.x));
  let lx={};for(const l in xs)lx[l]=med(xs[l]);const n=Object.keys(lx).length;for(const l in lx)if(xs[l].length<2&&n>2)delete lx[l];
- g=g.filter(u=>lx[u.l]!==undefined&&Math.abs(u.x-lx[u.l])<p);return{a,lx,g}}
+ g=g.filter(u=>lx[u.l]!==undefined&&Math.abs(u.x-lx[u.l])<p);return{a,lx,g,p}}
 function merge(groups,p){let G=groups.map(g=>geom(g,p)).filter(T=>T.g.length>=6),ch=true;
- while(ch){ch=false;outer:for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const A=G[i],B=G[j];if(Math.abs(A.a-B.a)>p*.3)continue;
+ while(ch){ch=false;outer:for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const A=G[i],B=G[j];if(Math.abs(A.a-B.a)>Math.min(A.p,B.p)*.3||Math.abs(A.p-B.p)>Math.min(A.p,B.p)*.12)continue;
   const com=Object.keys(A.lx).filter(l=>B.lx[l]!==undefined);let ok=com.length&&com.every(l=>Math.abs(A.lx[l]-B.lx[l])<p*.8);
   /* 라인이 겹치지 않으면: 번호와 간격이 이어질 때(예: 1·2라인 조각 + 3·4라인 조각) */
   if(!com.length){const sp=T=>{const ls=Object.keys(T.lx).map(Number).sort((q,r)=>q-r);return ls.length>1?(T.lx[ls[ls.length-1]]-T.lx[ls[0]])/(ls[ls.length-1]-ls[0]):0};
@@ -108,8 +111,8 @@ function merge(groups,p){let G=groups.map(g=>geom(g,p)).filter(T=>T.g.length>=6)
  return G}
 
 /* 3) 빠진 칸 다시 읽기 → 라인별 꼭대기층·세대 없는 칸 */
-async function solve(F,T,p,pool,stat){
- const {a,lx}=T,ls0=Object.keys(lx).map(Number),xs=ls0.map(l=>lx[l]).sort((q,r)=>q-r);
+async function solve(F,T,p0,pool,stat){
+ const {a,lx}=T,p=T.p||p0,ls0=Object.keys(lx).map(Number),xs=ls0.map(l=>lx[l]).sort((q,r)=>q-r);
  const cw=xs.length>1?med(xs.slice(1).map((x,i)=>x-xs[i])):p*1.8,hits={};
  T.g.forEach(u=>(hits[u.f]=hits[u.f]||new Set()).add(u.l));
  const cnt={};for(const f in hits)hits[f].forEach(l=>cnt[l]=(cnt[l]||0)+1);
@@ -130,7 +133,7 @@ async function solve(F,T,p,pool,stat){
   const ok=got.filter(l=>l!==null);if(!ok.length)break;ok.forEach(l=>(hits[f]=hits[f]||new Set()).add(l))}
  const tops=lines.map(l=>Math.max(...floorsOf(l))),bots=lines.map(l=>Math.min(...floorsOf(l))),voids={};
  bots.forEach((b,i)=>{if(b>1)voids[i]=Array.from({length:b-1},(_,k)=>k+1)});
- return{lines:lines.length,ln:lines,top:Math.max(...tops),tops,voids,x0:xs[0]-cw/2,x1:xs[xs.length-1]+cw/2,ybot:a-p*.5,ytop:a-p*(Math.max(...tops)+.5),cw}}
+ return{lines:lines.length,ln:lines,top:Math.max(...tops),tops,voids,x0:xs[0]-cw/2,x1:xs[xs.length-1]+cw/2,ybot:a-p*.5,ytop:a-p*(Math.max(...tops)+.5),cw,p}}
 
 /* 4) 동 이름: 표 아래를 글줄로 나눠 하나씩 "101동" 찾기 */
 const RX=/(?:^|[^\d])(\d{2,4})[동둥통몽릉]/;
@@ -187,7 +190,7 @@ async function readLayout(src,onStep=()=>{}){
  await Promise.all(ws.map(w=>w.terminate()));
  onStep("동 이름 읽기");
  const wk=await mkWorker("kor",{tessedit_pageseg_mode:"7"});
- for(const r of R){const below=R.filter(q=>q!==r&&q.ybot>r.ybot+p&&Math.min(q.x1,r.x1)>Math.max(q.x0,r.x0)).map(q=>q.ytop);r.name=await nameOf(wk,F.gray,r,p,below.length?Math.min(...below):1e9)}
+ for(const r of R){const below=R.filter(q=>q!==r&&q.ybot>r.ybot+r.p&&Math.min(q.x1,r.x1)>Math.max(q.x0,r.x0)).map(q=>q.ytop);r.name=await nameOf(wk,F.gray,r,r.p,below.length?Math.min(...below):1e9)}
  await wk.terminate();
  const {names,guess}=fill(R.map(r=>r.name),R.map(r=>r.row));
  const tables=R.map((r,i)=>({id:names[i],lines:r.lines,top:r.top,tops:r.tops,voids:r.voids,guess:guess[i],ln:r.ln,box:[r.x0/F.s,r.ytop/F.s,r.x1/F.s,r.ybot/F.s]}));
