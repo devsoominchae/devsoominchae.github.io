@@ -80,8 +80,8 @@ function units(words,ox=0,oy=0){const out=[];
   parts.forEach((n,i)=>out.push({n,f:Math.floor(n/100),l:n%100,x:ox+b.x0+bw*(i+.5)/k,y:oy+(b.y0+b.y1)/2,h:b.y1-b.y0}))}
  return out}
 const med=a=>{const s=[...a].sort((p,q)=>p-q);return s.length?s[s.length>>1]:0};
-function cluster(U){if(!U.length)return null;const th=med(U.map(u=>u.h)),key=(f,l)=>f*100+l,idx=new Map();U.forEach((u,i)=>{const k=key(u.f,u.l);if(!idx.has(k))idx.set(k,[]);idx.get(k).push(i)});
- const pairs=[];U.forEach(u=>(idx.get(key(u.f+1,u.l))||[]).forEach(j=>{const v=U[j],dy=u.y-v.y;if(Math.abs(u.x-v.x)<th*1.5&&dy>th*1.2&&dy<th*6)pairs.push(dy)}));
+function cluster(U,th0){if(!U.length)return null;const th=th0?Math.min(th0,med(U.map(u=>u.h))):med(U.map(u=>u.h)),key=(f,l)=>f*100+l,idx=new Map();U.forEach((u,i)=>{const k=key(u.f,u.l);if(!idx.has(k))idx.set(k,[]);idx.get(k).push(i)});
+ const pairs=[];U.forEach(u=>(idx.get(key(u.f+1,u.l))||[]).forEach(j=>{const v=U[j],dy=u.y-v.y;if(Math.abs(u.x-v.x)<th*1.5&&dy>th*1.1&&dy<th*6)pairs.push(dy)}));
  if(!pairs.length)return null;const pitch=med(pairs),par=U.map((_,i)=>i),f=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
  /* 칸 너비: 같은 층, 라인 번호 1 차이인 호수 사이 거리 (라인 순서가 2·1·4·3 처럼 뒤집혀 있어도 됨) */
  const hx=[];U.forEach(u=>[1,-1].forEach(dl=>(idx.get(key(u.f,u.l+dl))||[]).forEach(j=>{const v=U[j],dx=Math.abs(v.x-u.x);if(Math.abs(u.y-v.y)<pitch*.35&&dx>th&&dx<th*10)hx.push(dx)})));
@@ -178,7 +178,7 @@ async function readLayout(src,onStep=()=>{}){
  for(let y=step;y<F.h-step/3;y+=step){let c=-1;for(let d=0;d<step/3&&c<0;d++){if(y+d<F.h&&blank(y+d))c=y+d;else if(blank(y-d))c=y-d}cuts.push(c<0?y:c)}cuts.push(F.h);
  const tiles=cuts.slice(1).map((y1,i)=>[cuts[i],y1]).filter(([a,b])=>b-a>4);
  const words=(await Promise.all(tiles.map(([a,b],i)=>ws[i%n].recognize(toCanvas(F,0,a,F.w,b,0)).then(r=>r.data.words.map(wd=>({text:wd.text,bbox:{x0:wd.bbox.x0,x1:wd.bbox.x1,y0:wd.bbox.y0+a,y1:wd.bbox.y1+a}})))))).flat();
- const U=units(words);if(window.__LDBG!==undefined)window.__LDBG={F,U};const cl=cluster(U);if(!cl){await Promise.all(ws.map(w=>w.terminate()));return{tables:[],stat:{...stat,units:U.length,ms:Date.now()-t0}}}
+ const U=units(words);if(window.__LDBG!==undefined)window.__LDBG={F,U};const cl=cluster(U,F.th);if(!cl){await Promise.all(ws.map(w=>w.terminate()));return{tables:[],stat:{...stat,units:U.length,ms:Date.now()-t0}}}
  const p=cl.pitch,G=merge(cl.groups,p).sort((A,B)=>Math.round(A.a/(p*8))-Math.round(B.a/(p*8))||Math.min(...Object.values(A.lx))-Math.min(...Object.values(B.lx)));
  if(window.__LDBG!==undefined)window.__LDBG={F,G,p,U};
  onStep("빠진 칸 확인");
