@@ -25,6 +25,7 @@
 .mk.tg{padding:0;display:grid;place-items:center;container-type:size;border-radius:999px;background:linear-gradient(90deg,#5B2FCF var(--r),#191F28 var(--r));box-shadow:0 0 0 1.5px #fff}
 .mk.tg span{font-size:min(64cqh,30cqw);line-height:1;font-weight:700;color:#fff;letter-spacing:-.02em}
 .mk.tg.nq{background:#191F28}.mk.tg.nq span{color:#FFB020}
+.mk.tg em{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;line-height:16px;font-weight:700;font-style:normal;padding:0 6px;border-radius:999px;background:rgba(25,31,40,.86);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);pointer-events:none}.mk.tg.nq em{color:#FFB020}
 .mk.tg:hover{box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.4)}
 .mk.tg.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
 .pimg.off .mk{background:transparent!important;box-shadow:none;outline:0}.pimg.off .mk>*{visibility:hidden}
@@ -100,7 +101,7 @@ tr[data-row]{cursor:pointer}
 <main id="app"></main>
 <div class="toast" id="toast" hidden role="status"></div>
 <script src="../shared/store.js?v=4"></script>
-<script src="layout-ocr.js?v=2"></script>
+<script src="layout-ocr.js?v=3"></script>
 <script>
 {
 const M=window.MAYRIS,{SPECS,md,wd,fmtN,today,perSum,floorsOf,iso}=M;
@@ -132,12 +133,15 @@ function planSvg(db,site){
  <g transform="translate(640 110)"><circle r="18" fill="#fff" stroke="#C9CED6"/><path d="M0 -13L5 3H-5Z" fill="#191F28"/><text y="13" font-size="9" text-anchor="middle" fill="#191F28" font-weight="700">N</text></g>
  ${blds}</svg>`}
 /* 올린 배치도 위에 동 버튼 */
+const scanTxt=()=>`배치도 읽는 중 · ${esc(S.step||"이미지 여는 중")} · <b>${Math.round(S.pct||0)}%</b>`;
+/* 진행률은 뒤로 가지 않게, 화면 다시 그리지 않고 글자만 바꿔요 */
+function setScan(st,p){if(st)S.step=st;if(p!==undefined)S.pct=Math.max(S.pct||0,Math.min(100,p));const e=document.querySelector(".scan .st");if(e)e.innerHTML=scanTxt()}
 function defPos(site){const n=site.bld.length;return Object.fromEntries(site.bld.map((b,i)=>[b.id,[Math.round((i+1)/(n+1)*1000)/10,50]]))}
 function planImg(db,site){
- const pos=site.img.pos||(site.img.pos=defPos(site));
- return `<div class="pimg ${S.edit?"edit":""} ${S.hide?"off":""}" id="pimg"><img src="${site.img.src}" alt="${esc(site.name)} 배치도">
- ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `${p.length===4?`<button class="mk tg ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;width:max(${(p[2]*1.35).toFixed(2)}%,52px);height:max(${(p[3]*1.35).toFixed(2)}%,24px);--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><span>${esc(b.id)}</span></button>`:`<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}`}).join("")}
- ${S.scan?`<div class="scan"><span class="spin"></span>배치도 읽는 중 · ${esc(S.step||"준비")} · 30초~1분</div>`:""}</div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
+ const pos=site.img?site.img.pos||(site.img.pos=defPos(site)):{};
+ return `<div class="pimg ${S.edit?"edit":""} ${S.hide?"off":""}" id="pimg"><img src="${S.scan&&S.preview||site.img.src}" alt="${esc(site.name)} 배치도">
+ ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `${p.length===4?`<button class="mk tg ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;width:max(${(p[2]*1.35).toFixed(2)}%,52px);height:max(${(p[3]*1.35).toFixed(2)}%,24px);--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><span>${esc(b.id)}</span><em>${b.per?r+"%":"–"}</em></button>`:`<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}`}).join("")}
+ ${S.scan?`<div class="scan"><span class="spin"></span><span class="st">${scanTxt()}</span></div>`:""}</div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
 /* 동호수 수정: 층수·라인이 바뀌면 라인별 꼭대기층·세대 없음·피난안전구역을 범위에 맞춰 정리 */
 function fixShape(b){
  b.top=Math.max(1,Math.min(80,Math.round(b.top)||1));b.lines=Math.max(1,Math.min(8,Math.round(b.lines)||1));
@@ -284,30 +288,34 @@ async function readNum(w,cv,t,force){
  const {data}=await w.recognize(c);return{txt:data.text.replace(/\D/g,""),c:data.confidence}}
 /* skip: 동호수표 영역(cv 좌표). 표 안의 호수 칸(1101…)이나 표 아래 동 이름을 배치도 이름표로 잡지 않게 빼요.
    숫자가 딱 맞는 이름표(110)를 앞자리만 맞는 것(1101 → 110)보다 먼저 써요 */
-async function placeTags(w,cv,bld,skip=[]){
+async function placeTags(w,cv,bld,skip=[],prog=()=>{}){
  const inSkip=t=>{const cx=t.x0+t.w/2,cy=t.y0+t.h/2;return skip.some(([x0,y0,x1,y1])=>cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1)};
  const tags=findTags(cv).filter(t=>!inSkip(t)),ids=bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
  const match=txt=>{const ex=ids.find(z=>txt===z.id);if(ex)return{z:ex,exact:true};
   /* 앞자리만 맞을 때: 뒤에 한 자리("동" 글자를 숫자로 잘못 읽은 것)만 봐주고, 딱 맞는 게 있으면 그걸 써요 */
   const z=ids.find(q=>txt.startsWith(q.id)&&txt.length===q.id.length+1);return z?{z,exact:false}:null};
- for(const t of tags){if(ids.every(z=>found[z.b.id]&&found[z.b.id].exact&&found[z.b.id].c>80))break;
+ let ti=0;for(const t of tags){prog(ti++/Math.max(1,tags.length));if(ids.every(z=>found[z.b.id]&&found[z.b.id].exact&&found[z.b.id].c>80))break;
   let r=null,hit=null;for(const force of [undefined,false,true]){r=await readNum(w,cv,t,force);hit=match(r.txt);if(hit&&hit.exact)break}
   if(!hit)continue;const k=hit.z.b.id,old=found[k],sc=(hit.exact?1000:0)+r.c;
   if(!old||(old.exact?1000:0)+old.c<sc)found[k]={c:r.c,exact:hit.exact,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10,Math.round(t.w/cv.width*1000)/10,Math.round(t.h/cv.height*1000)/10]}}
  return Object.fromEntries(Object.entries(found).map(([k,v])=>[k,v.p]))}
+/* 파일을 고르자마자 미리보기와 로딩을 띄우고, 화면이 그려진 뒤에 무거운 작업을 시작해요 */
+const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 function loadImage(file,site){
- const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
+ const url=URL.createObjectURL(file),stop=msg=>{S.scan=false;S.preview=null;URL.revokeObjectURL(url);render();if(msg)toast(msg)};
+ S.edit=false;S.scan=true;S.pct=0;S.step="이미지 여는 중";S.preview=url;render();
+ {const im=new Image();im.onload=async()=>{await nextPaint();
   const k=Math.min(1,1600/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
   cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
   const src=cv.toDataURL("image/jpeg",.85),old=site.img;site.img={src,pos:defPos(site)};
-  if(!M.save()){site.img=old;toast("이미지가 너무 커요. 더 작은 이미지로 올려 주세요");return}
-  S.edit=false;S.scan=true;render();
+  if(!M.save()){site.img=old;stop("이미지가 너무 커요. 더 작은 이미지로 올려 주세요");return}
+  setScan("이미지 정리",2);await nextPaint();
   const k2=Math.min(1,3000/im.width),big=document.createElement("canvas");big.width=Math.round(im.width*k2);big.height=Math.round(im.height*k2);big.getContext("2d").drawImage(im,0,0,big.width,big.height);
   let got={},tbl=[],tgt=site,guessed=0;
   try{
    /* 동호수배치도 읽기: 칸의 호수(1201…)로 동마다 라인·층을 정해요 (layout-ocr.js) */
-   try{const r=await MAYRIS_LAYOUT.readLayout(im,st=>{S.step=st;const e=document.querySelector(".scan");if(e)e.lastChild.textContent=`배치도 읽는 중 · ${st} · 30초~1분`});tbl=r.tables;guessed=tbl.filter(x=>x.guess).length}catch(e){console.warn(e)}
-   S.step="동 위치 찾기";render();const w=await ocrWorker();
+   try{const r=await MAYRIS_LAYOUT.readLayout(im,(st,p)=>setScan(st,p));tbl=r.tables;guessed=tbl.filter(x=>x.guess).length}catch(e){console.warn(e)}
+   setScan("동 위치 찾기",85);const w=await ocrWorker();
    /* 동호수배치도가 있으면 지금 현장의 동 목록에 반영해요: 같은 동은 라인·층만 고치고, 없는 동은 추가 */
    if(tbl.length){let add=0,upd=0;
     tbl.forEach(x=>{const shape={lines:x.lines,top:x.top,tops:x.tops.some(t=>t<x.top)?x.tops:undefined,voids:Object.keys(x.voids).length?x.voids:undefined};
@@ -318,10 +326,10 @@ function loadImage(file,site){
     site.img.pos=Object.assign(defPos(site),site.img.pos||{});S.b=0;S.pick=null;tbl.add=add;tbl.upd=upd}
    /* 동호수표 자리(원본 좌표 → big 좌표, 아래쪽은 동 이름 줄까지 넉넉히)는 이름표 찾기에서 빼요 */
    const k3=big.width/im.width,skip=tbl.map(x=>{const [x0,y0,x1,y1]=x.box,h=y1-y0,wd=x1-x0;return[(x0-wd*.08)*k3,(y0-h*.05)*k3,(x1+wd*.08)*k3,(y1+h*.25)*k3]});
-   got=await placeTags(w,big,tgt.bld,skip);await w.terminate()}catch(e){}
+   got=await placeTags(w,big,tgt.bld,skip,f=>setScan(null,85+15*f));await w.terminate()}catch(e){}
   Object.assign(tgt.img.pos,got);
   if(!M.save()){toast("저장 공간이 모자라요");}
-  S.scan=false;const miss=tgt.bld.filter(b=>!got[b.id]).length;S.edit=miss>0;render();
+  S.scan=false;S.preview=null;URL.revokeObjectURL(url);const miss=tgt.bld.filter(b=>!got[b.id]).length;S.edit=miss>0;render();
   const head=tbl.length?`동호수배치도에서 동 ${tbl.length}개를 읽었어요${tbl.add?` (새 동 ${tbl.add}개)`:""}${guessed?` · 이름 ${guessed}개는 순서로 짐작했어요(연필로 고칠 수 있어요)`:""}. `:"";
   toast(head+(!miss?(tbl.length?"위치도 모두 찾았어요":`동 ${tgt.bld.length}개를 찾아 올렸어요`):Object.keys(got).length?`${miss}개 동은 끌어서 놓아 주세요`:im.width<1000?"이미지가 작아 동 번호를 못 읽었어요. 원본 이미지로 올려 주세요":"동 이름표를 못 찾았어요. 끌어서 놓아 주세요"))};
   im.onerror=()=>{S.scan=false;render();toast("이미지를 열 수 없어요")};im.src=r.result};r.readAsDataURL(file)}
