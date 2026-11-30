@@ -51,7 +51,9 @@ function textMask(m,w,h,th){const {lab,st}=comps(m,w,h),keep=new Uint8Array(st.l
 /* 1) 흰 바탕 검은 글씨로: 원래 크기에서 글씨 위치·색(어두운/밝은)을 찾고, 키운 영상에서 바탕을 나눠 평평하게 */
 function flatten(src){
  const G0=grayOf(src,1),B0=median(G0,5),{w,h}=G0,N=w*h,dk=new Uint8Array(N),lt=new Uint8Array(N);
- for(let i=0;i<N;i++){const v=G0.d[i]-B0.d[i];if(v<-30)dk[i]=1;else if(v>30)lt[i]=1}
+ /* 기준: 바탕과 30 이상 차이 + 주변 대비의 45% 이상 (표 바깥 흰 곳 옆의 회색 칸이 글씨로 잡히지 않게) */
+ const MN=morph(morph(G0,11,false,true),11,false,false),MX=morph(morph(G0,11,true,true),11,true,false);
+ for(let i=0;i<N;i++){const b=B0.d[i],v=G0.d[i]-b;if(v<-Math.max(30,.45*(b-MN.d[i])))dk[i]=1;else if(v>Math.max(30,.45*(MX.d[i]-b)))lt[i]=1}
  const both=new Uint8Array(N);for(let i=0;i<N;i++)both[i]=dk[i]|lt[i];
  const th0=textH(comps(both,w,h).st)||10;
  const mD=textMask(dk,w,h,th0),mL=textMask(lt,w,h,th0);
