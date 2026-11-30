@@ -84,7 +84,7 @@ function cluster(U,th0){if(!U.length)return null;const th=th0?Math.min(th0,med(U
  const pairs=[];U.forEach(u=>(idx.get(key(u.f+1,u.l))||[]).forEach(j=>{const v=U[j],dy=u.y-v.y;if(Math.abs(u.x-v.x)<th*1.5&&dy>th*1.1&&dy<th*6)pairs.push(dy)}));
  if(!pairs.length)return null;const pitch=med(pairs),par=U.map((_,i)=>i),f=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
  /* 칸 너비: 같은 층, 라인 번호 1 차이인 호수 사이 거리 (라인 순서가 2·1·4·3 처럼 뒤집혀 있어도 됨) */
- const hx=[];U.forEach(u=>[1,-1].forEach(dl=>(idx.get(key(u.f,u.l+dl))||[]).forEach(j=>{const v=U[j],dx=Math.abs(v.x-u.x);if(Math.abs(u.y-v.y)<pitch*.35&&dx>th&&dx<th*10)hx.push(dx)})));
+ const hx=[];U.forEach(u=>[1,-1].forEach(dl=>(idx.get(key(u.f,u.l+dl))||[]).forEach(j=>{const v=U[j],dx=Math.abs(v.x-u.x);if(Math.abs(u.y-v.y)<pitch*.35&&dx>th&&dx<th*40)hx.push(dx)})));
  const cw=hx.length?med(hx):th*3;
  /* 옆 칸 잇기: 라인 번호가 오른쪽으로 커지는지(작아지는지)를 그림 전체에서 많은 쪽으로 정하고, 반대 방향은 잇지 않아요
     (딱 붙은 옆 동의 칸이 이어지지 않게. 라인 차이 1·2 따로 정해서 2·1·4·3 순서도 됨) */
