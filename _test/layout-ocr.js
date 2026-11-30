@@ -143,7 +143,7 @@ function fill(order){const n=order.length,vals=order.map(x=>x&&/^\d+$/.test(x.v)
  const lens=vals.filter(v=>v).map(v=>String(v).length);let ml=0;if(lens.length){const c={};lens.forEach(l=>c[l]=(c[l]||0)+1);ml=+Object.keys(c).sort((p,q)=>c[q]-c[p])[0]}
  const idx=vals.map((v,i)=>v&&String(v).length===ml?i:-1).filter(i=>i>=0),best=idx.map(()=>0),prev=idx.map(()=>-1);
  idx.forEach((i,a)=>{best[a]=wt[i];for(let b=0;b<a;b++){const j=idx[b];if(vals[i]-vals[j]>=i-j&&vals[i]-vals[j]<=(i-j)*20&&best[b]+wt[i]>best[a]){best[a]=best[b]+wt[i];prev[a]=b}}});
- const keep=new Set();if(idx.length){let a=best.indexOf(Math.max(...best));while(a>=0){keep.add(idx[a]);a=prev[a]}}
+ const keep=new Set();if(idx.length&&Math.max(...best)>=2){let a=best.indexOf(Math.max(...best));while(a>=0){keep.add(idx[a]);a=prev[a]}}
  const v2=vals.map((v,i)=>keep.has(i)?v:null),guess=v2.map(v=>v===null),ks=[...keep].sort((p,q)=>p-q);
  if(!ks.length)return{names:v2.map((_,i)=>String(101+i)),guess};
  const out=v2.map((v,i)=>{if(v!==null)return v;const p=ks.filter(j=>j<i).pop(),q=ks.find(j=>j>i);return p!==undefined?v2[p]+(i-p):v2[q]-(q-i)});
