@@ -136,7 +136,7 @@ async function solve(F,T,p0,pool,stat){
  return{lines:lines.length,ln:lines,top:Math.max(...tops),tops,voids,x0:xs[0]-cw/2,x1:xs[xs.length-1]+cw/2,ybot:a-p*.5,ytop:a-p*(Math.max(...tops)+.5),cw,p}}
 
 /* 4) 동 이름: 표 아래를 글줄로 나눠 하나씩 "101동" 찾기 */
-const RX=/(?:^|[^\d])(\d{2,4})[동둥통몽릉]/;
+const RX=/(?:^|[^\d])(\d{3,4})[동둥통몽릉]/;
 function bandsOf(I){const {w,h,d}=I,bg=median(I,Math.min(15,Math.max(3,(h>>2)))),m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)if(Math.abs(d[i]-bg.d[i])>30)m[i]=1;
  /* 긴 가로·세로 선 지우기 */
  const L=Math.max(15,w/6|0),LV=Math.max(10,h/8|0),line=new Uint8Array(w*h);
