@@ -281,10 +281,18 @@ async function readNum(w,cv,t,force){
  for(let i=0,j=0;i<a.length;i+=4,j++){const r=a[i],g=a[i+1],b=a[i+2],l=ls[j],xx=j%c.width,yy=(j/c.width)|0,inb=xx>pad&&xx<c.width-pad&&yy>pad&&yy<c.height-pad,txt=!inb?false:force===false?(l>160&&Math.max(r,g,b)-Math.min(r,g,b)<80):dark?l<med-50:l>med+50;a[i]=a[i+1]=a[i+2]=txt?0:255}
  x.putImageData(im,0,0);
  const {data}=await w.recognize(c);return{txt:data.text.replace(/\D/g,""),c:data.confidence}}
-async function placeTags(w,cv,bld){
- const tags=findTags(cv),ids=bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
- for(const t of tags){if(ids.every(z=>found[z.b.id]&&found[z.b.id].c>80))break;let r=await readNum(w,cv,t),hit=ids.find(z=>r.txt.startsWith(z.id));if(!hit){r=await readNum(w,cv,t,false);hit=ids.find(z=>r.txt.startsWith(z.id))}if(!hit){r=await readNum(w,cv,t,true);hit=ids.find(z=>r.txt.startsWith(z.id))}
-  if(hit&&(!found[hit.b.id]||found[hit.b.id].c<r.c))found[hit.b.id]={c:r.c,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10,Math.round(t.w/cv.width*1000)/10,Math.round(t.h/cv.height*1000)/10]}}
+/* skip: 동호수표 영역(cv 좌표). 표 안의 호수 칸(1101…)이나 표 아래 동 이름을 배치도 이름표로 잡지 않게 빼요.
+   숫자가 딱 맞는 이름표(110)를 앞자리만 맞는 것(1101 → 110)보다 먼저 써요 */
+async function placeTags(w,cv,bld,skip=[]){
+ const inSkip=t=>{const cx=t.x0+t.w/2,cy=t.y0+t.h/2;return skip.some(([x0,y0,x1,y1])=>cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1)};
+ const tags=findTags(cv).filter(t=>!inSkip(t)),ids=bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
+ const match=txt=>{const ex=ids.find(z=>txt===z.id);if(ex)return{z:ex,exact:true};
+  /* 앞자리만 맞을 때: 뒤에 한 자리("동" 글자를 숫자로 잘못 읽은 것)만 봐주고, 딱 맞는 게 있으면 그걸 써요 */
+  const z=ids.find(q=>txt.startsWith(q.id)&&txt.length===q.id.length+1);return z?{z,exact:false}:null};
+ for(const t of tags){if(ids.every(z=>found[z.b.id]&&found[z.b.id].exact&&found[z.b.id].c>80))break;
+  let r=null,hit=null;for(const force of [undefined,false,true]){r=await readNum(w,cv,t,force);hit=match(r.txt);if(hit&&hit.exact)break}
+  if(!hit)continue;const k=hit.z.b.id,old=found[k],sc=(hit.exact?1000:0)+r.c;
+  if(!old||(old.exact?1000:0)+old.c<sc)found[k]={c:r.c,exact:hit.exact,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10,Math.round(t.w/cv.width*1000)/10,Math.round(t.h/cv.height*1000)/10]}}
  return Object.fromEntries(Object.entries(found).map(([k,v])=>[k,v.p]))}
 function loadImage(file,site){
  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
@@ -307,7 +315,9 @@ function loadImage(file,site){
     site.bld.sort((p,q)=>String(p.id).localeCompare(String(q.id),undefined,{numeric:true}));
     site.info=`${site.bld.length}개 동 · 최고 ${Math.max(...site.bld.map(b=>b.top))}층`;
     site.img.pos=Object.assign(defPos(site),site.img.pos||{});S.b=0;S.pick=null;tbl.add=add;tbl.upd=upd}
-   got=await placeTags(w,big,tgt.bld);await w.terminate()}catch(e){}
+   /* 동호수표 자리(원본 좌표 → big 좌표, 아래쪽은 동 이름 줄까지 넉넉히)는 이름표 찾기에서 빼요 */
+   const k3=big.width/im.width,skip=tbl.map(x=>{const [x0,y0,x1,y1]=x.box,h=y1-y0,wd=x1-x0;return[(x0-wd*.08)*k3,(y0-h*.05)*k3,(x1+wd*.08)*k3,(y1+h*.25)*k3]});
+   got=await placeTags(w,big,tgt.bld,skip);await w.terminate()}catch(e){}
   Object.assign(tgt.img.pos,got);
   if(!M.save()){toast("저장 공간이 모자라요");}
   S.scan=false;const miss=tgt.bld.filter(b=>!got[b.id]).length;S.edit=miss>0;render();
