@@ -94,14 +94,14 @@ function cluster(U,th0){if(!U.length)return null;const th=th0?Math.min(th0,med(U
   if(Math.abs(u.y-v.y)<pitch*.35&&[1,2].slice(0,dl).some(m=>Math.abs(Math.abs(dx)-m*cw)<cw*.4)){const sg=Math.sign(dx);hp.push([i,j,dl,sg]);vote[dl]+=sg}})});
  hp.forEach(([i,j,dl,sg])=>{if(!vote[dl]||sg===Math.sign(vote[dl]))par[f(i)]=f(j)});
  U.forEach((u,i)=>{for(const df of [1,2])(idx.get(key(u.f+df,u.l))||[]).forEach(j=>{const v=U[j];if(Math.abs(u.x-v.x)<th*1.5&&Math.abs((u.y-v.y)-pitch*df)<pitch*.35)par[f(i)]=f(j)})});
- const G={};U.forEach((u,i)=>(G[f(i)]=G[f(i)]||[]).push(u));return{groups:Object.values(G).filter(g=>g.length>=8),pitch}}
+ const G={};U.forEach((u,i)=>(G[f(i)]=G[f(i)]||[]).push(u));return{groups:Object.values(G).filter(g=>g.length>=5),pitch}}
 /* 표마다 칸 높이(p)를 따로 구해요: 같은 라인에서 층 차이로 나눈 세로 거리 */
 function geom(g,p0){const byl={};g.forEach(u=>(byl[u.l]=byl[u.l]||[]).push(u));const sl=[];
  for(const l in byl){const c=byl[l].sort((q,r)=>q.f-r.f);for(let i=1;i<c.length;i++){const df=c[i].f-c[i-1].f;if(df>=1&&df<=3){const v=(c[i-1].y-c[i].y)/df;if(v>p0*.5&&v<p0*1.6)sl.push(v)}}}
  const p=sl.length>=3?med(sl):p0,a=med(g.map(u=>u.y+p*u.f));g=g.filter(u=>Math.abs(u.y-(a-p*u.f))<p*.4);const xs={};g.forEach(u=>(xs[u.l]=xs[u.l]||[]).push(u.x));
  let lx={};for(const l in xs)lx[l]=med(xs[l]);const n=Object.keys(lx).length;for(const l in lx)if(xs[l].length<2&&n>2)delete lx[l];
  g=g.filter(u=>lx[u.l]!==undefined&&Math.abs(u.x-lx[u.l])<p);return{a,lx,g,p}}
-function merge(groups,p){let G=groups.map(g=>geom(g,p)).filter(T=>T.g.length>=6),ch=true;
+function merge(groups,p){let G=groups.map(g=>geom(g,p)).filter(T=>T.g.length>=4),ch=true;
  while(ch){ch=false;outer:for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const A=G[i],B=G[j];if(Math.abs(A.a-B.a)>Math.min(A.p,B.p)*.3||Math.abs(A.p-B.p)>Math.min(A.p,B.p)*.12)continue;
   const com=Object.keys(A.lx).filter(l=>B.lx[l]!==undefined);let ok=com.length&&com.every(l=>Math.abs(A.lx[l]-B.lx[l])<p*.8);
   /* 라인이 겹치지 않으면: 번호와 간격이 이어질 때(예: 1·2라인 조각 + 3·4라인 조각) */
@@ -117,10 +117,13 @@ async function solve(F,T,p0,pool,stat){
  const cw=xs.length>1?med(xs.slice(1).map((x,i)=>x-xs[i])):p*1.8,hits={};
  T.g.forEach(u=>(hits[u.f]=hits[u.f]||new Set()).add(u.l));
  const cnt={};for(const f in hits)hits[f].forEach(l=>cnt[l]=(cnt[l]||0)+1);
- const lines=ls0.filter(l=>cnt[l]>=2).sort((q,r)=>lx[q]-lx[r]);if(!lines.length)return null;
+ let lines=ls0.filter(l=>cnt[l]>=2).sort((q,r)=>lx[q]-lx[r]);if(!lines.length)return null;
+ /* 라인 사이에 칸 하나가 비어 있으면(첫 판독에서 거의 못 읽은 라인) 그 자리에 라인을 넣고 다시 읽어요 */
+ for(let k=lines.length-1;k>0;k--){const A=lines[k-1],B=lines[k],gap=lx[B]-lx[A];if(Math.abs(gap-2*cw)<cw*.3){
+  const mids=[];for(let l=Math.min(A,B)+1;l<Math.max(A,B);l++)if(!lines.includes(l))mids.push(l);if(mids.length===1){const l=mids[0];lx[l]=(lx[A]+lx[B])/2;lines.splice(k,0,l)}}}
  const floorsOf=l=>Object.keys(hits).map(Number).filter(f=>hits[f].has(l));
- const gtop=Math.max(...lines.map(l=>Math.max(...floorsOf(l)))),jobs=[];
- lines.forEach(l=>{const fs=floorsOf(l),top=Math.max(...fs),bot=Math.min(...fs);for(let f=top+1;f<=gtop;f++)jobs.push([l,f]);for(let f=1;f<bot;f++)jobs.push([l,f])});
+ const gtop=Math.max(...lines.filter(l=>floorsOf(l).length).map(l=>Math.max(...floorsOf(l)))),jobs=[];
+ lines.forEach(l=>{const fs=floorsOf(l);if(!fs.length){for(let f=1;f<=gtop;f++)jobs.push([l,f]);return}const top=Math.max(...fs),bot=Math.min(...fs);for(let f=top+1;f<=gtop;f++)jobs.push([l,f]);for(let f=1;f<bot;f++)jobs.push([l,f])});
  /* 정리한 영상으로 먼저, 안 되면 원래 영상(가운데 값으로 여백)으로 한 번 더 */
  await Promise.all(jobs.map(async([l,f])=>{const yc=a-p*f,x=lx[l],box=[x-cw*.46,yc-p*.42,x+cw*.46,yc+p*.42];
   const hit=r=>units(r).some(u=>u.f===f&&u.l===l);
@@ -128,6 +131,7 @@ async function solve(F,T,p0,pool,stat){
   if(!hit(r)){const g=F.gray,sub=[];const [x0,y0,x1,y1]=box.map(Math.round);for(let y=Math.max(0,y0);y<Math.min(g.h,y1);y+=2)for(let xx=Math.max(0,x0);xx<Math.min(g.w,x1);xx+=2)sub.push(g.d[y*g.w+xx]);
    r=await pool(toCanvas(g,...box,16,med(sub)));stat.cells++}
   if(hit(r))(hits[f]=hits[f]||new Set()).add(l)}));
+ lines=lines.filter(l=>floorsOf(l).length>=2);if(!lines.length)return null;
  /* 가장 높은 층 위로도 한 줄씩: 한 칸이라도 읽히면 계속 */
  for(let f=gtop+1;f<=gtop+12;f++){const yc=a-p*f;if(yc<p*.4)break;
   const got=await Promise.all(lines.map(async l=>{const x=lx[l],r=await pool(toCanvas(F,x-cw*.46,yc-p*.42,x+cw*.46,yc+p*.42,16));stat.cells++;return units(r).some(u=>u.f===f&&u.l===l)?l:null}));
