@@ -77,6 +77,18 @@
 .fl .msg{font-size:13px;color:var(--muted)}
 tr.on td{background:var(--ps)}
 tr[data-row]{cursor:pointer}
+/* 동호수 수정 */
+.cells.ed .r{cursor:default}.cells.ed .r:hover .c{filter:none}
+.cells.ed .c{cursor:pointer}.cells.ed .c:hover{box-shadow:inset 0 0 0 1.5px var(--p)}
+.cells.ed .c.none{box-shadow:inset 0 0 0 1px var(--line);cursor:default}.cells.ed .c.none:hover{box-shadow:inset 0 0 0 1px var(--line)}
+.floors span.tl,.dates span.tl,.cells .tl{height:30px;line-height:30px;margin-top:4px}
+.cells .tl{display:grid;gap:2px}
+.cells .tl input{width:100%;min-width:0;height:28px;font:inherit;font-size:12px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);padding:0;-moz-appearance:textfield}
+.cells .tl input::-webkit-inner-spin-button{-webkit-appearance:none}
+.edt .form{padding:0;grid-template-columns:1fr 1fr;gap:10px}
+.edt .form input,.edt .form select{min-height:40px;font-size:15px}
+.edt .rowb{display:flex;gap:8px}.edt .rowb .btn{flex:1}
+.btn.red{background:#FDECEC;color:#D93636}
 
 </style>
 </head>
@@ -93,11 +105,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("hdr").innerHTML=M.header("site");
 const qs=new URLSearchParams(location.search);
-const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false,edit:false,scan:false,del:false,hide:false};
+const S={site:M.siteIdx(),b:0,pick:null,applied:qs.get("applied"),adding:false,edit:false,scan:false,del:false,hide:false,shape:false,bdel:false};
 if(S.applied){const db=M.load();const i=db.sites[S.site].bld.findIndex(x=>x.id===S.applied);if(i>=0)S.b=i}
 const SLOTS={apt:[[250,175,45,92],[470,175,45,92],[220,365,45,64],[500,370,0,64],[365,395,0,52],[620,300,0,52]],one:[[360,250,0,92],[190,250,0,64],[540,360,0,64],[190,390,0,52]]};
 const ic=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={eye:"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6",eyeoff:"M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2",up:"M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",move:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3",del:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"};
+const I={eye:"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6",eyeoff:"M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2",up:"M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",move:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3",del:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",pen:"M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"};
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,Math.max(2600,t.length*90))}
 const name=b=>b.id+"동"+(b.label?" · "+b.label:"");
 const pct=(db,site,b)=>Math.round(M.doneFloors(db,site,b)/floorsOf(b)*100);
@@ -123,12 +135,25 @@ function planImg(db,site){
  return `<div class="pimg ${S.edit?"edit":""} ${S.hide?"off":""}" id="pimg"><img src="${site.img.src}" alt="${esc(site.name)} 배치도">
  ${S.scan?"":site.bld.map((b,i)=>{const p=pos[b.id]||[50,50],r=pct(db,site,b);return `${p.length===4?`<button class="mk tg ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;width:max(${(p[2]*1.35).toFixed(2)}%,52px);height:max(${(p[3]*1.35).toFixed(2)}%,24px);--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}"><span>${esc(b.id)}</span></button>`:`<button class="mk ${S.b===i?"on":""} ${b.per?"":"nq"}" data-mk="${i}" style="left:${p[0]}%;top:${p[1]}%;--r:${b.per?r:0}%" title="${esc(b.id)}동 ${b.per?r+"% 진행":"물량 산출 전"}" aria-label="${esc(b.id)}동 ${b.per?r+"%":"물량 산출 전"}">${esc(b.id)}<em>${b.per?r+"%":"–"}</em></button>`}`}).join("")}
  ${S.scan?`<div class="scan"><span class="spin"></span>배치도 읽는 중 · 10~20초</div>`:""}</div>${S.edit?`<p class="hint">동 버튼을 끌어 건물 위에 놓으세요</p>`:""}`}
+/* 동호수 수정: 층수·라인이 바뀌면 라인별 꼭대기층·세대 없음·피난안전구역을 범위에 맞춰 정리 */
+function fixShape(b){
+ b.top=Math.max(1,Math.min(80,Math.round(b.top)||1));b.lines=Math.max(1,Math.min(8,Math.round(b.lines)||1));
+ if(b.from>b.top)b.from=1;
+ if(b.tops){b.tops=Array.from({length:b.lines},(_,i)=>Math.max(1,Math.min(b.top,b.tops[i]||b.top)));if(b.tops.every(t=>t===b.top))delete b.tops}
+ if(b.voids){const v={};Object.entries(b.voids).forEach(([k,a])=>{const f=+k<b.lines?a.filter(x=>x<=b.top&&x<=(b.tops?b.tops[k]:b.top)):[];if(f.length)v[k]=f});if(Object.keys(v).length)b.voids=v;else delete b.voids}
+ if(b.refuge){b.refuge.lines=b.refuge.lines.filter(l=>l<b.lines);if(b.refuge.fl>b.top)delete b.refuge}}
+const lineTop=(b,li)=>b.tops?b.tops[li]:b.top;
 function elev(db,site,b){
  const shipped=new Set(db.ledger.filter(x=>x.site===site.id&&x.type==="out"&&x.bld===b.id).map(x=>x.fl));
  const c=M.cur(db,site,b),plan=b.per?M.planDates(db,site,b):{},nx=Object.keys(plan).map(Number).filter(f=>f>c).sort((x,y)=>x-y)[0];
  const rows=[];for(let fl=b.top;fl>=1;fl--)rows.push(fl);
  const dateOf=f=>{if(!b.per||f<b.from)return"";const o=M.outOf(db,site,b,f);const on=S.pick===f?" on":"";return o?`<span class="${on}">${md(o.date)}</span>`:plan[f]?`<span class="pl${on}">${md(plan[f])}</span>`:""};
- const cols=`grid-template-columns:repeat(${b.lines},minmax(0,1fr))`;
+ const cols=`grid-template-columns:repeat(${b.lines},minmax(0,1fr))`,ed=S.shape;
+ if(ed)return `<div class="grid"><div class="floors">${rows.map(f=>`<span>${f}F</span>`).join("")}<span class="tl">꼭대기</span></div>
+ <div class="cells ed">${rows.map(f=>`<div class="r" style="${cols}">${Array.from({length:b.lines},(_,li)=>{const st=cellState(b,shipped,c,nx,f,li);return `<span class="c ${st}" ${st==="none"?"":`data-cl="${li}" data-cf="${f}" role="button" tabindex="0" aria-label="${li+1}라인 ${f}층"`} title="${li+1}라인 ${f}층"></span>`}).join("")}</div>`).join("")}
+ <div class="tl" style="${cols}">${Array.from({length:b.lines},(_,li)=>`<input type="number" min="1" max="${b.top}" value="${lineTop(b,li)}" data-lt="${li}" aria-label="${li+1}라인 꼭대기층" title="${li+1}라인 꼭대기층">`).join("")}</div></div>
+ <div class="dates"></div></div>
+ <div class="legend"><span><i style="background:var(--fill)"></i>세대</span><span><i class="c x" style="display:inline-block"></i>세대 없음</span><span><i style="background:#D4D8DE"></i>피난안전구역</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 3px,#C9CED6 3px 4px)"></i>갱폼 시작층 아래</span></div>`;
  return `<div class="grid"><div class="floors">${rows.map(f=>`<span class="${S.pick===f?"on":""}">${f}F</span>`).join("")}</div>
  <div class="cells">${rows.map(f=>`<div class="r ${S.pick===f?"pick":""}" data-f="${f}" style="${cols}" title="${f}층">${Array.from({length:b.lines},(_,li)=>`<span class="c ${cellState(b,shipped,c,nx,f,li)}"></span>`).join("")}</div>`).join("")}</div>
  <div class="dates" aria-label="층별 출고일">${rows.map(f=>dateOf(f)||"<span></span>").join("")}</div>
@@ -146,16 +171,31 @@ function floorCard(db,site,b){
   <tr class="sum"><td>합계</td><td class="n">${fmtN(perSum(b))}개</td></tr></tbody></table>
   ${out?`<button class="btn sec" id="unship">출고 취소</button>`:lack.length?`<a class="btn sec" href="../stock/">재고 부족 · 입고하러 가기</a>`:`<button class="btn" id="ship">${f}층 출고</button>`}
  </div>`}
+function shapeCard(db,site,b){
+ const fls=[];for(let f=b.top;f>=Math.max(1,b.from);f--)fls.push(f);
+ return `<div class="fl edt"><div class="fh"><b>동호수·층 수정</b></div>
+  <div class="form">
+   <label>동 이름<input id="e-id" value="${esc(b.id)}" maxlength="8"></label>
+   <label>구분 (선택)<input id="e-label" value="${esc(b.label||"")}" placeholder="예: 오피스텔" maxlength="10"></label>
+   <label>지상 층수<input id="e-top" type="number" min="1" max="80" value="${b.top}"></label>
+   <label>라인 수<input id="e-lines" type="number" min="1" max="8" value="${b.lines}"></label>
+   <label>피난안전층<select id="e-ref"><option value="">없음</option>${fls.map(f=>`<option value="${f}" ${b.refuge&&b.refuge.fl===f?"selected":""}>${f}층</option>`).join("")}</select></label>
+   <label>한 층 걸리는 날<input id="e-cycle" type="number" min="1" max="30" value="${b.cycle}"></label>
+  </div>
+  <p class="msg">왼쪽 칸을 누르면 세대 ↔ 세대 없음(X)으로 바뀌어요. 피난안전층 칸은 피난안전구역 → 세대 없음 → 세대 순서예요. 맨 아래 칸에 라인별 꼭대기층을 넣으세요.</p>
+  <button class="btn" id="e-done">완료</button>
+  ${S.bdel?`<div class="rowb"><button class="btn sec" id="e-delno">취소</button><button class="btn" id="e-delyes" style="background:#D93636">${esc(b.id)}동 삭제</button></div><p class="msg" style="margin:0">출고 기록은 재고 계산을 위해 입출고 내역에 남아요.</p>`:`<button class="btn red" id="e-del">이 동 삭제</button>`}
+ </div>`}
 function elevCard(db,site,b,c,plan){return `  <section class="card elev">
-   <div class="eh"><div><b><span id="bname" contenteditable="plaintext-only" spellcheck="false" title="눌러서 동 이름 바꾸기">${esc(b.id)}</span>동${b.label?" · "+esc(b.label):""}</b><div class="sub"><label class="fsel">갱폼 <select id="from" aria-label="갱폼 시작층">${Array.from({length:Math.min(b.top,15)},(_,i)=>i+1).map(f=>`<option value="${f}" ${f===b.from?"selected":""}>${f}층</option>`).join("")}</select></label>~${b.top}층 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span></div>
+   <div class="eh"><div><b><span id="bname" contenteditable="plaintext-only" spellcheck="false" title="눌러서 동 이름 바꾸기">${esc(b.id)}</span>동${b.label?" · "+esc(b.label):""}</b><div class="sub"><label class="fsel">갱폼 <select id="from" aria-label="갱폼 시작층">${Array.from({length:Math.min(b.top,15)},(_,i)=>i+1).map(f=>`<option value="${f}" ${f===b.from?"selected":""}>${f}층</option>`).join("")}</select></label>~${b.top}층 · ${b.lines}개 라인 · ${b.cycle}일에 한 층</div></div><div class="tools"><span class="badge ${!b.per?"w":M.active(db,site,b)?"p":"ok"}">${!b.per?"산출 전":M.active(db,site,b)?c+"층 출고 차례":"골조 끝"}</span><button class="ib ${S.shape?"on":""}" id="shape" title="동호수·층 수정" aria-label="동호수·층 수정" aria-pressed="${S.shape}">${ic(I.pen)}</button></div></div>
    <div class="two" style="gap:20px">
     <div style="flex:1 1 220px">${elev(db,site,b)}</div>
-    <div class="side">
+    <div class="side">${S.shape?shapeCard(db,site,b):`
      <div class="kv"><span>진행</span><b>${M.doneFloors(db,site,b)} / ${floorsOf(b)}층</b></div>
      <div class="kv"><span>출고 누계</span><b>${b.per?fmtN(M.doneFloors(db,site,b)*perSum(b))+"개":"-"}</b></div>
      <div class="kv"><span>남은 물량</span><b>${b.per?fmtN((floorsOf(b)-M.doneFloors(db,site,b))*perSum(b))+"개":"-"}</b></div>
      <div class="kv"><span>골조 끝 예상</span><b>${!b.per?"-":M.active(db,site,b)?md(plan[Math.max(...Object.keys(plan).map(Number))]):"끝"}</b></div>
-     ${floorCard(db,site,b)}
+     ${floorCard(db,site,b)}`}
     </div></div>
   </section>
 `}
@@ -423,6 +463,39 @@ function loadImage(file,site){
   const head=tbl.length?`동호수배치도에서 동 ${tbl.length}개를 읽었어요${tbl.add?` (새 동 ${tbl.add}개)`:""}. `:"";
   toast(head+(!miss?(tbl.length?"위치도 모두 찾았어요":`동 ${tgt.bld.length}개를 찾아 올렸어요`):Object.keys(got).length?`${miss}개 동은 끌어서 놓아 주세요`:im.width<1000?"이미지가 작아 동 번호를 못 읽었어요. 원본 이미지로 올려 주세요":"동 이름표를 못 찾았어요. 끌어서 놓아 주세요"))};
   im.onerror=()=>toast("이미지를 열 수 없어요");im.src=r.result};r.readAsDataURL(file)}
+function bindShape(db,site,b){
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on("shape",()=>{S.shape=!S.shape;S.bdel=false;render()});
+ if(!S.shape||!b)return;
+ const done=()=>{fixShape(b);if(String(site.id).startsWith("u")&&site.bld.length)site.info=`${site.bld.length}개 동 · 최고 ${Math.max(...site.bld.map(x=>x.top))}층`;M.save();S.pick=null;render()};
+ const num=(id,f)=>{const e=$(id);if(e)e.onchange=()=>{const v=+e.value;if(v>0)f(v);done()}};
+ num("e-top",v=>{const old=b.top;if(b.tops)b.tops=b.tops.map(t=>t===old?v:t);b.top=v});
+ num("e-lines",v=>{const old=b.lines;if(b.tops)b.tops=b.tops.concat(Array(Math.max(0,v-old)).fill(b.top));if(b.refuge&&v>old&&b.refuge.lines.includes(old-1)){b.refuge.lines=b.refuge.lines.filter(l=>l!==old-1).concat(v-1)}b.lines=v});
+ num("e-cycle",v=>{b.cycle=v});
+ const rf=$("e-ref");if(rf)rf.onchange=()=>{const v=+rf.value;if(!v)delete b.refuge;else b.refuge={fl:v,lines:b.refuge?b.refuge.lines:b.lines>2?[0,b.lines-1]:[0]};done()};
+ const lb=$("e-label");if(lb)lb.onchange=()=>{b.label=lb.value.trim()||undefined;done()};
+ const ei=$("e-id");if(ei)ei.onchange=()=>{const v=ei.value.trim().replace(/동$/,"").slice(0,8);if(!v||v===b.id){ei.value=b.id;return}
+  if(site.bld.some(x=>x!==b&&x.id===v)){ei.value=b.id;toast(`${v}동은 이미 있어요`);return}
+  const old=b.id;db.ledger.forEach(x=>{if(x.site===site.id&&x.bld===old)x.bld=v});
+  if(site.img&&site.img.pos&&site.img.pos[old]){site.img.pos[v]=site.img.pos[old];delete site.img.pos[old]}
+  if(S.applied===old)S.applied=v;b.id=v;done();toast(`${old}동을 ${v}동으로 바꿨어요`)};
+ document.querySelectorAll("[data-lt]").forEach(e=>e.onchange=()=>{const li=+e.dataset.lt,v=Math.max(1,Math.min(b.top,Math.round(+e.value)||b.top));b.tops=b.tops||Array(b.lines).fill(b.top);b.tops[li]=v;done()});
+ /* 칸 누르기: 세대 ↔ 세대 없음, 피난안전층은 피난안전구역 → 세대 없음 → 세대 */
+ const tap=(li,f)=>{const vs=b.voids&&b.voids[li]||[],isX=vs.includes(f),isRef=b.refuge&&b.refuge.fl===f;
+  const setX=x=>{b.voids=b.voids||{};const a=(b.voids[li]||[]).filter(y=>y!==f);if(x)a.push(f);b.voids[li]=a};
+  if(isRef){if(b.refuge.lines.includes(li)){b.refuge.lines=b.refuge.lines.filter(l=>l!==li);setX(true)}
+   else if(isX)setX(false);
+   else b.refuge.lines=b.refuge.lines.concat(li).sort((p,q)=>p-q)}
+  else setX(!isX);
+  done()};
+ document.querySelectorAll("[data-cl]").forEach(e=>{const go=()=>tap(+e.dataset.cl,+e.dataset.cf);e.onclick=go;e.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}}});
+ on("e-done",()=>{S.shape=false;S.bdel=false;render();toast(`${b.id}동 동호수를 저장했어요`)});
+ on("e-del",()=>{S.bdel=true;render()});
+ on("e-delno",()=>{S.bdel=false;render()});
+ on("e-delyes",()=>{const id=b.id;site.bld.splice(S.b,1);if(site.img&&site.img.pos)delete site.img.pos[id];
+  if(String(site.id).startsWith("u"))site.info=site.bld.length?`${site.bld.length}개 동 · 최고 ${Math.max(...site.bld.map(x=>x.top))}층`:"동 없음";
+  if(S.applied===id)S.applied=null;S.b=Math.max(0,Math.min(S.b,site.bld.length-1));S.shape=false;S.bdel=false;S.pick=null;M.save();render();toast(`${id}동을 삭제했어요`)});
+}
 function bind(db,site,b){
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on("add",()=>{S.adding=!S.adding;render();if(S.adding)document.querySelector("#f input").focus()});
@@ -454,8 +527,9 @@ function bind(db,site,b){
   site.bld.push({id,label:v.label.trim()||undefined,lines,top,from,cycle:+v.cycle,per:null,slot:Math.max(0,slot),refuge:ref>=from&&ref<=top?{fl:ref,lines:lines>2?[0,lines-1]:[0]}:undefined});
   if(site.img&&site.img.pos)site.img.pos[id]=[50,50];
   M.save();S.adding=false;S.b=site.bld.length-1;S.pick=null;render();toast(`${id}동을 등록했어요. 이제 물량을 산출해 주세요`)};
- const pickB=i=>{S.b=i;S.pick=null;render()};
- document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.del=false;S.site=+x.dataset.site;M.setSite(S.site);S.b=0;S.pick=null;S.applied=null;S.edit=false;render()});
+ bindShape(db,site,b);
+ const pickB=i=>{S.b=i;S.pick=null;S.shape=false;S.bdel=false;render()};
+ document.querySelectorAll("[data-site]").forEach(x=>x.onclick=()=>{S.del=false;S.shape=false;S.bdel=false;S.site=+x.dataset.site;M.setSite(S.site);S.b=0;S.pick=null;S.applied=null;S.edit=false;render()});
  document.querySelectorAll("[data-row]").forEach(r=>r.onclick=e=>{if(e.target.closest("a"))return;pickB(+r.dataset.row)});
  document.querySelectorAll(".bld").forEach(g=>{const go=()=>pickB(+g.dataset.b);g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
  document.querySelectorAll("[data-f]").forEach(r=>r.onclick=()=>{S.pick=+r.dataset.f;render()});
