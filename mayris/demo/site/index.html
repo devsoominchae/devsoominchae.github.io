@@ -99,7 +99,7 @@ tr[data-row]{cursor:pointer}
 <main id="app"></main>
 <div class="toast" id="toast" hidden role="status"></div>
 <script src="../shared/store.js?v=4"></script>
-<script src="layout-ocr.js?v=1"></script>
+<script src="layout-ocr.js?v=2"></script>
 <script>
 {
 const M=window.MAYRIS,{SPECS,md,wd,fmtN,today,perSum,floorsOf,iso}=M;
@@ -283,7 +283,7 @@ async function readNum(w,cv,t,force){
  const {data}=await w.recognize(c);return{txt:data.text.replace(/\D/g,""),c:data.confidence}}
 async function placeTags(w,cv,bld){
  const tags=findTags(cv),ids=bld.map(b=>({b,id:b.id.replace(/\D/g,"")})).filter(x=>x.id).sort((a,b)=>b.id.length-a.id.length),found={};
- for(const t of tags){let r=await readNum(w,cv,t),hit=ids.find(z=>r.txt.startsWith(z.id));if(!hit){r=await readNum(w,cv,t,false);hit=ids.find(z=>r.txt.startsWith(z.id))}if(!hit){r=await readNum(w,cv,t,true);hit=ids.find(z=>r.txt.startsWith(z.id))}
+ for(const t of tags){if(ids.every(z=>found[z.b.id]&&found[z.b.id].c>80))break;let r=await readNum(w,cv,t),hit=ids.find(z=>r.txt.startsWith(z.id));if(!hit){r=await readNum(w,cv,t,false);hit=ids.find(z=>r.txt.startsWith(z.id))}if(!hit){r=await readNum(w,cv,t,true);hit=ids.find(z=>r.txt.startsWith(z.id))}
   if(hit&&(!found[hit.b.id]||found[hit.b.id].c<r.c))found[hit.b.id]={c:r.c,p:[Math.round((t.x0+t.w/2)/cv.width*1000)/10,Math.round((t.y0+t.h/2)/cv.height*1000)/10,Math.round(t.w/cv.width*1000)/10,Math.round(t.h/cv.height*1000)/10]}}
  return Object.fromEntries(Object.entries(found).map(([k,v])=>[k,v.p]))}
 function loadImage(file,site){
