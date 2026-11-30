@@ -129,18 +129,20 @@ async function nameOf(wk,gray,res,p,ymax){const {w:W,h:H}=gray,x0=Math.max(0,res
  const {img,bands}=bandsOf(sub);let alt=null;
  for(const [b0,b1] of bands.slice(0,6)){const md=med(Array.from(img.d.subarray(Math.max(0,b0)*img.w,b1*img.w).filter((_,i)=>i%7===0)));
   for(const inv of [false,true]){let I=img;if(inv)I={w:img.w,h:img.h,d:img.d.map(v=>255-v)};
-   const c=toCanvas(I,0,b0-4,I.w,b1+4,16,inv?255-md:md);const {data}=await wk.recognize(c);const t=data.text.replace(/\s/g,""),m=RX.exec(t);if(m)return m[1];
+   const c=toCanvas(I,0,b0-4,I.w,b1+4,16,inv?255-md:md);const {data}=await wk.recognize(c);const t=data.text.replace(/\s/g,""),m=RX.exec(t);if(m)return{v:m[1],sure:true};
    /* "동" 없이 숫자만 있는 이름: 그 줄에 숫자 덩어리가 3~4자리 하나뿐일 때 */
-   const nums=t.match(/\d+/g)||[];if(!alt&&nums.length===1&&/^\d{3,4}$/.test(nums[0])&&!/[㎡m²세대평형타입]/.test(t))alt=nums[0]}}
+   const nums=t.match(/\d+/g)||[];if(!alt&&nums.length===1&&/^\d{3,4}$/.test(nums[0])&&!/[㎡m²세대평형타입]/.test(t))alt={v:nums[0],sure:false}}}
  return alt}
-function fill(order){let vals=order.map(x=>x&&/^\d+$/.test(x)?+x:null);const lens=vals.filter(v=>v).map(v=>String(v).length);
- if(lens.length){const cnt={};lens.forEach(l=>cnt[l]=(cnt[l]||0)+1);const ml=+Object.keys(cnt).sort((p,q)=>cnt[q]-cnt[p])[0];vals=vals.map(v=>v&&String(v).length===ml?v:null)}
- let idx=vals.map((v,i)=>v?i:-1).filter(i=>i>=0);const v0=vals.slice();
- idx.forEach((i,k)=>{if(k>0&&k<idx.length-1){const p=idx[k-1],q=idx[k+1];if(v0[p]-p===v0[q]-q&&v0[i]-i!==v0[p]-p)vals[i]=null}});
- let last=null;vals.forEach((v,i)=>{if(v===null)return;if(last!==null&&v<=last)vals[i]=null;else last=v});
- const guess=vals.map(v=>v===null);idx=vals.map((v,i)=>v?i:-1).filter(i=>i>=0);
- if(!idx.length)return{names:vals.map((_,i)=>String(101+i)),guess};
- const out=vals.map((v,i)=>{if(v!==null)return v;const p=idx.filter(j=>j<i).pop(),q=idx.find(j=>j>i);return p!==undefined?vals[p]+(i-p):vals[q]-(q-i)});
+/* 못 읽은 이름 채우기: 읽은 이름 중 서로 맞는(순서대로 커지는) 것만 남기고, 사이는 번호로 채워요.
+   "101동"으로 읽은 이름은 숫자만 읽은 이름보다 2배 믿어요 */
+function fill(order){const n=order.length,vals=order.map(x=>x&&/^\d+$/.test(x.v)?+x.v:null),wt=order.map(x=>x?(x.sure?2:1):0);
+ const lens=vals.filter(v=>v).map(v=>String(v).length);let ml=0;if(lens.length){const c={};lens.forEach(l=>c[l]=(c[l]||0)+1);ml=+Object.keys(c).sort((p,q)=>c[q]-c[p])[0]}
+ const idx=vals.map((v,i)=>v&&String(v).length===ml?i:-1).filter(i=>i>=0),best=idx.map(()=>0),prev=idx.map(()=>-1);
+ idx.forEach((i,a)=>{best[a]=wt[i];for(let b=0;b<a;b++){const j=idx[b];if(vals[i]-vals[j]>=i-j&&vals[i]-vals[j]<=(i-j)*20&&best[b]+wt[i]>best[a]){best[a]=best[b]+wt[i];prev[a]=b}}});
+ const keep=new Set();if(idx.length){let a=best.indexOf(Math.max(...best));while(a>=0){keep.add(idx[a]);a=prev[a]}}
+ const v2=vals.map((v,i)=>keep.has(i)?v:null),guess=v2.map(v=>v===null),ks=[...keep].sort((p,q)=>p-q);
+ if(!ks.length)return{names:v2.map((_,i)=>String(101+i)),guess};
+ const out=v2.map((v,i)=>{if(v!==null)return v;const p=ks.filter(j=>j<i).pop(),q=ks.find(j=>j>i);return p!==undefined?v2[p]+(i-p):v2[q]-(q-i)});
  return{names:out.map(String),guess}}
 
 /* 전체 */
