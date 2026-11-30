@@ -103,8 +103,13 @@ async function solve(F,T,p,pool,stat){
  const floorsOf=l=>Object.keys(hits).map(Number).filter(f=>hits[f].has(l));
  const gtop=Math.max(...lines.map(l=>Math.max(...floorsOf(l)))),jobs=[];
  lines.forEach(l=>{const fs=floorsOf(l),top=Math.max(...fs),bot=Math.min(...fs);for(let f=top+1;f<=gtop;f++)jobs.push([l,f]);for(let f=1;f<bot;f++)jobs.push([l,f])});
- await Promise.all(jobs.map(async([l,f])=>{const yc=a-p*f,x=lx[l],c=toCanvas(F,x-cw*.46,yc-p*.42,x+cw*.46,yc+p*.42,16);
-  const r=await pool(c);stat.cells++;if(units(r).some(u=>u.f===f&&u.l===l))(hits[f]=hits[f]||new Set()).add(l)}));
+ /* 정리한 영상으로 먼저, 안 되면 원래 영상(가운데 값으로 여백)으로 한 번 더 */
+ await Promise.all(jobs.map(async([l,f])=>{const yc=a-p*f,x=lx[l],box=[x-cw*.46,yc-p*.42,x+cw*.46,yc+p*.42];
+  const hit=r=>units(r).some(u=>u.f===f&&u.l===l);
+  let r=await pool(toCanvas(F,...box,16));stat.cells++;
+  if(!hit(r)){const g=F.gray,sub=[];const [x0,y0,x1,y1]=box.map(Math.round);for(let y=Math.max(0,y0);y<Math.min(g.h,y1);y+=2)for(let xx=Math.max(0,x0);xx<Math.min(g.w,x1);xx+=2)sub.push(g.d[y*g.w+xx]);
+   r=await pool(toCanvas(g,...box,16,med(sub)));stat.cells++}
+  if(hit(r))(hits[f]=hits[f]||new Set()).add(l)}));
  const tops=lines.map(l=>Math.max(...floorsOf(l))),bots=lines.map(l=>Math.min(...floorsOf(l))),voids={};
  bots.forEach((b,i)=>{if(b>1)voids[i]=Array.from({length:b-1},(_,k)=>k+1)});
  return{lines:lines.length,top:Math.max(...tops),tops,voids,x0:xs[0]-cw/2,x1:xs[xs.length-1]+cw/2,ybot:a-p*.5,ytop:a-p*(Math.max(...tops)+.5),cw}}
@@ -121,11 +126,13 @@ function bandsOf(I){const {w,h,d}=I,bg=median(I,Math.min(15,Math.max(3,(h>>2))))
  return{img:{w,h,d:out},bands}}
 async function nameOf(wk,gray,res,p,ymax){const {w:W,h:H}=gray,x0=Math.max(0,res.x0-res.cw*.3|0),x1=Math.min(W,res.x1+res.cw*.3|0),y0=Math.max(0,res.ybot|0),y1=Math.min(H,(res.ybot+p*7)|0,ymax|0);
  if(y1-y0<8||x1-x0<8)return null;const sub={w:x1-x0,h:y1-y0,d:new Uint8Array((x1-x0)*(y1-y0))};for(let y=0;y<sub.h;y++)sub.d.set(gray.d.subarray((y0+y)*W+x0,(y0+y)*W+x1),y*sub.w);
- const {img,bands}=bandsOf(sub);
+ const {img,bands}=bandsOf(sub);let alt=null;
  for(const [b0,b1] of bands.slice(0,6)){const md=med(Array.from(img.d.subarray(Math.max(0,b0)*img.w,b1*img.w).filter((_,i)=>i%7===0)));
   for(const inv of [false,true]){let I=img;if(inv)I={w:img.w,h:img.h,d:img.d.map(v=>255-v)};
-   const c=toCanvas(I,0,b0-4,I.w,b1+4,16,inv?255-md:md);const {data}=await wk.recognize(c);const m=RX.exec(data.text.replace(/\s/g,""));if(m)return m[1]}}
- return null}
+   const c=toCanvas(I,0,b0-4,I.w,b1+4,16,inv?255-md:md);const {data}=await wk.recognize(c);const t=data.text.replace(/\s/g,""),m=RX.exec(t);if(m)return m[1];
+   /* "동" 없이 숫자만 있는 이름: 그 줄에 숫자 덩어리가 3~4자리 하나뿐일 때 */
+   const nums=t.match(/\d+/g)||[];if(!alt&&nums.length===1&&/^\d{3,4}$/.test(nums[0])&&!/[㎡m²세대평형타입]/.test(t))alt=nums[0]}}
+ return alt}
 function fill(order){let vals=order.map(x=>x&&/^\d+$/.test(x)?+x:null);const lens=vals.filter(v=>v).map(v=>String(v).length);
  if(lens.length){const cnt={};lens.forEach(l=>cnt[l]=(cnt[l]||0)+1);const ml=+Object.keys(cnt).sort((p,q)=>cnt[q]-cnt[p])[0];vals=vals.map(v=>v&&String(v).length===ml?v:null)}
  let idx=vals.map((v,i)=>v?i:-1).filter(i=>i>=0);const v0=vals.slice();
