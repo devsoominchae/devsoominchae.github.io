@@ -48,13 +48,30 @@ async function fetchMine(signal) {
   });
   return PREVIEW ? { mine: [], flex: [], ext: [] } : { mine, flex, ext };
 }
+// ---------- 데모용 가상 예약자 (실존 인물 아님) ----------
+// 날짜마다 같은 결과가 나오도록 날짜로 정해지는 난수 사용. 한글·영문·괄호 표기를 섞어 이름 검색을 체험할 수 있게 함
+const DEMO_PEOPLE = ['Minji Kim', '이서준', 'Jenny (Jiyoung) Lee', 'Daniel Choi', '박하은', 'Seoyeon Jung', 'Hyunwoo Park', '최유나', 'Michael Yoon', 'Jiho Lim', '한지민', 'Sarah (Soyeon) Kang', 'Taeyang Shin', '오민석', 'Kevin Moon', 'Yerin Han', '정다은', 'Junho Seo', 'Emily (Eunji) Ahn', 'Dohyun Jang', '윤채원', 'Chris Baek', 'Haneul Song', '강민호'];
+function demoItems(date) {
+  let x = [...date].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const rnd = () => (x = (x * 1103515245 + 12345) >>> 0) / 4294967296;
+  const people = DEMO_PEOPLE.slice().sort(() => rnd() - .5).slice(0, 10 + Math.floor(rnd() * 5));
+  const seats = state.rooms.map(r => r.id).sort(() => rnd() - .5), items = {};
+  people.forEach((n, i) => {
+    const r = rnd(), slot = r < .7 ? SLOTS.all : r < .85 ? SLOTS.am : SLOTS.pm;
+    items[seats[i]] = [{ s: date + 'T' + slot.s + ':00', e: date + 'T' + slot.e + ':00', n }];
+  });
+  return items;
+}
+// 내가 예약한 좌석과 겹치는 가상 예약은 지움 (데모에서 좌석이 이중 예약돼 보이지 않게)
+function demoDay(date) {
+  const items = demoItems(date), mine = JSON.parse(localStorage.getItem('demoMine') || '[]');
+  Object.keys(items).forEach(id => { items[id] = items[id].filter(it => !mine.some(m => m.seat === id && overlap(m, it))) });
+  return items;
+}
 async function loadStatus(signal) {
   if (LINK) { state.mine = []; state.busy = {}; state.busyKnown = true; return }
   if (DEMO) {
-    const nextBusy = {};
-    state.rooms.forEach((r, i) => { if (i % 4 === 1) nextBusy[r.id] = '동료'; });
-    state.busy = nextBusy;
-    state.busyKnown = true;
+    applyDay(demoDay(state.date));
     state.mine = JSON.parse(localStorage.getItem('demoMine') || '[]');
     state.mineLoaded = true;
     return;

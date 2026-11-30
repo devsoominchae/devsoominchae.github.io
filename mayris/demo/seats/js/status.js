@@ -42,6 +42,13 @@ function visibleDays() {
 }
 // 이름을 검색 중이면 보이는 날짜 전체를 한 번에 조회 (1분간 재사용, 실패해도 1분 뒤에 재시도)
 async function ensureRange() {
+  // 데모: 보이는 날짜 전체의 가상 예약을 바로 만들어 다른 날짜도 검색되게 함
+  if (DEMO && nameKey(state.q).length >= 2 && !(range && Date.now() - range.t < DAY_TTL)) {
+    const items = {};
+    visibleDays().forEach(([k]) => Object.entries(demoDay(k)).forEach(([id, list]) => (items[id] = items[id] || []).push(...list)));
+    range = { t: Date.now(), items };
+    return render();
+  }
   if (DEMO || LINK || rangeBusy || state.loading || !state.rooms.length || nameKey(state.q).length < 2) return;
   if (range && Date.now() - range.t < DAY_TTL) return;
   rangeBusy = true;
