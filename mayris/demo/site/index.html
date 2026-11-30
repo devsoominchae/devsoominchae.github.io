@@ -32,6 +32,7 @@
 .pimg.edit .mk{cursor:grab;outline:1.5px dashed #fff;outline-offset:2px}
 .pimg.edit .mk:active{cursor:grabbing}
 .scan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
+.scanbox{max-width:720px;margin:0 auto;min-height:360px;display:flex;align-items:center;justify-content:center}.spin.big{width:64px;height:64px;border-width:6px}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ps);border-top-color:var(--p);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #bname{outline:none;border-radius:6px;padding:0 2px;cursor:text}#bname:hover,#bname:focus{box-shadow:0 0 0 2px var(--line)}
 #sname{outline:none;border-radius:8px;cursor:text}#sname:hover,#sname:focus{box-shadow:0 0 0 2px var(--line)}
@@ -238,7 +239,7 @@ function render(){
    ${site.img?`<button class="ib" id="hide" title="${S.hide?"동 표시 보이기":"동 표시 숨기기"}" aria-label="${S.hide?"동 표시 보이기":"동 표시 숨기기"}" aria-pressed="${S.hide}">${ic(S.hide?I.eyeoff:I.eye)}</button><button class="ib ${S.edit?"on":""}" id="edit" title="동 위치 옮기기" aria-label="동 위치 옮기기" aria-pressed="${S.edit}">${ic(I.move)}</button><button class="ib" id="up" title="배치도 바꾸기" aria-label="배치도 바꾸기">${ic(I.up)}</button><button class="ib" id="rm" title="배치도 지우기" aria-label="배치도 지우기">${ic(I.del)}</button>`
    :`<button class="btn sec" id="up">${ic(I.up)}배치도 올리기</button>`}
    <input type="file" id="file" accept="image/*" hidden></div></div>
-   ${site.img?planImg(db,site):String(site.id).startsWith("u")?`<div class="emptyplan">배치도 이미지를 올리면 동호수배치도를 읽어 동을 자동으로 만들어요</div>`:planSvg(db,site)}</section>
+   ${S.scan?`<div class="scanbox" role="status" aria-label="배치도 읽는 중"><span class="spin big"></span></div>`:site.img?planImg(db,site):String(site.id).startsWith("u")?`<div class="emptyplan">배치도 이미지를 올리면 동호수배치도를 읽어 동을 자동으로 만들어요</div>`:planSvg(db,site)}</section>
  </div>
  <p class="demo">데모예요. 현장·동·수량은 모두 예시이고, 이 브라우저에만 저장돼요. <button id="reset">샘플로 되돌리기</button></p>`;
  bind(db,site,b);
@@ -323,7 +324,7 @@ function loadImage(file,site){
   S.scan=false;const miss=tgt.bld.filter(b=>!got[b.id]).length;S.edit=miss>0;render();
   const head=tbl.length?`동호수배치도에서 동 ${tbl.length}개를 읽었어요${tbl.add?` (새 동 ${tbl.add}개)`:""}${guessed?` · 이름 ${guessed}개는 순서로 짐작했어요(연필로 고칠 수 있어요)`:""}. `:"";
   toast(head+(!miss?(tbl.length?"위치도 모두 찾았어요":`동 ${tgt.bld.length}개를 찾아 올렸어요`):Object.keys(got).length?`${miss}개 동은 끌어서 놓아 주세요`:im.width<1000?"이미지가 작아 동 번호를 못 읽었어요. 원본 이미지로 올려 주세요":"동 이름표를 못 찾았어요. 끌어서 놓아 주세요"))};
-  im.onerror=()=>toast("이미지를 열 수 없어요");im.src=r.result};r.readAsDataURL(file)}
+  im.onerror=()=>{S.scan=false;render();toast("이미지를 열 수 없어요")};im.src=r.result};r.readAsDataURL(file)}
 function bindShape(db,site,b){
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on("shape",()=>{S.shape=!S.shape;S.bdel=false;render()});
@@ -373,7 +374,7 @@ function bind(db,site,b){
  const sn=$("sname");if(sn){sn.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sn.blur()}};sn.onblur=()=>{const v=sn.textContent.trim().slice(0,30);if(v&&v!==site.name){site.name=v;M.save();render()}else sn.textContent=site.name}}on("delno",()=>{S.del=false;render()});
  on("delyes",()=>{const n=site.name;db.sites.splice(S.site,1);S.site=0;M.setSite(0);S.b=0;S.pick=null;S.del=false;S.edit=false;M.save();render();toast(`"${n}" 현장을 삭제했어요`)});
  const fs=$("from");if(fs)fs.onchange=()=>{b.from=+fs.value;M.save();S.pick=null;render();toast(`${b.id}동 갱폼을 ${b.from}층부터 시작해요`)};
- $("file").onchange=e=>{const f=e.target.files[0];if(f)loadImage(f,site)};
+ $("file").onchange=e=>{const f=e.target.files[0];if(f){S.edit=false;S.scan=true;render();loadImage(f,site)}};
  on("edit",()=>{S.edit=!S.edit;render()});
  on("hide",()=>{S.hide=!S.hide;render()});
  on("rm",()=>{delete site.img;S.edit=false;M.save();render();toast("올린 배치도를 지웠어요")});
