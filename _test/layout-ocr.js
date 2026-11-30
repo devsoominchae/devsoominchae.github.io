@@ -25,12 +25,13 @@ function median(I,r){const {w,h,d}=I,o=new Uint8Array(w*h),hist=new Int32Array(2
     while(lt>half){m--;lt-=hist[m]}while(lt+hist[m]<=half){lt+=hist[m];m++}}
    o[y*w+x]=m}}
  return{w,h,d:o}}
-/* 1차원 최대/최소 (가로·세로 따로) */
-function morph(I,k,isMax,horiz){const {w,h,d}=I,o=new Uint8Array(w*h),r=k>>1,len=horiz?w:h,lines=horiz?h:w,buf=new Uint8Array(len);
- for(let a=0;a<lines;a++){for(let i=0;i<len;i++)buf[i]=d[horiz?a*w+i:i*w+a];
-  for(let i=0;i<len;i++){let v=isMax?0:255;const lo=Math.max(0,i-r),hi=Math.min(len-1,i+r);
-   if(isMax){for(let j=lo;j<=hi;j++)if(buf[j]>v)v=buf[j]}else{for(let j=lo;j<=hi;j++)if(buf[j]<v)v=buf[j]}
-   o[horiz?a*w+i:i*w+a]=v}}
+/* 1차원 최대/최소 (가로·세로 따로, van Herk–Gil-Werman: 창 크기와 상관없이 빠름) */
+function morph(I,k,isMax,horiz){const {w,h,d}=I,o=new Uint8Array(w*h),r=k>>1,len=horiz?w:h,lines=horiz?h:w,n=len+2*r,buf=new Uint8Array(n),g=new Uint8Array(n),hh=new Uint8Array(n),pad=isMax?0:255;
+ const op=isMax?(a,b)=>a>b?a:b:(a,b)=>a<b?a:b;
+ for(let a=0;a<lines;a++){for(let i=0;i<n;i++){const j=i-r;buf[i]=j<0||j>=len?pad:d[horiz?a*w+j:j*w+a]}
+  for(let i=0;i<n;i++)g[i]=i%k===0?buf[i]:op(g[i-1],buf[i]);
+  for(let i=n-1;i>=0;i--)hh[i]=(i%k===k-1||i===n-1)?buf[i]:op(hh[i+1],buf[i]);
+  for(let i=0;i<len;i++){const lo=i,hi=i+2*r;o[horiz?a*w+i:i*w+a]=op(hh[lo],g[hi])}}
  return{w,h,d:o}}
 const close=(I,k)=>morph(morph(morph(morph(I,k,true,true),k,true,false),k,false,true),k,false,false);
 /* 이진 영상 덩어리 (8방향) */
@@ -54,7 +55,7 @@ function flatten(src){
  const both=new Uint8Array(N);for(let i=0;i<N;i++)both[i]=dk[i]|lt[i];
  const th0=textH(comps(both,w,h).st)||10;
  const mD=textMask(dk,w,h,th0),mL=textMask(lt,w,h,th0);
- const s=Math.max(1,Math.min(4,26/th0)),G=grayOf(src,s),W=G.w,H=G.h;
+ const s=Math.max(1,Math.min(3.5,21/th0)),G=grayOf(src,s),W=G.w,H=G.h;
  /* 마스크를 키우고 조금 넓혀요 */
  const r=Math.max(1,Math.round(1.5*s)),up=m=>{const o=new Uint8Array(W*H);for(let y=0;y<H;y++){const sy=Math.min(h-1,(y/s)|0);for(let x=0;x<W;x++)o[y*W+x]=m[sy*w+Math.min(w-1,(x/s)|0)]*255}return morph(morph({w:W,h:H,d:o},2*r+1,true,true),2*r+1,true,false).d};
  const MD=up(mD),ML=up(mL),n=new Uint8Array(W*H);
@@ -139,12 +140,16 @@ function fill(order){let vals=order.map(x=>x&&/^\d+$/.test(x)?+x:null);const len
 async function readLayout(src,onStep=()=>{}){
  const t0=Date.now(),stat={cells:0};onStep("이미지 정리");
  const F=flatten(src);onStep("호수 읽기");
- const w0=await mkWorker("eng",{...DIG,tessedit_pageseg_mode:"6"});
- const {data}=await w0.recognize(toCanvas(F));await w0.terminate();
- const U=units(data.words),cl=cluster(U);if(!cl)return{tables:[],stat:{...stat,units:U.length,ms:Date.now()-t0}};
+ const n=Math.max(2,Math.min(4,(navigator.hardwareConcurrency||4)-1)),ws=await Promise.all(Array.from({length:n},()=>mkWorker("eng",{...DIG,tessedit_pageseg_mode:"6"})));
+ /* 글씨 없는 가로줄에서 잘라 여러 조각을 동시에 읽어요 */
+ const blank=y=>{for(let x=0;x<F.w;x+=2)if(F.d[y*F.w+x]<128)return false;return true},cuts=[0],step=Math.max(400,Math.ceil(F.h/(n*2)));
+ for(let y=step;y<F.h-step/3;y+=step){let c=-1;for(let d=0;d<step/3&&c<0;d++){if(y+d<F.h&&blank(y+d))c=y+d;else if(blank(y-d))c=y-d}cuts.push(c<0?y:c)}cuts.push(F.h);
+ const tiles=cuts.slice(1).map((y1,i)=>[cuts[i],y1]).filter(([a,b])=>b-a>4);
+ const words=(await Promise.all(tiles.map(([a,b],i)=>ws[i%n].recognize(toCanvas(F,0,a,F.w,b,0)).then(r=>r.data.words.map(wd=>({text:wd.text,bbox:{x0:wd.bbox.x0,x1:wd.bbox.x1,y0:wd.bbox.y0+a,y1:wd.bbox.y1+a}})))))).flat();
+ const U=units(words),cl=cluster(U);if(!cl){await Promise.all(ws.map(w=>w.terminate()));return{tables:[],stat:{...stat,units:U.length,ms:Date.now()-t0}}}
  const p=cl.pitch,G=merge(cl.groups,p).sort((A,B)=>Math.round(A.a/(p*8))-Math.round(B.a/(p*8))||Math.min(...Object.values(A.lx))-Math.min(...Object.values(B.lx)));
  onStep("빠진 칸 확인");
- const n=Math.max(2,Math.min(4,(navigator.hardwareConcurrency||4)-1)),ws=await Promise.all(Array.from({length:n},()=>mkWorker("eng",{...DIG,tessedit_pageseg_mode:"7"})));
+ await Promise.all(ws.map(w=>w.setParameters({tessedit_pageseg_mode:"7"})));
  let wi=0;const queue=[];let busy=0;
  const pool=c=>new Promise(res=>{queue.push([c,res]);pump()});
  function pump(){while(busy<ws.length&&queue.length){const [c,res]=queue.shift(),w=ws[wi++%ws.length];busy++;w.recognize(c).then(r=>{busy--;res(r.data.words);pump()},()=>{busy--;res([]);pump()})}}
