@@ -32,7 +32,8 @@
 .pimg.off .mk.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #5B2FCF}
 .pimg.edit .mk{cursor:grab;outline:1.5px dashed #fff;outline-offset:2px}
 .pimg.edit .mk:active{cursor:grabbing}
-.scan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
+.scan{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;gap:10px;padding-top:min(25%,96px);background:rgba(255,255,255,.7);font-weight:600;color:var(--ink)}
+.scan .st b{color:var(--p);font-variant-numeric:tabular-nums}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--ps);border-top-color:var(--p);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #bname{outline:none;border-radius:6px;padding:0 2px;cursor:text}#bname:hover,#bname:focus{box-shadow:0 0 0 2px var(--line)}
 #sname{outline:none;border-radius:8px;cursor:text}#sname:hover,#sname:focus{box-shadow:0 0 0 2px var(--line)}
