@@ -151,14 +151,16 @@ async function nameOf(wk,gray,res,p,ymax){const {w:W,h:H}=gray,x0=Math.max(0,res
  return alt}
 /* 못 읽은 이름 채우기: 읽은 이름 중 서로 맞는(순서대로 커지는) 것만 남기고, 사이는 번호로 채워요.
    "101동"으로 읽은 이름은 숫자만 읽은 이름보다 2배 믿어요 */
-function fill(order){const n=order.length,vals=order.map(x=>x&&/^\d+$/.test(x.v)?+x.v:null),wt=order.map(x=>x?(x.sure?2:1):0);
+function fill(order,rows=order.map(()=>0)){const n=order.length,vals=order.map(x=>x&&/^\d+$/.test(x.v)?+x.v:null),wt=order.map(x=>x?(x.sure?2:1):0);
  const lens=vals.filter(v=>v).map(v=>String(v).length);let ml=0;if(lens.length){const c={};lens.forEach(l=>c[l]=(c[l]||0)+1);ml=+Object.keys(c).sort((p,q)=>c[q]-c[p])[0]}
  const idx=vals.map((v,i)=>v&&String(v).length===ml?i:-1).filter(i=>i>=0),best=idx.map(()=>0),prev=idx.map(()=>-1);
  idx.forEach((i,a)=>{best[a]=wt[i];for(let b=0;b<a;b++){const j=idx[b];if(vals[i]-vals[j]>=i-j&&vals[i]-vals[j]<=(i-j)*20&&best[b]+wt[i]>best[a]){best[a]=best[b]+wt[i];prev[a]=b}}});
  const keep=new Set();if(idx.length&&Math.max(...best)>=2){let a=best.indexOf(Math.max(...best));while(a>=0){keep.add(idx[a]);a=prev[a]}}
  const v2=vals.map((v,i)=>keep.has(i)?v:null),guess=v2.map(v=>v===null),ks=[...keep].sort((p,q)=>p-q);
  if(!ks.length)return{names:v2.map((_,i)=>String(101+i)),guess};
- const out=v2.map((v,i)=>{if(v!==null)return v;const p=ks.filter(j=>j<i).pop(),q=ks.find(j=>j>i);return p!==undefined?v2[p]+(i-p):v2[q]-(q-i)});
+ /* 사이를 채울 때: 뒤쪽 이름과 같은 줄이고 앞쪽 이름과 다른 줄이면 뒤에서 거꾸로 세요 (블록이 바뀌는 곳) */
+ const out=v2.map((v,i)=>{if(v!==null)return v;const p=ks.filter(j=>j<i).pop(),q=ks.find(j=>j>i);
+  if(q!==undefined&&(p===undefined||(rows[q]===rows[i]&&rows[p]!==rows[i]&&v2[q]-v2[p]>q-p)))return v2[q]-(q-i);return v2[p]+(i-p)});
  return{names:out.map(String),guess}}
 
 /* 전체 */
@@ -178,13 +180,13 @@ async function readLayout(src,onStep=()=>{}){
  let wi=0;const queue=[];let busy=0;
  const pool=c=>new Promise(res=>{queue.push([c,res]);pump()});
  function pump(){while(busy<ws.length&&queue.length){const [c,res]=queue.shift(),w=ws[wi++%ws.length];busy++;w.recognize(c).then(r=>{busy--;res(r.data.words);pump()},()=>{busy--;res([]);pump()})}}
- const R=(await Promise.all(G.map(T=>solve(F,T,p,pool,stat)))).filter(Boolean);
+ const R=(await Promise.all(G.map(T=>solve(F,T,p,pool,stat).then(r=>r&&Object.assign(r,{row:Math.round(T.a/(p*8))}))))).filter(Boolean);
  await Promise.all(ws.map(w=>w.terminate()));
  onStep("동 이름 읽기");
  const wk=await mkWorker("kor",{tessedit_pageseg_mode:"7"});
  for(const r of R){const below=R.filter(q=>q!==r&&q.ybot>r.ybot+p&&Math.min(q.x1,r.x1)>Math.max(q.x0,r.x0)).map(q=>q.ytop);r.name=await nameOf(wk,F.gray,r,p,below.length?Math.min(...below):1e9)}
  await wk.terminate();
- const {names,guess}=fill(R.map(r=>r.name));
+ const {names,guess}=fill(R.map(r=>r.name),R.map(r=>r.row));
  const tables=R.map((r,i)=>({id:names[i],lines:r.lines,top:r.top,tops:r.tops,voids:r.voids,guess:guess[i],ln:r.ln,box:[r.x0/F.s,r.ytop/F.s,r.x1/F.s,r.ybot/F.s]}));
  return{tables,stat:{...stat,units:U.length,scale:F.s,ms:Date.now()-t0}}}
 window.MAYRIS_LAYOUT={readLayout,flatten};
