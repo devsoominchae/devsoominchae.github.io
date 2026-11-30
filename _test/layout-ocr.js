@@ -140,10 +140,10 @@ function bandsOf(I){const {w,h,d}=I,bg=median(I,Math.min(15,Math.max(3,(h>>2))))
  const out=new Uint8Array(w*h);for(let i=0;i<w*h;i++){out[i]=d[i];if(line[i]||(i%w&&line[i-1])||(i%w<w-1&&line[i+1])||line[i-w]||line[i+w]){out[i]=bg.d[i];m[i]=0}}
  const bands=[];let s=-1;for(let y=0;y<=h;y++){let c=0;if(y<h)for(let x=0;x<w;x++)c+=m[y*w+x];const v=y<h&&c>Math.max(2,w*.01);if(v&&s<0)s=y;if(!v&&s>=0){if(y-s>=6)bands.push([s,y]);s=-1}}
  return{img:{w,h,d:out},bands}}
-async function nameOf(wk,gray,res,p,ymax){const {w:W,h:H}=gray,x0=Math.max(0,res.x0-res.cw*.3|0),x1=Math.min(W,res.x1+res.cw*.3|0),y0=Math.max(0,res.ybot|0),y1=Math.min(H,(res.ybot+p*7)|0,ymax|0);
+async function nameOf(wk,gray,res,p,ymax){const {w:W,h:H}=gray,x0=Math.max(0,res.x0-res.cw*.3|0),x1=Math.min(W,res.x1+res.cw*.3|0),y0=Math.max(0,res.ybot|0),y1=Math.min(H,(res.ybot+p*10)|0,ymax|0);
  if(y1-y0<8||x1-x0<8)return null;const sub={w:x1-x0,h:y1-y0,d:new Uint8Array((x1-x0)*(y1-y0))};for(let y=0;y<sub.h;y++)sub.d.set(gray.d.subarray((y0+y)*W+x0,(y0+y)*W+x1),y*sub.w);
  const {img,bands}=bandsOf(sub);let alt=null;
- for(const [b0,b1] of bands.slice(0,6)){const md=med(Array.from(img.d.subarray(Math.max(0,b0)*img.w,b1*img.w).filter((_,i)=>i%7===0)));
+ for(const [b0,b1] of bands.slice(0,8)){const md=med(Array.from(img.d.subarray(Math.max(0,b0)*img.w,b1*img.w).filter((_,i)=>i%7===0)));
   for(const inv of [false,true]){let I=img;if(inv)I={w:img.w,h:img.h,d:img.d.map(v=>255-v)};
    const c=toCanvas(I,0,b0-4,I.w,b1+4,16,inv?255-md:md);const {data}=await wk.recognize(c);const t=data.text.replace(/\s/g,""),m=RX.exec(t);if(m)return{v:m[1],sure:true};
    /* "동" 없이 숫자만 있는 이름: 그 줄에 숫자 덩어리가 3~4자리 하나뿐일 때 */
