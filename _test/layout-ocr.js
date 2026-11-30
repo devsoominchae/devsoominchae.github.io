@@ -84,9 +84,13 @@ function cluster(U){if(!U.length)return null;const th=med(U.map(u=>u.h)),key=(f,
  /* 칸 너비: 같은 층, 라인 번호 1 차이인 호수 사이 거리 (라인 순서가 2·1·4·3 처럼 뒤집혀 있어도 됨) */
  const hx=[];U.forEach(u=>[1,-1].forEach(dl=>(idx.get(key(u.f,u.l+dl))||[]).forEach(j=>{const v=U[j],dx=Math.abs(v.x-u.x);if(Math.abs(u.y-v.y)<pitch*.35&&dx>th&&dx<th*10)hx.push(dx)})));
  const cw=hx.length?med(hx):th*3;
- U.forEach((u,i)=>{for(const [dl,df] of [[0,1],[0,2],[1,0],[2,0],[-1,0],[-2,0]])(idx.get(key(u.f+df,u.l+dl))||[]).forEach(j=>{const v=U[j];
-  if(df){if(Math.abs(u.x-v.x)<th*1.5&&Math.abs((u.y-v.y)-pitch*df)<pitch*.35)par[f(i)]=f(j)}
-  else if(Math.abs(u.y-v.y)<pitch*.35&&[1,2].slice(0,Math.abs(dl)).some(m=>Math.abs(Math.abs(v.x-u.x)-m*cw)<cw*.4))par[f(i)]=f(j)})});
+ /* 옆 칸 잇기: 라인 번호가 오른쪽으로 커지는지(작아지는지)를 그림 전체에서 많은 쪽으로 정하고, 반대 방향은 잇지 않아요
+    (딱 붙은 옆 동의 칸이 이어지지 않게. 라인 차이 1·2 따로 정해서 2·1·4·3 순서도 됨) */
+ const hp=[],vote={1:0,2:0};
+ U.forEach((u,i)=>{for(const dl of [1,2])(idx.get(key(u.f,u.l+dl))||[]).forEach(j=>{const v=U[j],dx=v.x-u.x;
+  if(Math.abs(u.y-v.y)<pitch*.35&&[1,2].slice(0,dl).some(m=>Math.abs(Math.abs(dx)-m*cw)<cw*.4)){const sg=Math.sign(dx);hp.push([i,j,dl,sg]);vote[dl]+=sg}})});
+ hp.forEach(([i,j,dl,sg])=>{if(!vote[dl]||sg===Math.sign(vote[dl]))par[f(i)]=f(j)});
+ U.forEach((u,i)=>{for(const df of [1,2])(idx.get(key(u.f+df,u.l))||[]).forEach(j=>{const v=U[j];if(Math.abs(u.x-v.x)<th*1.5&&Math.abs((u.y-v.y)-pitch*df)<pitch*.35)par[f(i)]=f(j)})});
  const G={};U.forEach((u,i)=>(G[f(i)]=G[f(i)]||[]).push(u));return{groups:Object.values(G).filter(g=>g.length>=8),pitch}}
 function geom(g,p){const a=med(g.map(u=>u.y+p*u.f));g=g.filter(u=>Math.abs(u.y-(a-p*u.f))<p*.4);const xs={};g.forEach(u=>(xs[u.l]=xs[u.l]||[]).push(u.x));
  let lx={};for(const l in xs)lx[l]=med(xs[l]);const n=Object.keys(lx).length;for(const l in lx)if(xs[l].length<2&&n>2)delete lx[l];
