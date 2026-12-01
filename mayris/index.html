@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mayris WorkBoard — ERP에 쌓인 숫자를 바로 보고 물어보세요</title>
+<title>Mayris WorkBoard — 우리 회사 툴, 직원이 직접 만들어요</title>
 <link rel="icon" href="/mayris/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/mayris/apple-touch-icon.png">
-<meta name="description" content="지금 쓰는 ERP의 10년치 매출을 정리해 대시보드로 보여 드리고, Claude에게 바로 물어볼 수 있게 연결해 드려요.">
+<meta name="description" content="지금 쓰는 ERP의 매출을 정리해 연결해 두면, 직원이 Claude로 대시보드와 업무 툴을 직접 만들고 회사 전체가 같이 써요.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -116,8 +116,8 @@ h2{margin:0;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01e
 <section id="top" class="wrap hero">
 <div class="hero-text">
 <p class="eyebrow"><span class="wm-plain">Mayris WorkBoard</span> 워크보드</p>
-<h1>ERP에 쌓인 숫자,<br>바로 보고 물어보세요.</h1>
-<p class="lead">지금 쓰는 ERP의 10년치 매출을 정리해서 대시보드로 보여 드리고, 필요하면 Claude에게 바로 물어볼 수 있게 연결해 드려요. ERP는 바꾸지 않아도 돼요.</p>
+<h1>우리 회사 툴,<br>직원이 직접 만들어요.</h1>
+<p class="lead">지금 쓰는 ERP의 10년치 매출을 정리해 연결해 두면, 직원이 Claude로 필요한 대시보드와 업무 툴을 직접 만들어요. 만든 건 회사 전체가 같이 써요. ERP는 바꾸지 않아도 돼요.</p>
 <div class="actions">
 <a href="demo/workboard/" class="btn btn-primary btn-lg">워크보드 데모</a>
 <a href="#workboard" class="link">하는 일 보기</a>
@@ -155,10 +155,10 @@ h2{margin:0;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01e
 <dl class="feat">
 <div><dt>엑셀 그대로, 또는 자동으로</dt><dd>ERP에서 내보낸 엑셀을 매달 올리면 돼요. API를 열어 주는 ERP는 올리지 않아도 매일 가져와요.</dd></div>
 <div><dt>한 번 정하면 매달 정리돼요</dt><dd>들쭉날쭉한 거래처 이름, 중간에 바뀐 품목 코드, 반품과 할인을 규칙으로 정해 두면 새 자료에도 그대로 적용돼요. 규칙은 직원이 직접 고쳐요.</dd></div>
-<div><dt>모두 같은 기준의 숫자</dt><dd>순매출, 미수금 같은 지표를 어떻게 계산할지 정해 두고, 화면과 Claude가 같은 기준으로 계산해요.</dd></div>
-<div><dt>Claude에게 물어보기</dt><dd>필요한 직원은 Claude 앱에서 "작년보다 줄어든 거래처"처럼 물어봐요. 자주 보는 표는 말로 시켜서 화면으로 만들어요.</dd></div>
-<div><dt>회사 데이터는 회사 것</dt><dd>회사 명의 클라우드에 두고, 언제든 전체를 그대로 가져갈 수 있어요. 대표자 이름이나 연락처 같은 열은 올릴 때 빠져요.</dd></div>
-<div><dt>PC와 휴대폰</dt><dd>사무실 PC에서도, 밖에서 휴대폰으로도 같은 숫자를 봐요.</dd></div>
+<div><dt>모두 같은 기준의 숫자</dt><dd>순매출, 미수금 같은 지표를 어떻게 계산할지 정해 두면, 누가 만든 화면과 툴이든 같은 기준으로 계산해요.</dd></div>
+<div><dt>직원이 Claude로 만들어요</dt><dd>"견적서 초안 툴 만들어줘", "지역별 매출 화면 만들어줘"처럼 말하면 Claude가 정리된 데이터로 만들어요. 개발자가 없어도 돼요.</dd></div>
+<div><dt>회사 데이터는 회사 것</dt><dd>회사 명의 클라우드에 두고, 데이터와 직원이 만든 툴까지 언제든 그대로 가져갈 수 있어요. 대표자 이름이나 연락처 같은 열은 올릴 때 빠져요.</dd></div>
+<div><dt>만든 건 회사 전체가 같이</dt><dd>처음엔 만든 사람만 보고, 쓸 만하면 공유해서 모든 직원 메뉴에 올려요. PC에서도 휴대폰에서도 같이 써요.</dd></div>
 </dl>
 <div class="actions" style="margin-top:24px">
 <a href="demo/workboard/" class="btn btn-primary">데모 열기</a>
@@ -197,7 +197,7 @@ h2{margin:0;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01e
 <section class="wrap section try">
 <div>
 <h2>직접 눌러 보세요</h2>
-<p class="muted">워크보드 데모에 10년치 샘플 매출이 들어 있어요. 정리 규칙을 추가하고, Claude 질문 예시를 눌러 보세요.</p>
+<p class="muted">워크보드 데모에 10년치 샘플 매출이 들어 있어요. 직원이 만든 툴을 써 보고, Claude로 새 툴을 만들어 보세요.</p>
 </div>
 <div class="actions">
 <a href="demo/workboard/" class="btn btn-primary">워크보드 데모</a>

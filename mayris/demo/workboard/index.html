@@ -224,6 +224,29 @@ td.wrap{white-space:normal;min-width:220px;padding-top:10px;padding-bottom:10px}
 .note.warn{background:var(--warning-soft);color:var(--warning)}
 @media (max-width:860px){.dash-list{display:flex;overflow-x:auto;overflow-y:hidden}.dash-list h3{display:none}.dash-list button{flex:none;width:auto;border-bottom:0;border-right:1px solid var(--line);padding:10px 16px}.dash-list .t{white-space:nowrap}.dash-list .t .badge{display:none}}
 
+/* tools */
+.tool-b{padding:20px}
+.tool-desc{margin:0 0 16px;font-size:14px;color:var(--ink-sub)}
+.tool-meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--ink-muted);margin-top:2px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 16px;margin-bottom:16px}
+.tool-grid .field{margin:0}
+table.lines{border:1px solid var(--line);border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden}
+table.lines td{padding:6px 8px;height:auto}
+table.lines td:first-child{min-width:220px}
+table.lines select,table.lines input{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--surface);outline:0;width:100%;font-size:14px}
+table.lines select:focus,table.lines input:focus{border-color:var(--primary)}
+table.lines input{min-width:84px}
+@media (max-width:860px){table.lines td:first-child{min-width:180px}}
+.result{background:var(--surface-sunken);border-radius:8px;padding:14px 16px;margin:16px 0;display:flex;flex-wrap:wrap;gap:8px 40px}
+.result .l{font-size:13px;color:var(--ink-muted)}
+.result .v{font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.01em}
+.result .v small{font-size:14px;font-weight:500;color:var(--ink-sub);margin-left:2px}
+.tool-note{font-size:13px;color:var(--ink-muted);margin:8px 0 0}
+.tool-b h4{margin:20px 0 8px;font-size:15px;font-weight:500}
+textarea.ta{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);font:inherit;font-size:14px;line-height:21px;outline:0;resize:vertical}
+textarea.ta:focus{border-color:var(--primary)}
+@media (max-width:860px){.tool-b{padding:16px}}
+
 /* demo bar */
 .demo-bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-muted)}
 
@@ -257,11 +280,12 @@ td.wrap{white-space:normal;min-width:220px;padding-top:10px;padding-bottom:10px}
     <a data-go="clients" tabindex="0">거래처 <small id="navClientCount"></small></a>
     <a data-go="items" tabindex="0">품목</a>
     <a data-go="dash" tabindex="0">대시보드 <small id="navDashCount"></small></a>
+    <a data-go="tools" tabindex="0">툴 <small id="navToolCount"></small></a>
+    <a data-go="ask" tabindex="0">Claude로 만들기</a>
     <div class="sep"></div>
     <a data-go="files" tabindex="0">자료 올리기 <small id="navFileCount"></small></a>
     <a data-go="rules" tabindex="0">정리 규칙 <small id="navRuleCount"></small></a>
     <a data-go="metrics" tabindex="0">지표 기준</a>
-    <a data-go="ask" tabindex="0">Claude 연결</a>
     </div>
     <div class="foot">
       동아가설산업(주) · 얼마에요 연결<br>
@@ -347,6 +371,18 @@ td.wrap{white-space:normal;min-width:220px;padding-top:10px;padding-bottom:10px}
       </div>
     </section>
 
+    <!-- 툴 -->
+    <section class="view" id="v-tools">
+      <div class="head">
+        <div><h1>툴</h1><p>직원이 Claude로 만든 업무 툴이에요. 처음엔 만든 사람만 보고, 회사 전체에 공유하면 누구나 써요.</p></div>
+        <div class="acts"><button class="btn primary" id="newTool">새 툴 만들기</button></div>
+      </div>
+      <div class="dash">
+        <div class="side-list dash-list" id="toolList"></div>
+        <div class="card" id="toolView" style="margin:0"></div>
+      </div>
+    </section>
+
     <!-- 자료 올리기 -->
     <section class="view" id="v-files">
       <div class="head">
@@ -402,13 +438,13 @@ td.wrap{white-space:normal;min-width:220px;padding-top:10px;padding-bottom:10px}
     <!-- Claude 연결 -->
     <section class="view" id="v-ask">
       <div class="head">
-        <div><h1>Claude 연결</h1><p>필요한 직원만 Claude 앱에서 WorkBoard 데이터에 질문해요. Claude를 쓰지 않아도 대시보드는 모두 볼 수 있어요.</p></div>
+        <div><h1>Claude로 만들기</h1><p>직원이 Claude 앱에서 질문하고, 필요한 화면과 툴을 직접 만들어요. 만든 건 WorkBoard에 올라가 회사 전체가 같이 써요.</p></div>
         <div class="acts"><button class="btn primary" id="copyStart"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>시작 문장 복사</button></div>
       </div>
       <div class="card">
         <div class="tabs" id="askTabs">
-          <button class="tab on" data-t="ex">질문 예시</button>
-          <button class="tab" data-t="made">직원이 만든 화면<small id="madeCount"></small></button>
+          <button class="tab on" data-t="ex">질문·만들기 예시</button>
+          <button class="tab" data-t="made">직원이 만든 것<small id="madeCount"></small></button>
           <button class="tab" data-t="how">연결 방법</button>
         </div>
         <div data-pane="ex" class="card-b">
@@ -433,6 +469,7 @@ td.wrap{white-space:normal;min-width:220px;padding-top:10px;padding-bottom:10px}
             <dt>권한</dt><dd>읽기 전용 · Claude가 데이터를 바꾸거나 지우지 못해요</dd>
             <dt>읽는 자료</dt><dd id="howFiles"></dd>
             <dt>계정</dt><dd>Claude를 쓰는 직원만 회사 Claude Team 계정으로</dd>
+            <dt>만든 것</dt><dd>화면과 툴은 처음엔 만든 사람만 보고, 공유하면 회사 전체 메뉴에 올라가요</dd>
             <dt>자료 위치</dt><dd>회사 명의 클라우드 DB · Claude는 질문에 필요한 표만 읽어요</dd>
           </dl>
           <table style="border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden">
@@ -440,7 +477,7 @@ td.wrap{white-space:normal;min-width:220px;padding-top:10px;padding-bottom:10px}
             <tbody>
               <tr><td>1</td><td style="white-space:normal">Claude 앱에 회사 계정으로 로그인</td></tr>
               <tr><td>2</td><td style="white-space:normal">커넥터 목록에서 Mayris WorkBoard 켜기</td></tr>
-              <tr><td>3</td><td style="white-space:normal">시작 문장을 붙여넣고 질문하거나 화면을 만들어 달라고 말하기</td></tr>
+              <tr><td>3</td><td style="white-space:normal">시작 문장을 붙여넣고 질문하거나 화면·툴을 만들어 달라고 말하기</td></tr>
               <tr><td>4</td><td style="white-space:normal">Claude가 말한 숫자가 대시보드와 다르면 지표 기준을 확인하고, 그래도 다르면 Mayris에 알리기</td></tr>
             </tbody>
           </table>
@@ -492,6 +529,13 @@ const ITEMS=[
  ["클램프·부속","고정 클램프","개"],["클램프·부속","자재 클램프","개"],["클램프·부속","조인트핀","개"]
 ];
 const CAT_W=[.27,.19,.21,.11,.12,.10];
+const UNIT=[5200,3700,1850,640,820,410,1150,1380,9600,38500,184000,21700,96400,7300,1240,1310,380]; // 기준 단가(원)
+const KG=[19.6,13.1,3.2,.62,.85,.16,.36,.42,.55,6.5,18,3.1,14.8,4.6,1.2,1.45,.8];               // 단위 무게(kg, 데모 값)
+const TOOLS=[
+ {id:"truck",name:"배차 무게 계산",by:"영업 이준혁",maker:"Mayris",from:"예전 엑셀 매크로를 옮김",at:"2026.10.02",scope:"회사 전체",uses:63,desc:"품목과 수량을 넣으면 총 무게를 더해 맞는 차량을 골라요."},
+ {id:"order",name:"수입 발주 수량",by:"관리 김소윤",maker:"Mayris",from:"예전 엑셀 매크로를 옮김",at:"2026.10.02",scope:"회사 전체",uses:18,desc:"지난 12개월 판매량과 리드타임으로 이번에 주문할 수량을 계산해요."},
+ {id:"dun",name:"미수 안내 문자",by:"경리 정다연",maker:"Claude",at:"2026.11.25",scope:"회사 전체",uses:27,desc:"미수금이 있는 거래처에 보낼 안내 문자를 거래처별로 만들어요."}
+];
 const NOW={y:2026,m:11};            // 마지막 반영 월
 const YEARS=[];for(let y=2017;y<=2026;y++)YEARS.push(y);
 
@@ -708,7 +752,7 @@ function renderItems(){
   const rows=ITEMS.map((it,i)=>{const k=CATS.indexOf(it[0]);const same=ITEMS.filter(x=>x[0]===it[0]);const idx=same.indexOf(it);
     const share=(idx===0?.48:idx===1?.33:.19)*(same.length===2?(idx===0?1.1:1.4):1);
     const amt=Math.round(cat[k]*share/10)*10, pamt=Math.round(catP[k]*share*(0.85+r2()*.3)/10)*10;
-    const unit=[5200,3700,1850,640,820,410,1150,1380,9600,38500,184000,21700,96400,7300,1240,1310,380][i];
+    const unit=UNIT[i];
     return {cat:it[0],name:it[1],u:it[2],amt,pamt,qty:Math.round(amt/unit),k}});
   const v=rows.filter(r=>iSeg==="all"||r.k==iSeg).sort((a,b)=>b.amt-a.amt);
   $("itemCount").textContent=v.length+"개 품목";
@@ -883,20 +927,29 @@ const MADE=[
  ["품목별 단가 변동","영업 이준혁","Claude","2026.10.30","사용 중"],
  ["신규 거래처 첫 3개월 매출","관리 김소윤","Claude","2026.10.21","-"]
 ];
-function renderMade(){$("madeCount").textContent=MADE.length;
-$("madeTbl").innerHTML=`<thead><tr><th>화면</th><th>요청한 사람</th><th>만든 곳</th><th>날짜</th><th>상태</th></tr></thead><tbody>`+MADE.map((r,i)=>`<tr class="click" data-screen="${i}"><td>${r[0]}</td><td>${r[1]}</td><td class="muted">${r[2]}</td><td>${r[3]}</td><td>${r[4]==="-"?'<span class="badge">안 씀</span>':`<span class="badge ${r[4]==="사용 중"?"pos":r[4]==="확인 필요"?"warn":"pri"}">${r[4]}</span>`}</td></tr>`).join("")+`</tbody>`;}
+function renderMade(){
+  const rows=[...TOOLS.map(t=>({name:t.name,kind:"툴",by:t.by,maker:t.maker,at:t.at,st:t.scope==="나만 보기"?"나만 보기":"공유",attr:`data-tool="${t.id}"`})),
+    ...MADE.map((r,i)=>({name:r[0],kind:"화면",by:r[1],maker:r[2],at:r[3],st:r[4],attr:`data-screen="${i}"`}))].sort((a,b)=>b.at.localeCompare(a.at));
+  $("madeCount").textContent=rows.length;
+  const cls=s=>s==="사용 중"||s==="공유"?"pos":s==="확인 필요"?"warn":s==="만드는 중"?"pri":"";
+  $("madeTbl").innerHTML=`<thead><tr><th>이름</th><th>종류</th><th>요청한 사람</th><th>만든 곳</th><th>날짜</th><th>상태</th></tr></thead><tbody>`+rows.map(r=>`<tr class="click" ${r.attr}><td>${esc(r.name)}</td><td class="muted">${r.kind}</td><td>${r.by}</td><td class="muted">${r.maker}</td><td>${r.at}</td><td><span class="badge ${cls(r.st)}">${r.st==="-"?"안 씀":r.st}</span></td></tr>`).join("")+`</tbody>`;
+}
 renderMade();
 const PRESETS=["작년보다 매출이 줄어든 거래처","올해 가장 많이 팔린 품목군","최근 3개월 월평균 매출","미수금이 3천만 원 넘는 곳","2020년과 올해 매출 비교"];
 const MAKES=["지역별 매출 화면 만들어줘","품목군 월별 추이 화면 추가해줘","거래처별 최근 6개월 화면 만들어줘"];
-$("presets").insertAdjacentHTML("beforeend",PRESETS.map(p=>`<button data-q="${p}">${p}</button>`).join("")+`<h3>화면 만들기</h3>`+MAKES.map(p=>`<button data-q="${p}">${p}</button>`).join(""));
+const TOOL_MAKES=["거래처별 최근 단가 조회 툴 만들어줘","견적서 초안 만드는 툴 만들어줘"];
+$("presets").insertAdjacentHTML("beforeend",PRESETS.map(p=>`<button data-q="${p}">${p}</button>`).join("")+`<h3>화면 만들기</h3>`+MAKES.map(p=>`<button data-q="${p}">${p}</button>`).join("")+`<h3>툴 만들기</h3>`+TOOL_MAKES.map(p=>`<button data-q="${p}">${p}</button>`).join(""));
 $("presets").onclick=e=>{const b=e.target.closest("[data-q]");if(b)ask(b.dataset.q)};
 $("askForm").onsubmit=e=>{e.preventDefault();const v=$("askIn").value.trim();if(v){ask(v);$("askIn").value=""}};
 $("clearAsk").onclick=()=>{$("msgs").innerHTML="";greet()};
-function greet(){$("msgs").innerHTML=`<div class="msg"><div class="who">Claude</div><div class="body"><p>WorkBoard에 정리된 매출 데이터를 찾았어요. 2017.01부터 2026.11까지, 정리 규칙 ${RULES.length}개와 지표 기준 ${METRICS.length}개가 적용돼 있어요.</p><p style="color:var(--ink-muted);font-size:14px">거래처, 품목, 기간을 넣어 물어보세요. 자주 보는 표는 \'지역별 매출 화면 만들어줘\'처럼 말하면 화면으로 만들어 대시보드에 올려요.</p></div></div>`}
+function greet(){$("msgs").innerHTML=`<div class="msg"><div class="who">Claude</div><div class="body"><p>WorkBoard에 정리된 매출 데이터를 찾았어요. 2017.01부터 2026.11까지, 정리 규칙 ${RULES.length}개와 지표 기준 ${METRICS.length}개가 적용돼 있어요.</p><p style="color:var(--ink-muted);font-size:14px">거래처, 품목, 기간을 넣어 물어보세요. 자주 보는 표는 \'지역별 매출 화면 만들어줘\', 반복하는 계산은 \'견적서 초안 만드는 툴 만들어줘\'처럼 말하면 만들어서 WorkBoard에 올려요.</p></div></div>`}
 greet();
 $("howFiles").textContent=`정리된 매출 ${rowCount.toLocaleString()}행 · 미수금 현황 · 지표 기준 ${METRICS.length}개`;
 function addMsg(html,me){const d=document.createElement("div");d.className="msg"+(me?" me":"");d.innerHTML=`<div class="who">${me?"나":"Claude"}</div><div class="body">${html}</div>`;$("msgs").appendChild(d);$("msgs").scrollTop=1e9;return d}
 function answer(q){
+  const tHit=TOOLS.find(t=>q.includes(t.name));
+  if(tHit&&!/만들어/.test(q))return `<p>${esc(tHit.name)} 툴을 고쳐 달라는 요청으로 받았어요.</p><p>실제로는 Claude가 툴을 고친 새 버전을 보여주고, 요청한 사람이 확인하면 바뀐 버전으로 올라가요. 데모에서는 고친 내용을 반영하지 않아요.</p><button class="btn secondary sm" data-tool="${tHit.id}">툴에서 열기</button>`;
+  if(isMakeTool(q))return buildTool(q);
   if(isMake(q))return buildScreen(q);
   const y=NOW.y,lm=NOW.m;
   const byClient=(yr)=>{const a={};for(let m=1;m<=lm;m++)(sales[yr+"-"+m]||[]).forEach(r=>a[r.c]=(a[r.c]||0)+r.amt);return a};
@@ -934,7 +987,7 @@ function answer(q){
 function ask(q){
   addMsg(esc(q),true);
   const t=addMsg(`<div class="typing"><i></i><i></i><i></i></div>`);
-  setTimeout(()=>{t.querySelector(".body").innerHTML=answer(q);$("msgs").scrollTop=1e9},isMake(q)?1700:700+Math.random()*500);
+  setTimeout(()=>{const b=t.querySelector(".body");b.innerHTML=answer(q);b.querySelectorAll("[data-preview]").forEach(p=>TOOL_UI[p.dataset.preview](p));$("msgs").scrollTop=1e9},isMake(q)||isMakeTool(q)?1700:700+Math.random()*500);
 }
 
 /* ---------- 대시보드 ---------- */
@@ -983,6 +1036,7 @@ function renderDash(){
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-screen]");if(t){dashSel=+t.dataset.screen;renderDash();go("dash");if(innerWidth<=860)$("dashView").scrollIntoView({block:"start"});return}
   const o=e.target.closest("[data-open]");if(o){const i=MADE.findIndex(r=>r[0]===o.dataset.open);if(i>=0){dashSel=i;renderDash();go("dash")}return}
+  const tl=e.target.closest("[data-tool]");if(tl){toolSel=tl.dataset.tool;renderTools();go("tools");if(innerWidth<=860)$("toolView").scrollIntoView({block:"start"});return}
   if(e.target.closest("[data-go-ask]")){go("ask");$("askTabs").children[2].click()}
 });
 $("newScreen").onclick=()=>{go("ask");$("askTabs").children[2].click()};
@@ -1041,12 +1095,172 @@ function buildScreen(q){
    <div class="src">근거 · ${K.src()}</div>`;
 }
 
+/* ---------- 툴 ---------- */
+let toolSel="truck";
+const TRUCKS=[["1톤",1000],["2.5톤",2500],["3.5톤",3500],["5톤",5000],["11톤",11000],["25톤",25000]];
+const clientOpts=sel=>C.map(c=>`<option value="${c.id}" ${c.id==sel?"selected":""}>${esc(c.name)}</option>`).join("");
+const itemOpts=sel=>ITEMS.map((it,k)=>`<option value="${k}" ${k==sel?"selected":""}>${esc(it[1])}</option>`).join("");
+const X_ICON=`<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+// 품목 한 줄씩 넣는 표: lines=[[품목 index, 수량], ...]
+function lineEditor(el,lines,cellsFn,calc){
+  const tb=el.querySelector("[data-role=lines]");
+  const draw=()=>{tb.innerHTML=lines.map((l,i)=>`<tr><td><select data-li="${i}" aria-label="품목">${itemOpts(l[0])}</select></td><td style="width:120px"><input data-lq="${i}" type="number" min="0" inputmode="numeric" value="${l[1]}" style="text-align:right" aria-label="수량"></td>${cellsFn(i)}<td class="r" style="width:48px"><button class="icon-btn" data-ld="${i}" aria-label="빼기">${X_ICON}</button></td></tr>`).join("");calc()};
+  tb.oninput=e=>{const s=e.target;if(s.dataset.lq!=null){lines[+s.dataset.lq][1]=Math.max(0,+s.value||0);calc()}};
+  tb.onchange=e=>{const s=e.target;if(s.dataset.li!=null){lines[+s.dataset.li][0]=+s.value;calc()}};
+  tb.onclick=e=>{const d=e.target.closest("[data-ld]");if(d){lines.splice(+d.dataset.ld,1);draw()}};
+  el.querySelector("[data-role=add]").onclick=()=>{lines.push([0,0]);draw();const s=tb.querySelectorAll("select");s[s.length-1].focus()};
+  draw();
+}
+// 거래처별 최근 단가 (기준 단가에서 거래처마다 조금씩 다르게)
+const clientPrice=(cid,i)=>Math.round(UNIT[i]*(.9+((cid*13+i*7)%15)/100)/10)*10;
+function lastSale(cid,i){const k=CATS.indexOf(ITEMS[i][0]);for(let y=NOW.y;y>=YEARS[0];y--)for(let m=(y===NOW.y?NOW.m:12);m>=1;m--)if((sales[y+"-"+m]||[]).some(r=>r.c===cid&&r.cat===k))return `${y}.${p2(m)}.${p2(3+((cid*7+i)%25))}`;return null}
+// 품목별 월 판매 수량 (품목군 매출을 품목 비중과 단가로 나눈 값)
+function itemShare(i){const same=ITEMS.filter(x=>x[0]===ITEMS[i][0]),idx=same.indexOf(ITEMS[i]);return (idx===0?.48:idx===1?.33:.19)*(same.length===2?(idx===0?1.1:1.4):1)}
+function itemQty(i,y,m){const k=CATS.indexOf(ITEMS[i][0]);return Math.round((sales[y+"-"+m]||[]).filter(r=>r.cat===k).reduce((a,r)=>a+r.amt,0)*itemShare(i)/UNIT[i])}
+
+const truckLines=[[0,120],[3,800],[14,300]];
+function toolTruck(el){
+  el.innerHTML=`<div class="tool-grid"><label class="field"><span>현장(거래처)</span><select class="sel" data-role="client">${clientOpts(6)}</select></label>
+   <label class="field"><span>출고일</span><input type="date" value="2026-12-02"></label></div>
+   <div class="tbl-wrap"><table class="lines"><thead><tr><th>품목</th><th class="r">수량</th><th class="r">무게</th><th></th></tr></thead><tbody data-role="lines"></tbody></table></div>
+   <div style="margin:8px 0 0 -4px"><button class="btn text sm" data-role="add">품목 추가</button></div>
+   <div class="result" data-role="res"></div>
+   <h4 style="margin-top:0">차량별 적재율</h4>
+   <div class="tbl-wrap"><table data-role="trucks"></table></div>
+   <p class="tool-note">단위 무게는 품목 기준표 값이에요. 기준표는 정리 규칙처럼 누구나 고칠 수 있어요.</p>`;
+  const calc=()=>{
+    let kg=0;truckLines.forEach((l,i)=>{const w=KG[l[0]]*l[1];kg+=w;const c=el.querySelector(`[data-cell="${i}"]`);if(c)c.textContent=Math.round(w).toLocaleString()+" kg"});
+    const best=TRUCKS.find(t=>kg<=t[1]*.95)||TRUCKS[TRUCKS.length-1];
+    el.querySelector("[data-role=res]").innerHTML=`<div><div class="l">총 무게</div><div class="v num">${Math.round(kg).toLocaleString()}<small>kg</small></div></div>
+      <div><div class="l">맞는 차량</div><div class="v">${kg?best[0]:"-"}</div></div>
+      <div><div class="l">적재율</div><div class="v num">${kg?Math.round(kg/best[1]*100):0}<small>%</small></div></div>`;
+    el.querySelector("[data-role=trucks]").innerHTML=`<thead><tr><th>차량</th><th class="r">최대 적재</th><th style="width:40%">적재율</th><th></th></tr></thead><tbody>`+TRUCKS.map(t=>{const p=kg/t[1]*100;
+      return `<tr><td>${t[0]}</td><td class="r">${t[1].toLocaleString()} kg</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:${Math.min(100,p).toFixed(1)}%;${t===best&&kg?"background:var(--primary)":""}"></i></div><span class="muted num" style="width:44px;text-align:right">${Math.round(p)}%</span></div></td><td class="r">${p>100?'<span class="badge neg">초과</span>':t===best&&kg?'<span class="badge pri">추천</span>':""}</td></tr>`}).join("")+`</tbody>`;
+  };
+  lineEditor(el,truckLines,i=>`<td class="r num" data-cell="${i}" style="width:110px"></td>`,calc);
+}
+
+const ORDER_ITEMS=[6,7,8,3,4];
+function toolOrder(el){
+  el.innerHTML=`<div class="tool-grid"><label class="field"><span>품목 (중국 수입)</span><select class="sel" data-role="item">${ORDER_ITEMS.map(i=>`<option value="${i}">${esc(ITEMS[i][1])}</option>`).join("")}</select></label>
+   <label class="field"><span>지금 재고</span><input type="number" min="0" data-role="stock"></label>
+   <label class="field"><span>리드타임 (일)</span><input type="number" min="1" value="75" data-role="lt"></label>
+   <label class="field"><span>안전 재고 (주)</span><input type="number" min="0" value="2" data-role="sf"></label></div>
+   <div class="result" data-role="res"></div>
+   <h4 style="margin-top:0">지난 12개월 판매 수량</h4>
+   <div class="tbl-wrap"><table data-role="hist"></table></div>
+   <p class="tool-note">판매 수량은 WorkBoard 매출을 품목 단가로 나눈 값이에요. 재고는 ERP에서 확인해 넣어 주세요.</p>`;
+  const q=s=>el.querySelector(`[data-role=${s}]`);
+  const ms=lastN(12);
+  const setStock=()=>{const i=+q("item").value;const avg=ms.reduce((a,[y,m])=>a+itemQty(i,y,m),0)/12;q("stock").value=Math.round(avg*1.3/10)*10};
+  const calc=()=>{
+    const i=+q("item").value,u=ITEMS[i][2],qs=ms.map(([y,m])=>itemQty(i,y,m)),avg=qs.reduce((a,b)=>a+b,0)/12;
+    const lt=Math.max(1,+q("lt").value||1),sf=Math.max(0,+q("sf").value||0),stock=Math.max(0,+q("stock").value||0);
+    const start=new Date(2026,11,2);let need=0;for(let d=0;d<lt;d++){const dt=new Date(start);dt.setDate(dt.getDate()+d);need+=avg/30*SEASON[dt.getMonth()]}
+    const safety=avg/30*7*sf,order=Math.max(0,Math.ceil((need+safety-stock)/100)*100);
+    const arr=new Date(start);arr.setDate(arr.getDate()+lt);
+    q("res").innerHTML=`<div><div class="l">월평균 판매</div><div class="v num">${Math.round(avg).toLocaleString()}<small>${u}</small></div></div>
+      <div><div class="l">도착 전까지 팔릴 양</div><div class="v num">${Math.round(need).toLocaleString()}<small>${u}</small></div></div>
+      <div><div class="l">이번에 주문할 수량</div><div class="v num">${order.toLocaleString()}<small>${u}</small></div></div>
+      <div><div class="l">도착 예정</div><div class="v num">${arr.getFullYear()}.${p2(arr.getMonth()+1)}.${p2(arr.getDate())}</div></div>`;
+    q("hist").innerHTML=`<thead><tr>${ms.map(([y,m],k)=>`<th class="r">${k===0||m===1?String(y).slice(2)+"년 ":""}${m}월</th>`).join("")}</tr></thead><tbody><tr>${qs.map(v=>`<td class="r">${v.toLocaleString()}</td>`).join("")}</tr></tbody>`;
+  };
+  q("item").onchange=()=>{setStock();calc()};
+  el.oninput=e=>{if(e.target.matches("input"))calc()};
+  setStock();calc();
+}
+
+const DUN_TPL="안녕하세요, 동아가설산업 경리팀입니다. {거래처} 앞 {기준일} 기준 미수금은 {금액}원입니다. 입금 예정일을 알려주시면 정리해 두겠습니다. 감사합니다.";
+let dunTpl=DUN_TPL;
+function toolDun(el){
+  el.innerHTML=`<div class="tool-grid"><label class="field"><span>보낼 거래처</span><select class="sel" data-role="min"><option value="0">미수금 있는 곳 전체</option><option value="10000000" selected>1천만 원 이상</option><option value="30000000">3천만 원 이상</option></select></label></div>
+   <label class="field"><span>문자 틀 · {거래처} {금액} {기준일}은 자동으로 바뀌어요</span><textarea class="ta" data-role="tpl">${esc(dunTpl)}</textarea></label>
+   <div class="tbl-wrap"><table data-role="list"></table></div>`;
+  const q=s=>el.querySelector(`[data-role=${s}]`);
+  const msg=r=>dunTpl.replaceAll("{거래처}",r.name).replaceAll("{금액}",won(r.ar)).replaceAll("{기준일}","2026.12.01");
+  const draw=()=>{const rows=clientRows().filter(r=>r.ar&&r.ar>=+q("min").value).sort((a,b)=>b.ar-a.ar);
+    q("list").innerHTML=rows.length?`<thead><tr><th>거래처</th><th class="r">미수금</th><th>최근 거래일</th><th>문자</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr><td class="trunc" style="max-width:180px">${esc(r.name)}</td><td class="r">${won(r.ar)}</td><td>${r.last}</td><td class="wrap muted" style="font-size:13px;line-height:19px;min-width:280px">${esc(msg(r))}</td><td class="r"><button class="btn text sm" data-copy="${r.id}">복사</button></td></tr>`).join("")+`</tbody>`
+      :`<tbody><tr><td style="height:auto;border:0"><div class="state"><b>보낼 거래처가 없어요</b><p>기준 금액을 낮춰 보세요.</p></div></td></tr></tbody>`};
+  q("min").onchange=draw;q("tpl").oninput=e=>{dunTpl=e.target.value;draw()};
+  q("list").onclick=async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const r=clientRows()[+b.dataset.copy];
+    try{await navigator.clipboard.writeText(msg(r));toast(`${r.name} 문자를 복사했어요`)}catch(err){toast("복사하지 못했어요. 다시 눌러주세요")}};
+  draw();
+}
+
+function toolPrice(el){
+  el.innerHTML=`<div class="tool-grid"><label class="field"><span>거래처</span><select class="sel" data-role="client">${clientOpts(0)}</select></label>
+   <label class="field"><span>품목군</span><select class="sel" data-role="cat"><option value="all">전체</option>${CATS.map((c,k)=>`<option value="${k}">${c}</option>`).join("")}</select></label></div>
+   <div class="tbl-wrap"><table data-role="list"></table></div>
+   <p class="tool-note">최근 단가는 이 거래처에 마지막으로 판 단가예요. 기준가는 품목 기준표 값이에요.</p>`;
+  const q=s=>el.querySelector(`[data-role=${s}]`);
+  const draw=()=>{const cid=+q("client").value,cv=q("cat").value;
+    const rows=ITEMS.map((it,i)=>({it,i,d:lastSale(cid,i)})).filter(r=>cv==="all"||CATS.indexOf(r.it[0])==cv);
+    q("list").innerHTML=`<thead><tr><th>품목</th><th>품목군</th><th class="r">최근 단가</th><th>최근 거래일</th><th class="r">기준가 대비</th></tr></thead><tbody>`+rows.map(r=>{const p=r.d?pct(clientPrice(cid,r.i),UNIT[r.i]):null;
+      return `<tr><td>${esc(r.it[1])}</td><td class="muted">${r.it[0]}</td><td class="r">${r.d?won(clientPrice(cid,r.i)):"-"}</td><td>${r.d||'<span class="muted">거래 없음</span>'}</td><td class="r"><span class="${p===null?"muted":p<0?"down":"muted"}">${pctTxt(p)}</span></td></tr>`}).join("")+`</tbody>`};
+  q("client").onchange=draw;q("cat").onchange=draw;draw();
+}
+
+const quoteLines=[[0,200],[6,1500],[15,400]];
+function toolQuote(el){
+  el.innerHTML=`<div class="tool-grid"><label class="field"><span>거래처</span><select class="sel" data-role="client">${clientOpts(3)}</select></label></div>
+   <div class="tbl-wrap"><table class="lines"><thead><tr><th>품목</th><th class="r">수량</th><th class="r">단가</th><th class="r">금액</th><th></th></tr></thead><tbody data-role="lines"></tbody></table></div>
+   <div style="margin:8px 0 0 -4px"><button class="btn text sm" data-role="add">품목 추가</button></div>
+   <div class="result" data-role="res"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary sm" data-role="copy">엑셀로 복사</button></div>
+   <p class="tool-note">단가는 이 거래처 최근 단가를 먼저 쓰고, 거래한 적 없는 품목은 기준가를 써요.</p>`;
+  const q=s=>el.querySelector(`[data-role=${s}]`);
+  const price=i=>{const cid=+q("client").value;return lastSale(cid,i)?clientPrice(cid,i):UNIT[i]};
+  const calc=()=>{let sum=0;quoteLines.forEach((l,i)=>{const pr=price(l[0]),a=pr*l[1];sum+=a;const c1=el.querySelector(`[data-cell="p${i}"]`),c2=el.querySelector(`[data-cell="a${i}"]`);if(c1)c1.textContent=won(pr);if(c2)c2.textContent=won(a)});
+    q("res").innerHTML=`<div><div class="l">공급가액</div><div class="v num">${won(sum)}<small>원</small></div></div><div><div class="l">부가세</div><div class="v num">${won(sum*.1)}<small>원</small></div></div><div><div class="l">합계</div><div class="v num">${won(sum*1.1)}<small>원</small></div></div>`};
+  lineEditor(el,quoteLines,i=>`<td class="r num" data-cell="p${i}" style="width:110px"></td><td class="r num" data-cell="a${i}" style="width:130px"></td>`,calc);
+  q("client").onchange=calc;
+  q("copy").onclick=async()=>{const tsv="품목\t수량\t단위\t단가\t금액\n"+quoteLines.map(l=>[ITEMS[l[0]][1],l[1],ITEMS[l[0]][2],price(l[0]),price(l[0])*l[1]].join("\t")).join("\n");
+    try{await navigator.clipboard.writeText(tsv);toast("견적 품목을 복사했어요. 엑셀에 붙여넣으세요")}catch(e){toast("복사하지 못했어요. 다시 눌러주세요")}};
+}
+const TOOL_UI={truck:toolTruck,order:toolOrder,dun:toolDun,price:toolPrice,quote:toolQuote};
+
+function renderTools(){
+  const shared=TOOLS.filter(t=>t.scope==="회사 전체"),mine=TOOLS.filter(t=>t.scope!=="회사 전체");
+  $("navToolCount").textContent=TOOLS.length;
+  const item=t=>`<button class="${t.id===toolSel?"on":""}" data-tool="${t.id}"><span class="t">${esc(t.name)}</span><span class="m">${t.by} · 이번 달 ${t.uses}회</span></button>`;
+  $("toolList").innerHTML=`<h3>회사 공유</h3>`+shared.map(item).join("")+(mine.length?`<h3>내 툴</h3>`+mine.map(item).join(""):"");
+  const t=TOOLS.find(x=>x.id===toolSel)||TOOLS[0];toolSel=t.id;
+  $("toolView").innerHTML=`<div class="card-h"><div><h2>${esc(t.name)}</h2><div class="tool-meta"><span>${t.by} 요청</span><span>${t.maker==="Mayris"?"Mayris가 "+t.from:"Claude로 만듦"} · ${t.at}</span><span>이번 달 ${t.uses}회 사용</span></div></div>
+    <div class="acts" style="display:flex;gap:8px">${t.scope==="회사 전체"?'<span class="badge pos">회사 공유</span>':'<span class="badge">나만 보기</span><button class="btn primary sm" data-role="share">회사 전체에 공유</button>'}<button class="btn secondary sm" data-role="fix">Claude로 고치기</button></div></div>
+    <div class="tool-b"><p class="tool-desc">${esc(t.desc)}</p><div data-role="body"></div></div>`;
+  TOOL_UI[t.id]($("toolView").querySelector("[data-role=body]"));
+  const sh=$("toolView").querySelector("[data-role=share]");
+  if(sh)sh.onclick=()=>{t.scope="회사 전체";renderTools();renderMade();toast(`'${t.name}'을 회사 전체에 공유했어요. 모든 직원 메뉴에 보여요`)};
+  $("toolView").querySelector("[data-role=fix]").onclick=()=>{go("ask");$("askTabs").firstElementChild.click();$("askIn").value=`${t.name} 툴에 `;$("askIn").focus()};
+}
+$("newTool").onclick=()=>{go("ask");$("askTabs").firstElementChild.click();$("askIn").value="견적서 초안 만드는 툴 만들어줘";$("askIn").focus()};
+
+/* ---------- 대화로 툴 만들기 ---------- */
+const isMakeTool=q=>/툴|계산기|도구/.test(q)&&/만들|추가|짜/.test(q);
+const NEW_TOOLS={
+  price:{name:"거래처별 최근 단가 조회",desc:"거래처를 고르면 품목마다 마지막으로 판 단가와 날짜를 보여줘요.",
+    steps:["매출장에서 거래처·품목별 마지막 거래를 찾았어요","정리 규칙으로 합친 거래처와 바뀐 품목 코드를 반영했어요","기준가와 비교하는 열을 넣었어요"]},
+  quote:{name:"견적서 초안",desc:"거래처와 품목, 수량을 넣으면 최근 단가로 견적 금액을 계산해요.",
+    steps:["거래처를 고르면 그 거래처 최근 단가를 불러오게 했어요","거래한 적 없는 품목은 기준가를 쓰게 했어요","공급가액·부가세·합계를 계산하고 엑셀로 복사할 수 있게 했어요"]}
+};
+function buildTool(q){
+  const id=/견적/.test(q)?"quote":"price",K=NEW_TOOLS[id];
+  const existed=TOOLS.some(t=>t.id===id);
+  if(!existed){TOOLS.push({id,name:K.name,by:"나",maker:"Claude",at:today,scope:"나만 보기",uses:0,desc:K.desc});toolSel=id;renderTools();renderMade();toast(`'${K.name}' 툴을 만들었어요. 지금은 나만 보여요`)}
+  return `<p>${existed?`${K.name} 툴은 이미 있어서 그대로 열었어요.`:`${K.name} 툴을 만들었어요. WorkBoard의 정리된 데이터를 그대로 읽어요.`}</p>
+   <ul class="steps">${K.steps.map(s=>`<li>${s}</li>`).join("")}</ul>
+   <div class="made"><div class="made-h"><span>${K.name} · 미리보기</span><span>바로 써 볼 수 있어요</span></div><div class="tool-b" data-preview="${id}"></div></div>
+   <p>지금은 나만 보여요. 써 보고 괜찮으면 툴 화면에서 '회사 전체에 공유'를 누르세요.</p>
+   <button class="btn secondary sm" data-tool="${id}">툴에서 열기</button>
+   <div class="src">근거 · 매출장 2017.01–2026.11 · 정리 규칙 ${RULES.length}개 적용</div>`;
+}
+
 /* ---------- 토스트 ---------- */
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
 
 /* ---------- 첫 그리기 ---------- */
 $("yearSel").value=NOW.y;$("clientYear").value=NOW.y;$("itemYear").value=NOW.y;
-renderSales();renderClients();renderItems();
+renderSales();renderClients();renderItems();renderTools();
 renderFiles(true);setTimeout(()=>renderFiles(),600);
 })();
 </script>
