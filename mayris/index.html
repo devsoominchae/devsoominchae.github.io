@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mayris — 작은 회사의 일을 덜어드려요</title>
+<title>Mayris WorkBoard — ERP에 쌓인 숫자를 바로 보고 물어보세요</title>
 <link rel="icon" href="/mayris/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/mayris/apple-touch-icon.png">
-<meta name="description" content="엑셀과 손으로 하던 반복 업무를, 직원 누구나 바로 쓰는 툴로 바꿔 드려요.">
+<meta name="description" content="지금 쓰는 ERP의 10년치 매출을 정리해 대시보드로 보여 드리고, Claude에게 바로 물어볼 수 있게 연결해 드려요.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -78,10 +78,23 @@ h2{margin:0;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01e
 .story-text{display:flex;flex-direction:column;gap:12px;font-size:17px}
 .try{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 .try .muted{margin-top:6px}
+.feat{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.feat div{padding:20px 24px 20px 0;border-bottom:1px solid var(--line)}
+.feat dt{font-weight:500;font-size:17px;margin-bottom:4px}
+.feat dd{margin:0;color:var(--sub);font-size:15px}
+.more-intro{font-size:15px;color:var(--muted);margin-bottom:16px;max-width:40em}
+.more-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:4px 24px}
+.more-list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.more-list b{font-weight:500;color:var(--sub)}
+.more-list span{color:var(--muted);font-size:13px;display:block}
+.more-list a{font-size:13px;color:var(--muted);white-space:nowrap}
+.more-list a:hover{color:var(--deep)}
+.section-quiet{padding-top:40px;padding-bottom:48px;border-top:1px solid var(--line)}
+.section-quiet h2{font-size:17px;font-weight:500;color:var(--sub)}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-top:24px;padding-bottom:32px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .foot a{color:var(--muted)}
 .brand-foot{display:flex;align-items:center;gap:10px}
-@media (max-width:760px){.row{grid-template-columns:minmax(0,1fr);gap:8px}.row-meta{justify-content:flex-start}.how{grid-template-columns:minmax(0,1fr)}.shot-pick{text-align:left}}
+@media (max-width:760px){.row{grid-template-columns:minmax(0,1fr);gap:8px}.row-meta{justify-content:flex-start}.how,.feat{grid-template-columns:minmax(0,1fr)}.shot-pick{text-align:left}}
 </style>
 </head>
 <body>
@@ -93,8 +106,7 @@ h2{margin:0;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01e
 <span class="wm" style="font-size: 17px">MAYRIS</span>
 </a>
 <nav class="nav" aria-label="주요 메뉴">
-<a href="#products">제품</a>
-<a href="#how">만드는 방식</a>
+<a href="#workboard">워크보드</a>
 <a href="#story">이야기</a>
 <a href="mailto:dev.soominchae@gmail.com">문의</a>
 </nav>
@@ -103,89 +115,68 @@ h2{margin:0;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01e
 <main>
 <section id="top" class="wrap hero">
 <div class="hero-text">
-<p class="eyebrow">작은 회사를 위한 업무 툴</p>
-<h1>작은 회사의 일을<br>덜어드려요.</h1>
-<p class="lead">엑셀과 손으로 하던 반복 업무를 직원 누구나 바로 쓰는 툴로 바꿔 드려요. 쓰던 엑셀은 그대로 올리면 돼요.</p>
+<p class="eyebrow"><span class="wm-plain">Mayris WorkBoard</span> 워크보드</p>
+<h1>ERP에 쌓인 숫자,<br>바로 보고 물어보세요.</h1>
+<p class="lead">지금 쓰는 ERP의 10년치 매출을 정리해서 대시보드로 보여 드리고, 필요하면 Claude에게 바로 물어볼 수 있게 연결해 드려요. ERP는 바꾸지 않아도 돼요.</p>
 <div class="actions">
-<a href="demo/truck/" class="btn btn-primary btn-lg">데모 체험</a>
-<a href="#products" class="link">제품 보기</a>
+<a href="demo/workboard/" class="btn btn-primary btn-lg">워크보드 데모</a>
+<a href="#workboard" class="link">하는 일 보기</a>
 </div>
 </div>
 
-<figure class="shot" aria-label="화물차 추천 데모 화면 예시">
+<figure class="shot" aria-label="워크보드 데모 화면 예시">
 <div class="shot-head">
 <div>
-<p class="muted small">오더 SO-20261127-001 · (주)대한건설산업개발 수도권지사</p>
-<p class="shot-num">3,312<span>kg</span></p>
+<p class="muted small">2026년 11월 순매출 · 동아가설산업(주) 샘플</p>
+<p class="shot-num">12.9<span>억 원</span></p>
 </div>
 <div class="shot-pick">
-<p class="muted small">추천 차량</p>
-<p class="shot-car">3.5톤 1대</p>
+<p class="muted small">전년 같은 달</p>
+<p class="shot-car">−12.3%</p>
 </div>
 </div>
-<div class="bar" aria-hidden="true"><span style="width: 95%"></span></div>
-<p class="muted small" style="margin: 6px 0 0">적재율 95% · 품목 14개 중 13개 무게 확인</p>
 <table class="tbl">
-<thead><tr><th>품목</th><th class="num">수량</th><th class="num">무게(kg)</th></tr></thead>
+<thead><tr><th>거래처</th><th class="num">1–11월 매출</th><th class="num">전년 대비</th></tr></thead>
 <tbody>
-<tr><td>알폼 프레타이 200</td><td class="num">1,250</td><td class="num">1,037.5</td></tr>
-<tr><td>알폼 세파타이 100</td><td class="num">800</td><td class="num">412.0</td></tr>
-<tr><td>웨지핀(국산)</td><td class="num">3,400</td><td class="num">96.9</td></tr>
-<tr><td>갱폼 조인트핀</td><td class="num">340</td><td class="num"><span class="badge badge-warn">무게 없음</span></td></tr>
+<tr><td>(주)신성엔지니어링</td><td class="num">7.96억</td><td class="num">+8.7%</td></tr>
+<tr><td>금강가설산업</td><td class="num">7.66억</td><td class="num">+15.0%</td></tr>
+<tr><td>세진산업</td><td class="num">7.60억</td><td class="num">−13.9%</td></tr>
 </tbody>
 </table>
-<figcaption class="muted small">화물차 추천 데모 · 오더 엑셀을 올리면 맞는 차가 나와요</figcaption>
+<p class="muted small" style="margin:0">근거 · 지표: 순매출 · 거래처 묶기 규칙 적용</p>
+<figcaption class="muted small">워크보드 데모 · 샘플 데이터 10년치가 들어 있어요</figcaption>
 </figure>
 </section>
 
-<section id="products" class="wrap section">
+<section id="workboard" class="wrap section">
 <div class="sec-head">
-<h2>제품</h2>
+<h2>워크보드가 하는 일</h2>
 </div>
-<div class="list">
-<div class="row">
-<div class="row-name"><span class="wm-plain">Mayris QTO</span> 물량산출<span class="badge">데모</span></div>
-<p class="row-desc">시공도를 올리면 갱폼 유닛별로 알프레타이를 규격별로 세고, 한 층에 필요한 수량을 층물량으로 뽑아요. 애매한 곳은 사람이 확정해요.</p>
-<div class="row-meta"><a href="demo/qto/" class="go">열기</a></div>
-</div>
-<div class="row">
-<div class="row-name"><span class="wm-plain">Mayris</span> 현장 관리<span class="badge">데모</span></div>
-<p class="row-desc">현장에 동을 등록하고 동별로 물량을 산출한 뒤, 층별 출고와 입고·재고, 발주 시점까지 한 흐름으로 관리해요.</p>
-<div class="row-meta"><a href="demo/site/" class="go">열기</a></div>
-</div>
-<div class="row">
-<div class="row-name">화물차 추천<span class="badge">데모</span></div>
-<p class="row-desc">오더 엑셀을 올리면 품목 무게를 합쳐 몇 톤 차가 맞는지 알려 줘요. 무게표에 없는 품목은 따로 표시해요.</p>
-<div class="row-meta"><a href="demo/truck/" class="go">열기</a></div>
-</div>
-<div class="row">
-<div class="row-name">자율좌석 자리배치<span class="badge">데모</span></div>
-<p class="row-desc">휴대폰으로 사무실 도면을 보고 빈자리를 바로 예약해요. 회사 일정(Outlook)과 연동돼요.</p>
-<div class="row-meta"><a href="demo/seats/" class="go">열기</a></div>
-</div>
-<div class="row">
-<div class="row-name"><span class="wm-plain">Mayris WorkBoard</span> 워크보드<span class="badge">데모</span></div>
-<p class="row-desc">쓰시는 ERP의 10년치 매출을 정리해서 대시보드로 보고, Claude에게 바로 물어볼 수 있게 해 드려요. 엑셀을 올리거나 API로 자동으로 가져오고, 정리 규칙과 지표 기준은 직원이 직접 고쳐요. 데이터는 회사 명의 클라우드에 두고 언제든 그대로 가져갈 수 있어요.</p>
-<div class="row-meta"><a href="demo/workboard/" class="go">열기</a></div>
-</div>
-<div class="row">
-<div class="row-name">맞춤 업무 툴 제작<span class="badge badge-muted">문의</span></div>
-<p class="row-desc">회사마다 일하는 방식이 달라요. 그 회사의 엑셀과 업무에 맞춘 툴을 만들어 드려요.</p>
-<div class="row-meta"><a href="mailto:dev.soominchae@gmail.com" class="go">메일 보내기</a></div>
-</div>
+<dl class="feat">
+<div><dt>엑셀 그대로, 또는 자동으로</dt><dd>ERP에서 내보낸 엑셀을 매달 올리면 돼요. API를 열어 주는 ERP는 올리지 않아도 매일 가져와요.</dd></div>
+<div><dt>한 번 정하면 매달 정리돼요</dt><dd>들쭉날쭉한 거래처 이름, 중간에 바뀐 품목 코드, 반품과 할인을 규칙으로 정해 두면 새 자료에도 그대로 적용돼요. 규칙은 직원이 직접 고쳐요.</dd></div>
+<div><dt>모두 같은 기준의 숫자</dt><dd>순매출, 미수금 같은 지표를 어떻게 계산할지 정해 두고, 화면과 Claude가 같은 기준으로 계산해요.</dd></div>
+<div><dt>Claude에게 물어보기</dt><dd>필요한 직원은 Claude 앱에서 "작년보다 줄어든 거래처"처럼 물어봐요. 자주 보는 표는 말로 시켜서 화면으로 만들어요.</dd></div>
+<div><dt>회사 데이터는 회사 것</dt><dd>회사 명의 클라우드에 두고, 언제든 전체를 그대로 가져갈 수 있어요. 대표자 이름이나 연락처 같은 열은 올릴 때 빠져요.</dd></div>
+<div><dt>PC와 휴대폰</dt><dd>사무실 PC에서도, 밖에서 휴대폰으로도 같은 숫자를 봐요.</dd></div>
+</dl>
+<div class="actions" style="margin-top:24px">
+<a href="demo/workboard/" class="btn btn-primary">데모 열기</a>
+<a href="mailto:dev.soominchae@gmail.com" class="link">우리 회사 데이터로 상담하기</a>
 </div>
 </section>
 
-<section id="how" class="wrap section">
+<section id="more" class="wrap section-quiet">
 <div class="sec-head">
-<h2>만드는 방식</h2>
+<h2>Claude로 이런 것도 만들 수 있어요</h2>
 </div>
-<dl class="how">
-<div><dt>엑셀 그대로</dt><dd>ERP에서 받은 엑셀을 손대지 않고 올려요. 칸 이름이 달라도 알아서 찾아요.</dd></div>
-<div><dt>직접 고쳐요</dt><dd>단가·무게처럼 바뀌는 값은 직원이 툴 안에서 고치고, 모두에게 같이 적용돼요.</dd></div>
-<div><dt>PC와 휴대폰</dt><dd>사무실 PC든 현장의 휴대폰이든 같은 화면으로 써요.</dd></div>
-<div><dt>쉬운 말</dt><dd>개발을 몰라도 돼요. 버튼은 적게, 결과는 숫자와 표로 보여 줘요.</dd></div>
-</dl>
+<p class="more-intro">워크보드를 쓰다 보면 "이것도 되나?" 싶은 일이 생겨요. 실제 업무를 보고 만들어 본 예시예요.</p>
+<ul class="more-list">
+<li><div><b>물량산출</b><span>시공도에서 알프레타이를 규격별로 세기</span></div><a href="demo/qto/">보기</a></li>
+<li><div><b>현장 관리</b><span>동별 물량, 층별 출고와 재고</span></div><a href="demo/site/">보기</a></li>
+<li><div><b>화물차 추천</b><span>오더 엑셀로 무게 합치고 차 고르기</span></div><a href="demo/truck/">보기</a></li>
+<li><div><b>자율좌석</b><span>사무실 도면에서 빈자리 예약</span></div><a href="demo/seats/">보기</a></li>
+</ul>
 </section>
 
 <section id="story" class="story">
@@ -206,11 +197,10 @@ h2{margin:0;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01e
 <section class="wrap section try">
 <div>
 <h2>직접 눌러 보세요</h2>
-<p class="muted">화물차 추천 데모에 샘플 엑셀이 들어 있어요. 올리고, 결과를 보고, 값을 고쳐 보세요.</p>
+<p class="muted">워크보드 데모에 10년치 샘플 매출이 들어 있어요. 정리 규칙을 추가하고, Claude 질문 예시를 눌러 보세요.</p>
 </div>
 <div class="actions">
-<a href="demo/truck/" class="btn btn-primary">화물차 추천 데모</a>
-<a href="#products" class="btn btn-secondary">다른 데모</a>
+<a href="demo/workboard/" class="btn btn-primary">워크보드 데모</a>
 </div>
 </section>
 </main>
