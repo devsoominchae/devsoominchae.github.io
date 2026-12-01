@@ -154,6 +154,13 @@ dl.info{display:grid;grid-template-columns:96px 1fr;gap:10px 12px;margin:0 0 24p
 dl.info dt{color:var(--ink-muted)}
 dl.info dd{margin:0}
 .panel h4{margin:0 0 8px;font-size:15px;font-weight:500}
+dl.info.conn{padding:16px 20px;margin:0;grid-template-columns:120px 1fr}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;font-size:14px}
+.field span{color:var(--ink-muted);font-size:13px}
+.field input,.field select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--surface);outline:0}
+.field input:focus,.field select:focus{border-color:var(--primary)}
+td.wrap{white-space:normal;min-width:220px;padding-top:10px;padding-bottom:10px}
+@media (max-width:860px){dl.info.conn{grid-template-columns:1fr;gap:2px 0}dl.info.conn dd{margin-bottom:10px}}
 
 /* upload */
 .drop{border:1px dashed var(--line);border-radius:12px;background:var(--surface);padding:28px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;transition:background-color .12s,border-color .12s}
@@ -221,7 +228,9 @@ dl.info dd{margin:0}
   .grid2,.ask,.dash{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:860px){
-  .app{grid-template-columns:minmax(0,1fr)}
+  .app{grid-template-columns:minmax(0,1fr);align-content:start}
+  .tabs{overflow-x:auto;scrollbar-width:none}
+  .tab{white-space:nowrap;flex:none}
   .nav{position:sticky;top:0;height:auto;padding:0;border-right:0;border-bottom:1px solid var(--line);z-index:20;gap:0}
   .brand{padding:14px 20px 6px;align-items:baseline}
   .links{flex-direction:row;overflow-x:auto;gap:4px;padding:4px 12px 8px;scrollbar-width:none}
@@ -249,10 +258,12 @@ dl.info dd{margin:0}
     <a data-go="dash" tabindex="0">대시보드 <small id="navDashCount"></small></a>
     <div class="sep"></div>
     <a data-go="files" tabindex="0">자료 올리기 <small id="navFileCount"></small></a>
+    <a data-go="rules" tabindex="0">정리 규칙 <small id="navRuleCount"></small></a>
+    <a data-go="metrics" tabindex="0">지표 기준</a>
     <a data-go="ask" tabindex="0">Claude 연결</a>
     </div>
     <div class="foot">
-      동아가설산업(주) · 사내 서버<br>
+      동아가설산업(주) · 얼마에요 연결<br>
       마지막 반영 <span id="lastSync"></span>
     </div>
   </nav>
@@ -326,7 +337,7 @@ dl.info dd{margin:0}
     <!-- 대시보드 -->
     <section class="view" id="v-dash">
       <div class="head">
-        <div><h1>대시보드</h1><p>직원이 Claude로 만든 화면이에요. 서버 폴더의 매출장을 그대로 읽어요.</p></div>
+        <div><h1>대시보드</h1><p>직원이 Claude로 만든 화면이에요. 정리 규칙과 지표 기준이 적용된 같은 데이터를 읽어요.</p></div>
         <div class="acts"><button class="btn primary" id="newScreen">새 화면 만들기</button></div>
       </div>
       <div class="dash">
@@ -338,7 +349,16 @@ dl.info dd{margin:0}
     <!-- 자료 올리기 -->
     <section class="view" id="v-files">
       <div class="head">
-        <div><h1>자료 올리기</h1><p>얼마에요에서 내보낸 매출 엑셀을 올리면 모든 화면에 반영돼요.</p></div>
+        <div><h1>자료 올리기</h1><p>ERP에서 내보낸 매출 엑셀을 올리면 정리 규칙이 적용된 뒤 모든 화면에 반영돼요.</p></div>
+        <div class="acts"><button class="btn secondary sm" id="exportAll">전체 데이터 내보내기</button></div>
+      </div>
+      <div class="card">
+        <dl class="info conn">
+          <dt>ERP</dt><dd>얼마에요 · 엑셀로 내보내서 올리기</dd>
+          <dt>다른 ERP</dt><dd class="muted">API를 열어 주는 ERP는 올리지 않아도 매일 자동으로 가져와요</dd>
+          <dt>빼고 받는 열</dt><dd>대표자 이름, 휴대폰 번호, 이메일 · 분석에 쓰지 않아 올릴 때 지워요</dd>
+          <dt>저장 위치</dt><dd>동아가설산업(주) 명의 클라우드 DB · 언제든 전체를 그대로 가져갈 수 있어요</dd>
+        </dl>
       </div>
       <div class="drop" id="drop">
         <div style="flex:1;min-width:0">
@@ -356,10 +376,32 @@ dl.info dd{margin:0}
       </div>
     </section>
 
+    <!-- 정리 규칙 -->
+    <section class="view" id="v-rules">
+      <div class="head">
+        <div><h1>정리 규칙</h1><p>올린 자료에 매번 자동으로 적용돼요. 누구나 추가하고 고칠 수 있어요.</p></div>
+        <div class="acts"><button class="btn primary" id="addRule">규칙 추가</button></div>
+      </div>
+      <div class="card">
+        <div class="tabs" id="ruleTabs"></div>
+        <div class="tbl-wrap"><table id="ruleTbl"></table></div>
+      </div>
+    </section>
+
+    <!-- 지표 기준 -->
+    <section class="view" id="v-metrics">
+      <div class="head">
+        <div><h1>지표 기준</h1><p>화면과 Claude가 같은 기준으로 계산해요. 숫자가 다르면 이 기준을 먼저 확인하세요.</p></div>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap"><table id="metricTbl"></table></div>
+      </div>
+    </section>
+
     <!-- Claude 연결 -->
     <section class="view" id="v-ask">
       <div class="head">
-        <div><h1>Claude 연결</h1><p>직원 각자의 Claude 앱이 사내 서버의 매출 폴더를 읽어요. API를 쓰지 않아 사용료가 따로 들지 않아요.</p></div>
+        <div><h1>Claude 연결</h1><p>필요한 직원만 Claude 앱에서 WorkBoard 데이터에 질문해요. Claude를 쓰지 않아도 대시보드는 모두 볼 수 있어요.</p></div>
         <div class="acts"><button class="btn primary" id="copyStart"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>시작 문장 복사</button></div>
       </div>
       <div class="card">
@@ -386,20 +428,19 @@ dl.info dd{margin:0}
         </div>
         <div data-pane="how" class="card-b" hidden>
           <dl class="info" style="grid-template-columns:120px 1fr;margin-bottom:20px">
-            <dt>연결 방식</dt><dd>Claude 데스크톱 앱 · 폴더 연결</dd>
-            <dt>서버 폴더</dt><dd><code id="srvPath">\\WB-SERVER\workboard\매출장</code></dd>
+            <dt>연결 방식</dt><dd>Mayris WorkBoard 커넥터 · 회사 Claude Team에 한 번 등록</dd>
+            <dt>권한</dt><dd>읽기 전용 · Claude가 데이터를 바꾸거나 지우지 못해요</dd>
             <dt>읽는 자료</dt><dd id="howFiles"></dd>
-            <dt>계정</dt><dd>직원 각자의 Claude 계정 (Team 요금제)</dd>
-            <dt>API 사용료</dt><dd>없음</dd>
-            <dt>자료 위치</dt><dd>사내 PC에만 있어요. Claude는 질문할 때 필요한 파일만 읽어요.</dd>
+            <dt>계정</dt><dd>Claude를 쓰는 직원만 회사 Claude Team 계정으로</dd>
+            <dt>자료 위치</dt><dd>회사 명의 클라우드 DB · Claude는 질문에 필요한 표만 읽어요</dd>
           </dl>
           <table style="border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden">
             <thead><tr><th style="width:64px">순서</th><th>할 일</th></tr></thead>
             <tbody>
-              <tr><td>1</td><td style="white-space:normal">Claude 데스크톱 앱에 회사 계정으로 로그인</td></tr>
-              <tr><td>2</td><td style="white-space:normal">폴더 추가에서 위 서버 폴더를 고르기</td></tr>
+              <tr><td>1</td><td style="white-space:normal">Claude 앱에 회사 계정으로 로그인</td></tr>
+              <tr><td>2</td><td style="white-space:normal">커넥터 목록에서 Mayris WorkBoard 켜기</td></tr>
               <tr><td>3</td><td style="white-space:normal">시작 문장을 붙여넣고 질문하거나 화면을 만들어 달라고 말하기</td></tr>
-              <tr><td>4</td><td style="white-space:normal">Claude가 만든 화면이 맞지 않으면 Mayris 담당자에게 요청</td></tr>
+              <tr><td>4</td><td style="white-space:normal">Claude가 말한 숫자가 대시보드와 다르면 지표 기준을 확인하고, 그래도 다르면 Mayris에 알리기</td></tr>
             </tbody>
           </table>
         </div>
@@ -520,7 +561,7 @@ $("clientYear").insertAdjacentHTML("beforeend",`<option value="all">전체 기�
 
 function renderSales(){
   const y=+$("yearSel").value, lm=lastMonthOf(y);
-  $("salesSub").textContent=`${y}.01 – ${y}.${String(lm).padStart(2,"0")} · 얼마에요 매출장 기준`;
+  $("salesSub").textContent=`${y}.01 – ${y}.${String(lm).padStart(2,"0")} · 순매출 기준 (반품·할인 차감, 부가세 제외)`;
   const cur=yearTotal(y,lm), prev=YEARS.includes(y-1)?yearTotal(y-1,lm):0;
   const mCur=monthTotal(y,lm), mPrev=YEARS.includes(y-1)?monthTotal(y-1,lm):0;
   const arTot=C.reduce((a,c)=>a+c.ar,0), arCnt=C.filter(c=>c.ar).length;
@@ -711,11 +752,15 @@ $("fileTbl").onclick=e=>{
 function openFix(x){
   $("pTitle").textContent="거래처 이름 확인";$("pSub").textContent=`${x.name} · ${x.period}`;
   const pairs=[["(주)대한건설 수도권","(주)대한건설산업개발 수도권지사"],["동아가설","동아가설(유)"],["호반산업 2공구","(주)호반산업 2공구"]];
-  $("pBody").innerHTML=`<p style="margin:0 0 16px;color:var(--ink-sub);font-size:14px">파일의 거래처 이름이 기존 이름과 달라요. 같은 거래처로 합칠지 골라주세요.</p>
-   <table><thead><tr><th>파일 속 이름</th><th>기존 거래처</th><th></th></tr></thead><tbody>${pairs.map((p,i)=>`<tr><td>${p[0]}</td><td class="trunc" style="max-width:180px">${p[1]}</td><td class="r"><label style="font-size:13px;display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" checked>합치기</label></td></tr>`).join("")}</tbody></table>
+  $("pBody").innerHTML=`<p style="margin:0 0 16px;color:var(--ink-sub);font-size:14px">파일의 거래처 이름이 기존 이름과 달라요. 같은 거래처로 합칠지 골라주세요. 고른 내용은 정리 규칙에 저장돼서 다음 달부터는 묻지 않고 합쳐요.</p>
+   <table><thead><tr><th>파일 속 이름</th><th>기존 거래처</th><th></th></tr></thead><tbody>${pairs.map((p,i)=>`<tr><td>${p[0]}</td><td class="trunc" style="max-width:180px">${p[1]}</td><td class="r"><label style="font-size:13px;display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-pair="${i}" checked>합치기</label></td></tr>`).join("")}</tbody></table>
    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px"><button class="btn text" id="fixCancel">취소</button><button class="btn primary" id="fixOk">반영</button></div>`;
   $("fixCancel").onclick=closePanel;
-  $("fixOk").onclick=()=>{x.status="반영";delete x.note;closePanel();renderFiles();toast("3곳을 기존 거래처로 합쳤어요")};
+  $("fixOk").onclick=()=>{
+    const picked=[...$("pBody").querySelectorAll("[data-pair]:checked")].map(b=>pairs[+b.dataset.pair]);
+    picked.forEach(p=>addRuleRow("client",p[0],p[1],"나","파일 확인에서 합침"));
+    x.status="반영";delete x.note;closePanel();renderFiles();
+    toast(picked.length?`${picked.length}곳을 합치고 정리 규칙에 저장했어요`:"합치지 않고 반영했어요")};
   $("panel").classList.add("on");$("scrim").classList.add("on");
 }
 // 업로드 흉내 + 실제 CSV는 행 수를 셈
@@ -743,11 +788,90 @@ async function handle(list){
   bar.style.width="100%";
   setTimeout(()=>{prog.hidden=true;bar.style.width="0";$("pickBtn").disabled=false;
     $("dropTitle").textContent="엑셀이나 CSV 파일을 여기로 끌어오세요";$("dropDesc").textContent="월별 매출장 · 첫 줄은 머리글 · 한 번에 여러 개 가능";
-    fState.tab="all";fState.page=1;renderFiles();toast(`${list.length}개 파일을 반영했어요`)},300);
+    fState.tab="all";fState.page=1;renderFiles();toast(`정리 규칙 ${RULES.length}개를 적용해 ${list.length}개 파일을 반영했어요`)},300);
 }
+$("exportAll").onclick=()=>toast("정리된 전체 데이터와 정리 규칙, 지표 기준을 CSV로 받을 수 있어요 (데모)");
+
+/* ---------- 정리 규칙 ---------- */
+const RULE_KINDS={client:"거래처 묶기",item:"품목 코드 연결",adj:"반품·할인"};
+const RULES=[
+ ["client","대한건설산업개발","(주)대한건설산업개발 수도권지사","관리 김소윤","2026.10.02","설치 때 등록"],
+ ["client","㈜대한건설 수도권지사","(주)대한건설산업개발 수도권지사","관리 김소윤","2026.10.02","설치 때 등록"],
+ ["client","태영비계(주)","(주)태영비계","경리 정다연","2026.10.15",""],
+ ["client","우림건설 평택","우림건설(주) 평택현장","영업 이준혁","2026.11.03","파일 확인에서 합침"],
+ ["client","청운건설 세종","(주)청운종합건설 세종지점","영업 이준혁","2026.11.03","파일 확인에서 합침"],
+ ["client","SH가설산업","(주)SH가설","경리 정다연","2026.11.20",""],
+ ["item","AT-200 (2019년 이전 코드)","알프레타이 W200","관리 김소윤","2026.10.02","2019년 품목 코드 변경"],
+ ["item","AT-250 (2019년 이전 코드)","알프레타이 W250","관리 김소윤","2026.10.02","2019년 품목 코드 변경"],
+ ["item","PT-600 / PT600","프레타이 600","관리 김소윤","2026.10.02",""],
+ ["item","천막5x8","PE 천막 5×8m","경리 정다연","2026.11.08",""],
+ ["adj","전표 유형 '반품'","같은 달 매출에서 빼기","관리 김소윤","2026.10.02","설치 때 등록"],
+ ["adj","품목명 '매출할인'","해당 거래처 매출에서 빼기","관리 김소윤","2026.10.02","설치 때 등록"],
+ ["adj","금액 0원 샘플 출고","매출 건수에서 빼기","영업 이준혁","2026.11.14",""]
+].map(r=>({kind:r[0],from:r[1],to:r[2],by:r[3],at:r[4],memo:r[5]}));
+const RULE_LOG=[
+ ["2026.11.20","경리 정다연","거래처 묶기 추가","SH가설산업 → (주)SH가설"],
+ ["2026.11.14","영업 이준혁","반품·할인 추가","금액 0원 샘플 출고 → 매출 건수에서 빼기"],
+ ["2026.11.08","경리 정다연","품목 코드 연결 추가","천막5x8 → PE 천막 5×8m"],
+ ["2026.11.03","영업 이준혁","거래처 묶기 추가","우림건설 평택, 청운건설 세종"],
+ ["2026.10.15","경리 정다연","거래처 묶기 수정","태영비계 → 태영비계(주)를 (주)태영비계로"],
+ ["2026.10.02","관리 김소윤","설치 때 등록","규칙 7개"]
+];
+let rTab="client";
+const today="2026.12.01";
+function addRuleRow(kind,from,to,by,memo){
+  RULES.unshift({kind,from,to,by,at:today,memo:memo||""});
+  RULE_LOG.unshift([today,by,RULE_KINDS[kind]+" 추가",`${from} → ${to}`]);
+  renderRules();
+}
+function renderRules(){
+  const cnt={client:0,item:0,adj:0};RULES.forEach(r=>cnt[r.kind]++);
+  $("navRuleCount").textContent=RULES.length;
+  $("ruleTabs").innerHTML=Object.entries(RULE_KINDS).map(([k,l])=>`<button class="tab ${rTab===k?"on":""}" data-rt="${k}">${l}<small>${cnt[k]}</small></button>`).join("")+`<button class="tab ${rTab==="log"?"on":""}" data-rt="log">변경 기록</button>`;
+  if(rTab==="log"){
+    $("ruleTbl").innerHTML=`<thead><tr><th>날짜</th><th>바꾼 사람</th><th>내용</th><th>규칙</th></tr></thead><tbody>`+RULE_LOG.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td class="wrap">${esc(l[3])}</td></tr>`).join("")+`</tbody>`;
+    return;
+  }
+  const head={client:["파일 속 거래처명","합칠 거래처"],item:["파일 속 품목·코드","연결할 품목"],adj:["조건","처리"]}[rTab];
+  const rows=RULES.filter(r=>r.kind===rTab);
+  $("ruleTbl").innerHTML=`<thead><tr><th>${head[0]}</th><th>${head[1]}</th><th>등록한 사람</th><th>날짜</th><th>메모</th><th></th></tr></thead><tbody>`+
+   rows.map(r=>`<tr><td>${esc(r.from)}</td><td class="trunc">${esc(r.to)}</td><td>${r.by}</td><td>${r.at}</td><td class="muted">${esc(r.memo||"-")}</td><td class="r"><button class="btn text sm" data-rdel="${RULES.indexOf(r)}">삭제</button></td></tr>`).join("")+`</tbody>`;
+}
+$("ruleTabs").onclick=e=>{const t=e.target.closest("[data-rt]");if(t){rTab=t.dataset.rt;renderRules()}};
+$("ruleTbl").onclick=e=>{const d=e.target.closest("[data-rdel]");if(!d)return;const r=RULES.splice(+d.dataset.rdel,1)[0];
+  RULE_LOG.unshift([today,"나",RULE_KINDS[r.kind]+" 삭제",`${r.from} → ${r.to}`]);renderRules();toast("규칙을 지웠어요. 다음에 올리는 자료부터 적용돼요")};
+$("addRule").onclick=()=>{
+  const kind=rTab==="log"?"client":rTab;
+  $("pTitle").textContent="규칙 추가";$("pSub").textContent="다음에 올리는 자료부터 자동으로 적용돼요";
+  const opts=kind==="client"?C.map(c=>`<option>${esc(c.name)}</option>`).join(""):kind==="item"?ITEMS.map(i=>`<option>${esc(i[1])}</option>`).join(""):["같은 달 매출에서 빼기","해당 거래처 매출에서 빼기","매출 건수에서 빼기"].map(o=>`<option>${o}</option>`).join("");
+  $("pBody").innerHTML=`
+   <label class="field"><span>종류</span><select id="rKind">${Object.entries(RULE_KINDS).map(([k,l])=>`<option value="${k}" ${k===kind?"selected":""}>${l}</option>`).join("")}</select></label>
+   <label class="field"><span>${kind==="adj"?"조건":"파일에 나오는 이름"}</span><input id="rFrom" placeholder="${kind==="client"?"예: 대한건설 수도권":kind==="item"?"예: AT-200":"예: 전표 유형 '반품'"}"></label>
+   <label class="field"><span>${kind==="client"?"합칠 거래처":kind==="item"?"연결할 품목":"처리"}</span><select id="rTo">${opts}</select></label>
+   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn text" id="rCancel">취소</button><button class="btn primary" id="rOk">저장</button></div>`;
+  $("rKind").onchange=e=>{rTab=e.target.value;renderRules();$("addRule").click()};
+  $("rCancel").onclick=closePanel;
+  $("rOk").onclick=()=>{const f=$("rFrom").value.trim();if(!f){$("rFrom").focus();$("rFrom").style.borderColor="var(--negative)";return}
+    addRuleRow(kind,f,$("rTo").value,"나");closePanel();rTab=kind;renderRules();toast("규칙을 저장했어요. 다음에 올리는 자료부터 적용돼요")};
+  $("panel").classList.add("on");$("scrim").classList.add("on");$("panel").setAttribute("aria-hidden","false");
+  setTimeout(()=>$("rFrom").focus(),200);
+};
+renderRules();
+
+/* ---------- 지표 기준 ---------- */
+const METRICS=[
+ ["순매출","공급가액 합계 − 반품 − 매출할인","부가세 제외 · 반품은 반품한 달에서 빼요","관리 김소윤","2026.10.02"],
+ ["전년 대비","(올해 순매출 − 작년 같은 기간 순매출) ÷ 작년 같은 기간 순매출","올해는 마지막으로 올린 달까지만 비교해요","관리 김소윤","2026.10.02"],
+ ["거래처 수","그 달에 순매출이 0원보다 큰 거래처 수","거래처 묶기 규칙으로 합친 뒤 세요","관리 김소윤","2026.10.02"],
+ ["미수금","청구 금액 − 입금 금액","ERP 미수금 현황 기준 · 올린 날 기준이에요","경리 정다연","2026.10.02"],
+ ["품목군 비중","품목군 순매출 ÷ 전체 순매출","품목 코드 연결 규칙으로 바뀐 코드를 합친 뒤 계산해요","관리 김소윤","2026.10.02"],
+ ["거래 정지","마지막 거래가 6개월 이상 지난 거래처","미수금이 3천만 원을 넘으면 '미수'로 따로 표시해요","영업 이준혁","2026.11.14"]
+];
+$("metricTbl").innerHTML=`<thead><tr><th>지표</th><th>계산</th><th>참고</th><th>확인한 사람</th><th>확인일</th></tr></thead><tbody>`+
+ METRICS.map(m=>`<tr><td style="font-weight:500">${m[0]}</td><td class="wrap">${m[1]}</td><td class="wrap muted">${m[2]}</td><td>${m[3]}</td><td>${m[4]}</td></tr>`).join("")+`</tbody>`;
 
 /* ---------- Claude 연결 ---------- */
-const START_PROMPT="\\\\WB-SERVER\\workboard\\매출장 폴더의 엑셀을 읽고 답해줘. 금액은 원 단위로 쓰고, 답에 근거가 된 기간과 파일을 같이 적어줘.";
+const START_PROMPT="Mayris WorkBoard 데이터로 답해줘. 매출·이익·미수금은 WorkBoard 지표 기준대로 계산하고, 금액은 원 단위로 써줘. 답 끝에 근거가 된 기간과 지표 이름을 같이 적어줘.";
 $("copyStart").onclick=async()=>{try{await navigator.clipboard.writeText(START_PROMPT);toast("시작 문장을 복사했어요. Claude 앱에 붙여넣으세요")}catch(e){toast("복사하지 못했어요. 다시 눌러주세요")}};
 $("askTabs").onclick=e=>{const t=e.target.closest("[data-t]");if(!t)return;[...$("askTabs").children].forEach(b=>b.classList.toggle("on",b===t));document.querySelectorAll("#v-ask [data-pane]").forEach(p=>p.hidden=p.dataset.pane!==t.dataset.t)};
 const MADE=[
@@ -767,9 +891,9 @@ $("presets").insertAdjacentHTML("beforeend",PRESETS.map(p=>`<button data-q="${p}
 $("presets").onclick=e=>{const b=e.target.closest("[data-q]");if(b)ask(b.dataset.q)};
 $("askForm").onsubmit=e=>{e.preventDefault();const v=$("askIn").value.trim();if(v){ask(v);$("askIn").value=""}};
 $("clearAsk").onclick=()=>{$("msgs").innerHTML="";greet()};
-function greet(){$("msgs").innerHTML=`<div class="msg"><div class="who">Claude</div><div class="body"><p>연결된 폴더에서 매출장 ${files.filter(f=>f.status!=="실패").length}개 파일을 찾았어요. 2017.01부터 2026.11까지예요.</p><p style="color:var(--ink-muted);font-size:14px">거래처, 품목, 기간을 넣어 물어보세요. 자주 보는 표는 \'지역별 매출 화면 만들어줘\'처럼 말하면 화면으로 만들어 대시보드에 올려요.</p></div></div>`}
+function greet(){$("msgs").innerHTML=`<div class="msg"><div class="who">Claude</div><div class="body"><p>WorkBoard에 정리된 매출 데이터를 찾았어요. 2017.01부터 2026.11까지, 정리 규칙 ${RULES.length}개와 지표 기준 ${METRICS.length}개가 적용돼 있어요.</p><p style="color:var(--ink-muted);font-size:14px">거래처, 품목, 기간을 넣어 물어보세요. 자주 보는 표는 \'지역별 매출 화면 만들어줘\'처럼 말하면 화면으로 만들어 대시보드에 올려요.</p></div></div>`}
 greet();
-$("howFiles").textContent=`매출장 ${files.filter(f=>f.status!=="실패").length}개 파일 · ${rowCount.toLocaleString()}행 · 미수금 현황`;
+$("howFiles").textContent=`정리된 매출 ${rowCount.toLocaleString()}행 · 미수금 현황 · 지표 기준 ${METRICS.length}개`;
 function addMsg(html,me){const d=document.createElement("div");d.className="msg"+(me?" me":"");d.innerHTML=`<div class="who">${me?"나":"Claude"}</div><div class="body">${html}</div>`;$("msgs").appendChild(d);$("msgs").scrollTop=1e9;return d}
 function answer(q){
   if(isMake(q))return buildScreen(q);
@@ -779,32 +903,32 @@ function answer(q){
   if(clientHit){
     const id=clientHit.id;const ys=YEARS.slice(-4);const v=ys.map(yr=>{let s=0;for(let m=1;m<=(yr===y?lm:12);m++)(sales[yr+"-"+m]||[]).forEach(r=>{if(r.c===id)s+=r.amt});return s});
     const p=pct(v[3],v[2]);
-    return `<p>${esc(clientHit.name)}의 최근 4년 매출이에요. 올해는 11월까지 기준이에요.</p><table><thead><tr><th>연도</th><th class="r">매출</th></tr></thead><tbody>${ys.map((yr,i)=>`<tr><td>${yr}</td><td class="r">${v[i]?won(v[i]):"-"}</td></tr>`).join("")}</tbody></table><p>작년 전체와 비교하면 ${pctTxt(p)}예요.${clientHit.ar?` 미수금 ${won(clientHit.ar)}원이 남아 있어요.`:""}</p><div class="src">근거 · \\\\WB-SERVER 매출장 2023.01 – 2026.11 · 거래처명 일치</div>`;
+    return `<p>${esc(clientHit.name)}의 최근 4년 매출이에요. 올해는 11월까지 기준이에요.</p><table><thead><tr><th>연도</th><th class="r">매출</th></tr></thead><tbody>${ys.map((yr,i)=>`<tr><td>${yr}</td><td class="r">${v[i]?won(v[i]):"-"}</td></tr>`).join("")}</tbody></table><p>작년 전체와 비교하면 ${pctTxt(p)}예요.${clientHit.ar?` 미수금 ${won(clientHit.ar)}원이 남아 있어요.`:""}</p><div class="src">근거 · 지표: 순매출 · 2023.01 – 2026.11 · 거래처 묶기 규칙 적용</div>`;
   }
   if(/줄|감소|떨어/.test(q)){
     const a=byClient(y),b=byClient(y-1);
     const list=Object.keys(b).map(id=>({id,cur:a[id]||0,prev:b[id],d:(a[id]||0)-b[id]})).filter(x=>x.d<0).sort((p,q)=>p.d-q.d).slice(0,6);
-    return `<p>1–11월 기준으로 작년보다 매출이 줄어든 거래처는 ${Object.keys(b).filter(id=>(a[id]||0)<b[id]).length}곳이에요. 감소 폭이 큰 순서예요.</p><table><thead><tr><th>거래처</th><th class="r">${y-1}</th><th class="r">${y}</th><th class="r">증감</th></tr></thead><tbody>${list.map(x=>`<tr><td class="trunc" style="max-width:200px">${esc(C[x.id].name)}</td><td class="r">${short(x.prev)}</td><td class="r">${x.cur?short(x.cur):"-"}</td><td class="r down">${pctTxt(pct(x.cur,x.prev))}</td></tr>`).join("")}</tbody></table><div class="src">근거 · \\\\WB-SERVER 매출장 ${y-1}.01–${y-1}.11, ${y}.01–${y}.11</div>`;
+    return `<p>1–11월 기준으로 작년보다 매출이 줄어든 거래처는 ${Object.keys(b).filter(id=>(a[id]||0)<b[id]).length}곳이에요. 감소 폭이 큰 순서예요.</p><table><thead><tr><th>거래처</th><th class="r">${y-1}</th><th class="r">${y}</th><th class="r">증감</th></tr></thead><tbody>${list.map(x=>`<tr><td class="trunc" style="max-width:200px">${esc(C[x.id].name)}</td><td class="r">${short(x.prev)}</td><td class="r">${x.cur?short(x.cur):"-"}</td><td class="r down">${pctTxt(pct(x.cur,x.prev))}</td></tr>`).join("")}</tbody></table><div class="src">근거 · 지표: 순매출 · ${y-1}.01–${y-1}.11, ${y}.01–${y}.11</div>`;
   }
   if(/품목/.test(q)){
     const cat=CATS.map(()=>0);for(let m=1;m<=lm;m++)(sales[y+"-"+m]||[]).forEach(r=>cat[r.cat]+=r.amt);const t=cat.reduce((a,b)=>a+b,0);
     const s=CATS.map((n,k)=>[n,cat[k]]).sort((a,b)=>b[1]-a[1]);
-    return `<p>올해 가장 많이 팔린 품목군은 ${s[0][0]}이에요. 전체의 ${(s[0][1]/t*100).toFixed(1)}%예요.</p><table><tbody>${s.slice(0,4).map(([n,v])=>`<tr><td>${n}</td><td class="r">${short(v)}</td><td class="r muted">${(v/t*100).toFixed(1)}%</td></tr>`).join("")}</tbody></table><div class="src">근거 · \\\\WB-SERVER 매출장 ${y}.01–${y}.11</div>`;
+    return `<p>올해 가장 많이 팔린 품목군은 ${s[0][0]}이에요. 전체의 ${(s[0][1]/t*100).toFixed(1)}%예요.</p><table><tbody>${s.slice(0,4).map(([n,v])=>`<tr><td>${n}</td><td class="r">${short(v)}</td><td class="r muted">${(v/t*100).toFixed(1)}%</td></tr>`).join("")}</tbody></table><div class="src">근거 · 지표: 순매출 · ${y}.01–${y}.11</div>`;
   }
   if(/3개월|평균/.test(q)){
     const ms=[lm-2,lm-1,lm];const v=ms.map(m=>monthTotal(y,m));const avg=v.reduce((a,b)=>a+b,0)/3;
-    return `<p>최근 3개월 월평균 매출은 ${short(avg)} 원이에요.</p><table><tbody>${ms.map((m,i)=>`<tr><td>${y}.${String(m).padStart(2,"0")}</td><td class="r">${won(v[i])}</td></tr>`).join("")}</tbody></table><div class="src">근거 · \\\\WB-SERVER 매출장 ${y}.09–${y}.11</div>`;
+    return `<p>최근 3개월 월평균 매출은 ${short(avg)} 원이에요.</p><table><tbody>${ms.map((m,i)=>`<tr><td>${y}.${String(m).padStart(2,"0")}</td><td class="r">${won(v[i])}</td></tr>`).join("")}</tbody></table><div class="src">근거 · 지표: 순매출 · ${y}.09–${y}.11</div>`;
   }
   if(/미수/.test(q)){
     const l=C.filter(c=>c.ar>30000000).sort((a,b)=>b.ar-a.ar);
-    return l.length?`<p>미수금이 3천만 원을 넘는 곳은 ${l.length}곳이에요.</p><table><tbody>${l.map(c=>`<tr><td class="trunc" style="max-width:220px">${esc(c.name)}</td><td class="r">${won(c.ar)}</td></tr>`).join("")}</tbody></table><div class="src">근거 · \\\\WB-SERVER 미수금 현황 2026.12.01</div>`:`<p>미수금이 3천만 원을 넘는 곳은 없어요.</p>`;
+    return l.length?`<p>미수금이 3천만 원을 넘는 곳은 ${l.length}곳이에요.</p><table><tbody>${l.map(c=>`<tr><td class="trunc" style="max-width:220px">${esc(c.name)}</td><td class="r">${won(c.ar)}</td></tr>`).join("")}</tbody></table><div class="src">근거 · 지표: 미수금 · 2026.12.01</div>`:`<p>미수금이 3천만 원을 넘는 곳은 없어요.</p>`;
   }
   const yrs=(q.match(/20\d{2}/g)||[]).map(Number).filter(v=>YEARS.includes(v));
   if(yrs.length||/비교/.test(q)){
     const a=yrs[0]||y-1,b=yrs[1]||y;const ta=yearTotal(a,lm),tb=yearTotal(b,lm);
-    return `<p>1–11월 기준으로 ${a}년은 ${short(ta)} 원, ${b}년은 ${short(tb)} 원이에요. ${pctTxt(pct(tb,ta))} 차이예요.</p><div class="src">근거 · \\\\WB-SERVER 매출장 ${a}.01–${a}.11, ${b}.01–${b}.11</div>`;
+    return `<p>1–11월 기준으로 ${a}년은 ${short(ta)} 원, ${b}년은 ${short(tb)} 원이에요. ${pctTxt(pct(tb,ta))} 차이예요.</p><div class="src">근거 · 지표: 순매출 · ${a}.01–${a}.11, ${b}.01–${b}.11</div>`;
   }
-  return `<p>이 질문은 데모에 예시 답이 없어요. 실제로는 각자의 Claude 앱이 서버 폴더의 매출장을 읽고 답해요.</p><p>오른쪽 자주 하는 질문이나 거래처 이름을 넣어 물어보세요.</p>`;
+  return `<p>이 질문은 데모에 예시 답이 없어요. 실제로는 Claude 앱이 WorkBoard 커넥터로 정리된 데이터를 읽고 답해요.</p><p>오른쪽 자주 하는 질문이나 거래처 이름을 넣어 물어보세요.</p>`;
 }
 function ask(q){
   addMsg(esc(q),true);
@@ -895,13 +1019,13 @@ function clientTable(limit,nm){
 const KINDS={
   region:{title:"지역별 매출",fn:()=>regionTable(),pv:()=>regionTable(3),more:()=>`${regionData().length}개 지역 중 3개`,
     steps:()=>[`거래처 ${C.length}곳의 주소를 시·도로 묶었어요`,`${NOW.y}년 1–${NOW.m}월 매출을 지역별로 합쳤어요`,`전년 같은 기간과 비교하는 열을 넣었어요`],
-    src:()=>`매출장 ${NOW.y-1}.01–${NOW.y}.${p2(NOW.m)} · 거래처 주소`},
+    src:()=>`지표: 순매출 · ${NOW.y-1}.01–${NOW.y}.${p2(NOW.m)} · 거래처 주소`},
   cat:{title:"품목군 월별 추이",fn:()=>catTable(),pv:()=>catTable(3,3),more:()=>"최근 3개월 · 상위 3개 품목군",
     steps:()=>[`매출장 품목을 품목군 ${CATS.length}개로 묶었어요`,`${NOW.y}년 1–${NOW.m}월을 월별로 나눴어요`,`월마다 합계 열을 붙였어요`],
-    src:()=>`매출장 ${NOW.y}.01–${NOW.y}.${p2(NOW.m)}`},
+    src:()=>`지표: 순매출 · ${NOW.y}.01–${NOW.y}.${p2(NOW.m)}`},
   client:{title:"거래처별 최근 6개월",fn:()=>clientTable(),pv:()=>clientTable(3,3),more:()=>"상위 3곳 · 최근 3개월",
     steps:()=>[`최근 6개월 매출을 거래처별로 합쳤어요`,`매출이 큰 10곳만 남겼어요`,`월별로 나눠 합계 열을 붙였어요`],
-    src:()=>{const ms=lastN(6);return `매출장 ${ym(...ms[0])}–${ym(...ms[5])}`}}
+    src:()=>{const ms=lastN(6);return `지표: 순매출 · ${ym(...ms[0])}–${ym(...ms[5])}`}}
 };
 function buildScreen(q){
   const k=/품목/.test(q)?"cat":/거래처/.test(q)?"client":"region",K=KINDS[k];
@@ -913,7 +1037,7 @@ function buildScreen(q){
    <div class="made"><div class="made-h"><span>${K.title} · 미리보기</span><span>${K.more()}</span></div>${K.pv()}</div>
    <p>사내 모든 사람이 같은 화면을 봐요. 새 매출장을 올리면 이 화면도 같이 바뀌어요.</p>
    <button class="btn secondary sm" data-open="${K.title}">대시보드에서 열기</button>
-   <div class="src">근거 · \\\\WB-SERVER ${K.src()}</div>`;
+   <div class="src">근거 · ${K.src()}</div>`;
 }
 
 /* ---------- 토스트 ---------- */
