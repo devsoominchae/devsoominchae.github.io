@@ -1,0 +1,1 @@
+{"configmaps":["sas-arke-parameters","sas-shared-config"],"deployments":["sas-arke"],"replicasets":["sas-arke-b5c787698d"],"services":["sas-arke"],"node":["aks-stateless-31884021-vmss000001"]}

@@ -1,0 +1,1 @@
+{"configmaps":["sas-model-repository-parameters","sas-shared-config"],"deployments":["sas-model-repository"],"replicasets":["sas-model-repository-5668bdb9d9"],"services":["sas-model-repository"],"node":["aks-stateless-31884021-vmss000001"]}

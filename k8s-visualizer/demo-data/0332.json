@@ -1,0 +1,1 @@
+{"configmaps":["sas-report-execution-parameters","sas-shared-config"],"deployments":["sas-report-execution"],"replicasets":["sas-report-execution-56c9ddd967"],"services":["sas-report-execution"],"node":["aks-stateless-31884021-vmss000001"]}

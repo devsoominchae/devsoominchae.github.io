@@ -1,0 +1,1 @@
+{"configmaps":["sas-identities-parameters","sas-shared-config"],"deployments":["sas-identities"],"replicasets":["sas-identities-9bcf9b5888"],"services":["sas-identities"],"node":["aks-stateless-31884021-vmss000001"]}

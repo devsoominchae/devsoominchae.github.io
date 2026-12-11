@@ -1,0 +1,1 @@
+{"configmaps":["sas-environment-manager-app-parameters","sas-shared-config"],"deployments":["sas-environment-manager-app"],"replicasets":["sas-environment-manager-app-c6d5f556dd"],"services":["sas-environment-manager-app"],"node":["aks-stateless-31884021-vmss000000"]}

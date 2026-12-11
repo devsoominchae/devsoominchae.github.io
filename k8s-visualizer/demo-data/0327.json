@@ -1,0 +1,1 @@
+{"configmaps":["sas-shared-config"],"persistentvolumeclaims":["sas-rabbitmq-server-data-sas-rabbitmq-server-0"],"services":["sas-rabbitmq-server"],"statefulsets":["sas-rabbitmq-server"],"node":["aks-stateful-31884021-vmss000000"]}

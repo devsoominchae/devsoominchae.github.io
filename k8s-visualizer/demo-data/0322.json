@@ -1,0 +1,1 @@
+{"configmaps":["sas-shared-config"],"persistentvolumeclaims":["sas-opendistro-default-data-sas-opendistro-default-0"],"services":["sas-opendistro-default"],"statefulsets":["sas-opendistro-default"],"node":["aks-stateful-31884021-vmss000000"]}

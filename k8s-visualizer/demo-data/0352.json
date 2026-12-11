@@ -1,0 +1,1 @@
+{"configmaps":["sas-shared-config","sas-visual-analytics-parameters"],"deployments":["sas-visual-analytics"],"replicasets":["sas-visual-analytics-ddf85c6b6d"],"services":["sas-visual-analytics"],"node":["aks-stateless-31884021-vmss000001"]}

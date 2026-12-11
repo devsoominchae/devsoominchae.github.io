@@ -1,0 +1,1 @@
+{"configmaps":["sas-backup-job-parameters"],"cronjobs":["sas-scheduled-backup-job"],"jobs":["sas-scheduled-backup-job-29421540"],"persistentvolumeclaims":["sas-common-backup-data"],"node":["aks-stateless-31884021-vmss000000"]}

@@ -1,0 +1,1 @@
+{"configmaps":["sas-shared-config"],"services":["sas-cachelocator"],"statefulsets":["sas-cachelocator"],"node":["aks-stateful-31884021-vmss000000"]}

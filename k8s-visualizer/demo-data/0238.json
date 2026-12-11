@@ -1,0 +1,1 @@
+{"configmaps":["sas-shared-config"],"persistentvolumeclaims":["sas-cacheserver-data-sas-cacheserver-0"],"services":["sas-cacheserver"],"statefulsets":["sas-cacheserver"],"node":["aks-stateful-31884021-vmss000000"]}

@@ -1,0 +1,1 @@
+{"casdeployments":["default"],"configmaps":["sas-cas-operator-parameters","sas-shared-config"],"deployments":["sas-cas-operator"],"replicasets":["sas-cas-operator-dc596dbd7b"],"services":["sas-cas-operator","sas-cas-server-default-client"],"node":["aks-stateless-31884021-vmss000000"]}
