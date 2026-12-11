@@ -1,0 +1,1 @@
+"NAME                                    READY   AGE\nsas-consul-server                       3/3     21d\nsas-rabbitmq-server                     1/1     21d\nsas-cacheserver                         1/1     21d\nsas-cachelocator                        1/1     21d\nsas-opendistro-default                  1/1     21d\nsas-crunchy-platform-postgres-00-g7xk   1/1     21d\n"

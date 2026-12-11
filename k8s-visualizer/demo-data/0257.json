@@ -1,0 +1,1 @@
+{"configmaps":["sas-compute-parameters","sas-shared-config"],"deployments":["sas-compute"],"replicasets":["sas-compute-c56f7f5bc9"],"services":["sas-compute"],"node":["aks-stateless-31884021-vmss000000"]}

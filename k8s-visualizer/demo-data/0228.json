@@ -1,0 +1,1 @@
+{"configmaps":["sas-authorization-parameters","sas-shared-config"],"deployments":["sas-authorization"],"replicasets":["sas-authorization-d68c6cc869"],"services":["sas-authorization"],"node":["aks-stateless-31884021-vmss000001"]}

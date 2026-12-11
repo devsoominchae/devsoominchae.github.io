@@ -1,0 +1,1 @@
+{"configmaps":["sas-launcher-parameters","sas-shared-config"],"deployments":["sas-launcher"],"replicasets":["sas-launcher-9f89fdfbb5"],"services":["sas-launcher"],"node":["aks-stateless-31884021-vmss000000"]}

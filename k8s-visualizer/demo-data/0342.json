@@ -1,0 +1,1 @@
+{"configmaps":["sas-scheduler-parameters","sas-shared-config"],"deployments":["sas-scheduler"],"replicasets":["sas-scheduler-f9898c56f9"],"services":["sas-scheduler"],"node":["aks-stateless-31884021-vmss000000"]}

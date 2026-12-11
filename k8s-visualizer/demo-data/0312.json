@@ -1,0 +1,1 @@
+{"configmaps":["sas-logon-app-parameters","sas-shared-config"],"deployments":["sas-logon-app"],"ingresses":["sas-logon-app"],"replicasets":["sas-logon-app-59cc9c98c7"],"services":["sas-logon-app"],"node":["aks-stateless-31884021-vmss000000"]}

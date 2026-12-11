@@ -1,0 +1,1 @@
+{"configmaps":["sas-folders-parameters","sas-shared-config"],"deployments":["sas-folders"],"replicasets":["sas-folders-8c95575f68"],"services":["sas-folders"],"node":["aks-stateless-31884021-vmss000000"]}

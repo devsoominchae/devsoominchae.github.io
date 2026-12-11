@@ -1,0 +1,1 @@
+{"casdeployments":["default"],"configmaps":["sas-cas-config","sas-shared-config"],"deployments":["sas-cas-operator"],"persistentvolumeclaims":["cas-default-data","cas-default-permstore"],"replicasets":["sas-cas-operator-dc596dbd7b"],"services":["sas-cas-operator","sas-cas-server-default-client"],"node":["aks-cas-31884021-vmss000000"]}

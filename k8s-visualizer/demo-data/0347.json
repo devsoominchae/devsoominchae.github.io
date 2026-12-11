@@ -1,0 +1,1 @@
+{"configmaps":["sas-shared-config","sas-studio-app-parameters"],"deployments":["sas-studio-app"],"replicasets":["sas-studio-app-686677ff9b"],"services":["sas-studio-app"],"node":["aks-stateless-31884021-vmss000000"]}

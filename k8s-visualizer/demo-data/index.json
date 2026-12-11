@@ -1,0 +1,1782 @@
+{
+ "/api/assets/file_content?file_path=./.get-k8s-info/get-k8s-info.log": {
+  "file": "0357.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/clusterwide/describe/nodes.txt": {
+  "file": "0358.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/clusterwide/get/nodes.txt": {
+  "file": "0359.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/clusterwide/json/nodes.json": {
+  "file": "0360.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/clusterwide/yaml/nodes.yaml": {
+  "file": "0361.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/casdeployments.txt": {
+  "file": "0362.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/configmaps.txt": {
+  "file": "0363.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/cronjobs.txt": {
+  "file": "0364.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/deployments.txt": {
+  "file": "0365.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/ingresses.txt": {
+  "file": "0366.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/jobs.txt": {
+  "file": "0367.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/persistentvolumeclaims.txt": {
+  "file": "0368.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/pods.txt": {
+  "file": "0369.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/podtemplates.txt": {
+  "file": "0370.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/replicasets.txt": {
+  "file": "0371.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/services.txt": {
+  "file": "0372.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/describe/statefulsets.txt": {
+  "file": "0373.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/casdeployments.txt": {
+  "file": "0374.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/configmaps.txt": {
+  "file": "0375.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/cronjobs.txt": {
+  "file": "0376.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/deployments.txt": {
+  "file": "0377.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/events.txt": {
+  "file": "0378.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/ingresses.txt": {
+  "file": "0379.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/jobs.txt": {
+  "file": "0380.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/persistentvolumeclaims.txt": {
+  "file": "0381.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/pods.txt": {
+  "file": "0382.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/podtemplates.txt": {
+  "file": "0383.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/replicasets.txt": {
+  "file": "0384.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/services.txt": {
+  "file": "0385.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/get/statefulsets.txt": {
+  "file": "0386.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/casdeployments.json": {
+  "file": "0387.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/configmaps.json": {
+  "file": "0388.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/cronjobs.json": {
+  "file": "0389.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/deployments.json": {
+  "file": "0390.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/ingresses.json": {
+  "file": "0391.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/jobs.json": {
+  "file": "0392.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/persistentvolumeclaims.json": {
+  "file": "0393.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/pods.json": {
+  "file": "0394.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/podtemplates.json": {
+  "file": "0395.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/replicasets.json": {
+  "file": "0396.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/services.json": {
+  "file": "0397.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/json/statefulsets.json": {
+  "file": "0398.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/previous/sas-cas-server-default-controller_sas-cas-server_previous.log": {
+  "file": "0399.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/previous/sas-identities-9bcf9b5888-kkhlh_sas-identities_previous.log": {
+  "file": "0400.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-arke-b5c787698d-drz6p_sas-arke.log": {
+  "file": "0401.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-authorization-d68c6cc869-kn2qb_sas-authorization.log": {
+  "file": "0402.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-cachelocator-0_sas-cachelocator.log": {
+  "file": "0403.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-cacheserver-0_sas-cacheserver.log": {
+  "file": "0404.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-cas-operator-dc596dbd7b-gr6hx_sas-cas-operator.log": {
+  "file": "0405.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-cas-server-default-controller_sas-backup-agent.log": {
+  "file": "0406.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-cas-server-default-controller_sas-cas-server.log": {
+  "file": "0407.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-cas-server-default-controller_sas-consul-agent.log": {
+  "file": "0408.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-compute-c56f7f5bc9-7fqzz_sas-compute.log": {
+  "file": "0409.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-consul-server-0_sas-consul-server.log": {
+  "file": "0410.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-consul-server-1_sas-consul-server.log": {
+  "file": "0411.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-consul-server-2_sas-consul-server.log": {
+  "file": "0412.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-crunchy-platform-postgres-00-g7xk-0_database.log": {
+  "file": "0413.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-crunchy-platform-postgres-00-g7xk-0_pgbackrest.log": {
+  "file": "0414.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-crunchy-platform-postgres-00-g7xk-0_replication-cert-copy.log": {
+  "file": "0415.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-environment-manager-app-c6d5f556dd-lp6xl_sas-environment-manager-app.log": {
+  "file": "0416.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-files-77d9689c75-77gpx_sas-files.log": {
+  "file": "0417.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-folders-8c95575f68-wnvjp_sas-folders.log": {
+  "file": "0418.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-identities-9bcf9b5888-kkhlh_sas-certframe.log": {
+  "file": "0419.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-identities-9bcf9b5888-kkhlh_sas-identities.log": {
+  "file": "0420.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-launcher-9f89fdfbb5-ldlf2_sas-launcher.log": {
+  "file": "0421.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-logon-app-59cc9c98c7-s7xxx_sas-logon-app.log": {
+  "file": "0422.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-model-repository-5668bdb9d9-2bnlv_sas-model-repository.log": {
+  "file": "0423.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-opendistro-default-0_sas-opendistro-default.log": {
+  "file": "0424.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-rabbitmq-server-0_sas-rabbitmq-server.log": {
+  "file": "0425.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-report-execution-56c9ddd967-q7cvn_sas-report-execution.log": {
+  "file": "0426.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-scheduled-backup-job-29421540-8mbj7_sas-backup-job.log": {
+  "file": "0427.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-scheduler-f9898c56f9-njvld_sas-scheduler.log": {
+  "file": "0428.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-studio-app-686677ff9b-h6x5v_sas-studio-app.log": {
+  "file": "0429.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/logs/sas-visual-analytics-ddf85c6b6d-qwvv7_sas-visual-analytics.log": {
+  "file": "0430.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/top/pods.txt": {
+  "file": "0431.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/casdeployments.yaml": {
+  "file": "0432.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/configmaps.yaml": {
+  "file": "0433.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/cronjobs.yaml": {
+  "file": "0434.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/deployments.yaml": {
+  "file": "0435.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/ingresses.yaml": {
+  "file": "0436.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/jobs.yaml": {
+  "file": "0437.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/persistentvolumeclaims.yaml": {
+  "file": "0438.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/pods.yaml": {
+  "file": "0439.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/podtemplates.yaml": {
+  "file": "0440.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/replicasets.yaml": {
+  "file": "0441.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/services.yaml": {
+  "file": "0442.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./kubernetes/viya/yaml/statefulsets.yaml": {
+  "file": "0443.json",
+  "status": 200
+ },
+ "/api/assets/file_content?file_path=./reports/kviya-report_viya": {
+  "file": "0444.json",
+  "status": 200
+ },
+ "/api/assets/tree": {
+  "file": "0007.json",
+  "status": 200
+ },
+ "/api/cas/pods": {
+  "file": "0008.json",
+  "status": 200
+ },
+ "/api/cas/sessions?resource_name=sas-cas-server-default-controller": {
+  "file": "0009.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=casdeployments": {
+  "file": "0135.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=configmaps": {
+  "file": "0028.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=cronjobs": {
+  "file": "0064.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=deployments": {
+  "file": "0022.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=events": {
+  "file": "0124.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=ingresses": {
+  "file": "0118.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=jobs": {
+  "file": "0046.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=nodes": {
+  "file": "0016.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=persistentvolumeclaims": {
+  "file": "0058.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=pods": {
+  "file": "0052.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=podtemplates": {
+  "file": "0097.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=replicasets": {
+  "file": "0034.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=services": {
+  "file": "0040.json",
+  "status": 200
+ },
+ "/api/env/empty_yaml?resource_name=statefulsets": {
+  "file": "0070.json",
+  "status": 200
+ },
+ "/api/env/info": {
+  "file": "0001.json",
+  "status": 200
+ },
+ "/api/env/namespaces": {
+  "file": "0000.json",
+  "status": 200
+ },
+ "/api/events/get": {
+  "file": "0006.json",
+  "status": 200
+ },
+ "/api/node/describe": {
+  "file": "0003.json",
+  "status": 200
+ },
+ "/api/node/get_nodes": {
+  "file": "0005.json",
+  "status": 200
+ },
+ "/api/node/list_names": {
+  "file": "0004.json",
+  "status": 200
+ },
+ "/api/node/status": {
+  "file": "0002.json",
+  "status": 200
+ },
+ "/api/pod/build_index?namespace=viya": {
+  "file": "0221.json",
+  "status": 200
+ },
+ "/api/pod/containers?namespace=viya": {
+  "file": "0217.json",
+  "status": 200
+ },
+ "/api/pod/filtered_all?namespace=viya": {
+  "file": "0222.json",
+  "status": 200
+ },
+ "/api/pod/last_state?namespace=viya": {
+  "file": "0219.json",
+  "status": 200
+ },
+ "/api/pod/log_min_max?namespace=viya": {
+  "file": "0220.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=database&namespace=viya&pod=sas-crunchy-platform-postgres-00-g7xk-0&previous=false": {
+  "file": "0281.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=database&namespace=viya&pod=sas-crunchy-platform-postgres-00-g7xk-0&previous=true": {
+  "file": "0282.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=pgbackrest&namespace=viya&pod=sas-crunchy-platform-postgres-00-g7xk-0&previous=false": {
+  "file": "0285.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=pgbackrest&namespace=viya&pod=sas-crunchy-platform-postgres-00-g7xk-0&previous=true": {
+  "file": "0286.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=replication-cert-copy&namespace=viya&pod=sas-crunchy-platform-postgres-00-g7xk-0&previous=false": {
+  "file": "0283.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=replication-cert-copy&namespace=viya&pod=sas-crunchy-platform-postgres-00-g7xk-0&previous=true": {
+  "file": "0284.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-arke&namespace=viya&pod=sas-arke-b5c787698d-drz6p&previous=false": {
+  "file": "0226.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-arke&namespace=viya&pod=sas-arke-b5c787698d-drz6p&previous=true": {
+  "file": "0227.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-authorization&namespace=viya&pod=sas-authorization-d68c6cc869-kn2qb&previous=false": {
+  "file": "0231.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-authorization&namespace=viya&pod=sas-authorization-d68c6cc869-kn2qb&previous=true": {
+  "file": "0232.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-backup-agent&namespace=viya&pod=sas-cas-server-default-controller&previous=false": {
+  "file": "0253.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-backup-agent&namespace=viya&pod=sas-cas-server-default-controller&previous=true": {
+  "file": "0254.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-backup-job&namespace=viya&pod=sas-scheduled-backup-job-29421540-8mbj7&previous=false": {
+  "file": "0340.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-backup-job&namespace=viya&pod=sas-scheduled-backup-job-29421540-8mbj7&previous=true": {
+  "file": "0341.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-cachelocator&namespace=viya&pod=sas-cachelocator-0&previous=false": {
+  "file": "0236.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-cachelocator&namespace=viya&pod=sas-cachelocator-0&previous=true": {
+  "file": "0237.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-cacheserver&namespace=viya&pod=sas-cacheserver-0&previous=false": {
+  "file": "0241.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-cacheserver&namespace=viya&pod=sas-cacheserver-0&previous=true": {
+  "file": "0242.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-cas-operator&namespace=viya&pod=sas-cas-operator-dc596dbd7b-gr6hx&previous=false": {
+  "file": "0246.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-cas-operator&namespace=viya&pod=sas-cas-operator-dc596dbd7b-gr6hx&previous=true": {
+  "file": "0247.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-cas-server&namespace=viya&pod=sas-cas-server-default-controller&previous=false": {
+  "file": "0251.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-cas-server&namespace=viya&pod=sas-cas-server-default-controller&previous=true": {
+  "file": "0252.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-arke-b5c787698d-drz6p&previous=false": {
+  "file": "0224.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-arke-b5c787698d-drz6p&previous=true": {
+  "file": "0225.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-authorization-d68c6cc869-kn2qb&previous=false": {
+  "file": "0229.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-authorization-d68c6cc869-kn2qb&previous=true": {
+  "file": "0230.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-cachelocator-0&previous=false": {
+  "file": "0234.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-cachelocator-0&previous=true": {
+  "file": "0235.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-cacheserver-0&previous=false": {
+  "file": "0239.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-cacheserver-0&previous=true": {
+  "file": "0240.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-cas-operator-dc596dbd7b-gr6hx&previous=false": {
+  "file": "0244.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-cas-operator-dc596dbd7b-gr6hx&previous=true": {
+  "file": "0245.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-cas-server-default-controller&previous=false": {
+  "file": "0249.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-cas-server-default-controller&previous=true": {
+  "file": "0250.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-compute-c56f7f5bc9-7fqzz&previous=false": {
+  "file": "0258.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-compute-c56f7f5bc9-7fqzz&previous=true": {
+  "file": "0259.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-consul-server-0&previous=false": {
+  "file": "0264.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-consul-server-0&previous=true": {
+  "file": "0265.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-consul-server-1&previous=false": {
+  "file": "0269.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-consul-server-1&previous=true": {
+  "file": "0270.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-consul-server-2&previous=false": {
+  "file": "0274.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-consul-server-2&previous=true": {
+  "file": "0275.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-crunchy-platform-postgres-00-g7xk-0&previous=false": {
+  "file": "0279.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-crunchy-platform-postgres-00-g7xk-0&previous=true": {
+  "file": "0280.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-environment-manager-app-c6d5f556dd-lp6xl&previous=false": {
+  "file": "0288.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-environment-manager-app-c6d5f556dd-lp6xl&previous=true": {
+  "file": "0289.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-files-77d9689c75-77gpx&previous=false": {
+  "file": "0293.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-files-77d9689c75-77gpx&previous=true": {
+  "file": "0294.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-folders-8c95575f68-wnvjp&previous=false": {
+  "file": "0298.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-folders-8c95575f68-wnvjp&previous=true": {
+  "file": "0299.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-identities-9bcf9b5888-kkhlh&previous=false": {
+  "file": "0303.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-identities-9bcf9b5888-kkhlh&previous=true": {
+  "file": "0304.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-launcher-9f89fdfbb5-ldlf2&previous=false": {
+  "file": "0308.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-launcher-9f89fdfbb5-ldlf2&previous=true": {
+  "file": "0309.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-logon-app-59cc9c98c7-s7xxx&previous=false": {
+  "file": "0313.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-logon-app-59cc9c98c7-s7xxx&previous=true": {
+  "file": "0314.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-model-repository-5668bdb9d9-2bnlv&previous=false": {
+  "file": "0318.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-model-repository-5668bdb9d9-2bnlv&previous=true": {
+  "file": "0319.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-opendistro-default-0&previous=false": {
+  "file": "0323.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-opendistro-default-0&previous=true": {
+  "file": "0324.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-rabbitmq-server-0&previous=false": {
+  "file": "0328.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-rabbitmq-server-0&previous=true": {
+  "file": "0329.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-report-execution-56c9ddd967-q7cvn&previous=false": {
+  "file": "0333.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-report-execution-56c9ddd967-q7cvn&previous=true": {
+  "file": "0334.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-scheduled-backup-job-29421540-8mbj7&previous=false": {
+  "file": "0338.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-scheduled-backup-job-29421540-8mbj7&previous=true": {
+  "file": "0339.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-scheduler-f9898c56f9-njvld&previous=false": {
+  "file": "0343.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-scheduler-f9898c56f9-njvld&previous=true": {
+  "file": "0344.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-studio-app-686677ff9b-h6x5v&previous=false": {
+  "file": "0348.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-studio-app-686677ff9b-h6x5v&previous=true": {
+  "file": "0349.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-visual-analytics-ddf85c6b6d-qwvv7&previous=false": {
+  "file": "0353.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-certframe&namespace=viya&pod=sas-visual-analytics-ddf85c6b6d-qwvv7&previous=true": {
+  "file": "0354.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-compute&namespace=viya&pod=sas-compute-c56f7f5bc9-7fqzz&previous=false": {
+  "file": "0260.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-compute&namespace=viya&pod=sas-compute-c56f7f5bc9-7fqzz&previous=true": {
+  "file": "0261.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-consul-agent&namespace=viya&pod=sas-cas-server-default-controller&previous=false": {
+  "file": "0255.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-consul-agent&namespace=viya&pod=sas-cas-server-default-controller&previous=true": {
+  "file": "0256.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-consul-server&namespace=viya&pod=sas-consul-server-0&previous=false": {
+  "file": "0266.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-consul-server&namespace=viya&pod=sas-consul-server-0&previous=true": {
+  "file": "0267.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-consul-server&namespace=viya&pod=sas-consul-server-1&previous=false": {
+  "file": "0271.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-consul-server&namespace=viya&pod=sas-consul-server-1&previous=true": {
+  "file": "0272.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-consul-server&namespace=viya&pod=sas-consul-server-2&previous=false": {
+  "file": "0276.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-consul-server&namespace=viya&pod=sas-consul-server-2&previous=true": {
+  "file": "0277.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-environment-manager-app&namespace=viya&pod=sas-environment-manager-app-c6d5f556dd-lp6xl&previous=false": {
+  "file": "0290.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-environment-manager-app&namespace=viya&pod=sas-environment-manager-app-c6d5f556dd-lp6xl&previous=true": {
+  "file": "0291.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-files&namespace=viya&pod=sas-files-77d9689c75-77gpx&previous=false": {
+  "file": "0295.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-files&namespace=viya&pod=sas-files-77d9689c75-77gpx&previous=true": {
+  "file": "0296.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-folders&namespace=viya&pod=sas-folders-8c95575f68-wnvjp&previous=false": {
+  "file": "0300.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-folders&namespace=viya&pod=sas-folders-8c95575f68-wnvjp&previous=true": {
+  "file": "0301.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-identities&namespace=viya&pod=sas-identities-9bcf9b5888-kkhlh&previous=false": {
+  "file": "0305.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-identities&namespace=viya&pod=sas-identities-9bcf9b5888-kkhlh&previous=true": {
+  "file": "0306.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-launcher&namespace=viya&pod=sas-launcher-9f89fdfbb5-ldlf2&previous=false": {
+  "file": "0310.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-launcher&namespace=viya&pod=sas-launcher-9f89fdfbb5-ldlf2&previous=true": {
+  "file": "0311.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-logon-app&namespace=viya&pod=sas-logon-app-59cc9c98c7-s7xxx&previous=false": {
+  "file": "0315.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-logon-app&namespace=viya&pod=sas-logon-app-59cc9c98c7-s7xxx&previous=true": {
+  "file": "0316.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-model-repository&namespace=viya&pod=sas-model-repository-5668bdb9d9-2bnlv&previous=false": {
+  "file": "0320.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-model-repository&namespace=viya&pod=sas-model-repository-5668bdb9d9-2bnlv&previous=true": {
+  "file": "0321.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-opendistro-default&namespace=viya&pod=sas-opendistro-default-0&previous=false": {
+  "file": "0325.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-opendistro-default&namespace=viya&pod=sas-opendistro-default-0&previous=true": {
+  "file": "0326.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-rabbitmq-server&namespace=viya&pod=sas-rabbitmq-server-0&previous=false": {
+  "file": "0330.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-rabbitmq-server&namespace=viya&pod=sas-rabbitmq-server-0&previous=true": {
+  "file": "0331.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-report-execution&namespace=viya&pod=sas-report-execution-56c9ddd967-q7cvn&previous=false": {
+  "file": "0335.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-report-execution&namespace=viya&pod=sas-report-execution-56c9ddd967-q7cvn&previous=true": {
+  "file": "0336.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-scheduler&namespace=viya&pod=sas-scheduler-f9898c56f9-njvld&previous=false": {
+  "file": "0345.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-scheduler&namespace=viya&pod=sas-scheduler-f9898c56f9-njvld&previous=true": {
+  "file": "0346.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-studio-app&namespace=viya&pod=sas-studio-app-686677ff9b-h6x5v&previous=false": {
+  "file": "0350.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-studio-app&namespace=viya&pod=sas-studio-app-686677ff9b-h6x5v&previous=true": {
+  "file": "0351.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-visual-analytics&namespace=viya&pod=sas-visual-analytics-ddf85c6b6d-qwvv7&previous=false": {
+  "file": "0355.json",
+  "status": 200
+ },
+ "/api/pod/logs?container=sas-visual-analytics&namespace=viya&pod=sas-visual-analytics-ddf85c6b6d-qwvv7&previous=true": {
+  "file": "0356.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-arke-b5c787698d-drz6p": {
+  "file": "0223.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-authorization-d68c6cc869-kn2qb": {
+  "file": "0228.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-cachelocator-0": {
+  "file": "0233.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-cacheserver-0": {
+  "file": "0238.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-cas-operator-dc596dbd7b-gr6hx": {
+  "file": "0243.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-cas-server-default-controller": {
+  "file": "0248.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-compute-c56f7f5bc9-7fqzz": {
+  "file": "0257.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-compute-server-6a1f9e2c-4b7d-4e8a-9c3f-2d5e8b1a7c64-57": {
+  "file": "0262.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-consul-server-0": {
+  "file": "0263.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-consul-server-1": {
+  "file": "0268.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-consul-server-2": {
+  "file": "0273.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-crunchy-platform-postgres-00-g7xk-0": {
+  "file": "0278.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-environment-manager-app-c6d5f556dd-lp6xl": {
+  "file": "0287.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-files-77d9689c75-77gpx": {
+  "file": "0292.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-folders-8c95575f68-wnvjp": {
+  "file": "0297.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-identities-9bcf9b5888-kkhlh": {
+  "file": "0302.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-launcher-9f89fdfbb5-ldlf2": {
+  "file": "0307.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-logon-app-59cc9c98c7-s7xxx": {
+  "file": "0312.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-model-repository-5668bdb9d9-2bnlv": {
+  "file": "0317.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-opendistro-default-0": {
+  "file": "0322.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-rabbitmq-server-0": {
+  "file": "0327.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-report-execution-56c9ddd967-q7cvn": {
+  "file": "0332.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-scheduled-backup-job-29421540-8mbj7": {
+  "file": "0337.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-scheduler-f9898c56f9-njvld": {
+  "file": "0342.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-studio-app-686677ff9b-h6x5v": {
+  "file": "0347.json",
+  "status": 200
+ },
+ "/api/pod/related_resources?namespace=viya&pod=sas-visual-analytics-ddf85c6b6d-qwvv7": {
+  "file": "0352.json",
+  "status": 200
+ },
+ "/api/pod/workload_class?namespace=viya": {
+  "file": "0218.json",
+  "status": 200
+ },
+ "/api/resource/avail_types?namespace=": {
+  "file": "0146.json",
+  "status": 200
+ },
+ "/api/resource/avail_types?namespace=clusterwide": {
+  "file": "0010.json",
+  "status": 200
+ },
+ "/api/resource/avail_types?namespace=viya": {
+  "file": "0071.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=casdeployments": {
+  "file": "0203.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=configmaps": {
+  "file": "0153.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=cronjobs": {
+  "file": "0183.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=deployments": {
+  "file": "0148.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=events": {
+  "file": "0193.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=&resource_name=ingresses": {
+  "file": "0188.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=jobs": {
+  "file": "0173.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=nodes": {
+  "file": "0158.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=&resource_name=persistentvolumeclaims": {
+  "file": "0178.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=pods": {
+  "file": "0208.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=podtemplates": {
+  "file": "0168.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=replicasets": {
+  "file": "0198.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=services": {
+  "file": "0163.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=&resource_name=statefulsets": {
+  "file": "0213.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=configmaps": {
+  "file": "0024.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=cronjobs": {
+  "file": "0060.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=deployments": {
+  "file": "0018.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=jobs": {
+  "file": "0042.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=nodes": {
+  "file": "0012.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=persistentvolumeclaims": {
+  "file": "0054.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=pods": {
+  "file": "0048.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=replicasets": {
+  "file": "0030.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=services": {
+  "file": "0036.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=clusterwide&resource_name=statefulsets": {
+  "file": "0066.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=viya&resource_name=casdeployments": {
+  "file": "0131.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=configmaps": {
+  "file": "0078.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=cronjobs": {
+  "file": "0109.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=deployments": {
+  "file": "0073.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=events": {
+  "file": "0120.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=viya&resource_name=ingresses": {
+  "file": "0114.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=jobs": {
+  "file": "0099.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=nodes": {
+  "file": "0083.json",
+  "status": 500
+ },
+ "/api/resource/describe?namespace=viya&resource_name=persistentvolumeclaims": {
+  "file": "0104.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=pods": {
+  "file": "0137.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=podtemplates": {
+  "file": "0093.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=replicasets": {
+  "file": "0126.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=services": {
+  "file": "0088.json",
+  "status": 200
+ },
+ "/api/resource/describe?namespace=viya&resource_name=statefulsets": {
+  "file": "0142.json",
+  "status": 200
+ },
+ "/api/resource/describe_section?namespace=&resource_name=casdeployments": {
+  "file": "0204.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=configmaps": {
+  "file": "0154.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=cronjobs": {
+  "file": "0184.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=deployments": {
+  "file": "0149.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=events": {
+  "file": "0194.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=ingresses": {
+  "file": "0189.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=jobs": {
+  "file": "0174.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=nodes": {
+  "file": "0159.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=persistentvolumeclaims": {
+  "file": "0179.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=pods": {
+  "file": "0209.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=podtemplates": {
+  "file": "0169.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=replicasets": {
+  "file": "0199.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=services": {
+  "file": "0164.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=&resource_name=statefulsets": {
+  "file": "0214.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=configmaps": {
+  "file": "0025.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=cronjobs": {
+  "file": "0061.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=deployments": {
+  "file": "0019.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=jobs": {
+  "file": "0043.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=nodes": {
+  "file": "0013.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=persistentvolumeclaims": {
+  "file": "0055.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=pods": {
+  "file": "0049.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=replicasets": {
+  "file": "0031.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=services": {
+  "file": "0037.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=clusterwide&resource_name=statefulsets": {
+  "file": "0067.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=casdeployments": {
+  "file": "0132.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=configmaps": {
+  "file": "0079.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=cronjobs": {
+  "file": "0110.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=deployments": {
+  "file": "0074.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=events": {
+  "file": "0121.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=ingresses": {
+  "file": "0115.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=jobs": {
+  "file": "0100.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=nodes": {
+  "file": "0084.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=persistentvolumeclaims": {
+  "file": "0105.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=pods": {
+  "file": "0138.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=podtemplates": {
+  "file": "0094.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=replicasets": {
+  "file": "0127.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=services": {
+  "file": "0089.json",
+  "status": 500
+ },
+ "/api/resource/describe_section?namespace=viya&resource_name=statefulsets": {
+  "file": "0143.json",
+  "status": 500
+ },
+ "/api/resource/list_names?namespace=&resource_name=casdeployments": {
+  "file": "0205.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=configmaps": {
+  "file": "0155.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=cronjobs": {
+  "file": "0185.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=deployments": {
+  "file": "0150.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=events": {
+  "file": "0195.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=ingresses": {
+  "file": "0190.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=jobs": {
+  "file": "0175.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=nodes": {
+  "file": "0160.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=persistentvolumeclaims": {
+  "file": "0180.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=pods": {
+  "file": "0210.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=podtemplates": {
+  "file": "0170.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=replicasets": {
+  "file": "0200.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=services": {
+  "file": "0165.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=&resource_name=statefulsets": {
+  "file": "0215.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=configmaps": {
+  "file": "0026.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=cronjobs": {
+  "file": "0062.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=deployments": {
+  "file": "0020.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=jobs": {
+  "file": "0044.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=nodes": {
+  "file": "0014.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=persistentvolumeclaims": {
+  "file": "0056.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=pods": {
+  "file": "0050.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=replicasets": {
+  "file": "0032.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=services": {
+  "file": "0038.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=clusterwide&resource_name=statefulsets": {
+  "file": "0068.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=casdeployments": {
+  "file": "0133.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=configmaps": {
+  "file": "0080.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=cronjobs": {
+  "file": "0111.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=deployments": {
+  "file": "0075.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=events": {
+  "file": "0122.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=ingresses": {
+  "file": "0116.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=jobs": {
+  "file": "0101.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=nodes": {
+  "file": "0085.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=persistentvolumeclaims": {
+  "file": "0106.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=pods": {
+  "file": "0139.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=podtemplates": {
+  "file": "0095.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=replicasets": {
+  "file": "0128.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=services": {
+  "file": "0090.json",
+  "status": 200
+ },
+ "/api/resource/list_names?namespace=viya&resource_name=statefulsets": {
+  "file": "0144.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=casdeployments": {
+  "file": "0202.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=configmaps": {
+  "file": "0152.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=cronjobs": {
+  "file": "0182.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=deployments": {
+  "file": "0147.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=events": {
+  "file": "0192.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=ingresses": {
+  "file": "0187.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=jobs": {
+  "file": "0172.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=nodes": {
+  "file": "0157.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=persistentvolumeclaims": {
+  "file": "0177.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=pods": {
+  "file": "0207.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=podtemplates": {
+  "file": "0167.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=replicasets": {
+  "file": "0197.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=services": {
+  "file": "0162.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=&resource_name=statefulsets": {
+  "file": "0212.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=configmaps": {
+  "file": "0023.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=cronjobs": {
+  "file": "0059.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=deployments": {
+  "file": "0017.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=jobs": {
+  "file": "0041.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=nodes": {
+  "file": "0011.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=persistentvolumeclaims": {
+  "file": "0053.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=pods": {
+  "file": "0047.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=replicasets": {
+  "file": "0029.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=services": {
+  "file": "0035.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=clusterwide&resource_name=statefulsets": {
+  "file": "0065.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=casdeployments": {
+  "file": "0130.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=configmaps": {
+  "file": "0077.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=cronjobs": {
+  "file": "0108.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=deployments": {
+  "file": "0072.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=events": {
+  "file": "0119.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=ingresses": {
+  "file": "0113.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=jobs": {
+  "file": "0098.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=nodes": {
+  "file": "0082.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=persistentvolumeclaims": {
+  "file": "0103.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=pods": {
+  "file": "0136.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=podtemplates": {
+  "file": "0092.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=replicasets": {
+  "file": "0125.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=services": {
+  "file": "0087.json",
+  "status": 200
+ },
+ "/api/resource/status?namespace=viya&resource_name=statefulsets": {
+  "file": "0141.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=casdeployments": {
+  "file": "0206.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=configmaps": {
+  "file": "0156.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=cronjobs": {
+  "file": "0186.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=deployments": {
+  "file": "0151.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=events": {
+  "file": "0196.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=ingresses": {
+  "file": "0191.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=jobs": {
+  "file": "0176.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=nodes": {
+  "file": "0161.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=persistentvolumeclaims": {
+  "file": "0181.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=pods": {
+  "file": "0211.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=podtemplates": {
+  "file": "0171.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=replicasets": {
+  "file": "0201.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=services": {
+  "file": "0166.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=&resource_name=statefulsets": {
+  "file": "0216.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=configmaps": {
+  "file": "0027.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=cronjobs": {
+  "file": "0063.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=deployments": {
+  "file": "0021.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=jobs": {
+  "file": "0045.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=nodes": {
+  "file": "0015.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=persistentvolumeclaims": {
+  "file": "0057.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=pods": {
+  "file": "0051.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=replicasets": {
+  "file": "0033.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=services": {
+  "file": "0039.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=clusterwide&resource_name=statefulsets": {
+  "file": "0069.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=casdeployments": {
+  "file": "0134.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=configmaps": {
+  "file": "0081.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=cronjobs": {
+  "file": "0112.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=deployments": {
+  "file": "0076.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=events": {
+  "file": "0123.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=ingresses": {
+  "file": "0117.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=jobs": {
+  "file": "0102.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=nodes": {
+  "file": "0086.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=persistentvolumeclaims": {
+  "file": "0107.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=pods": {
+  "file": "0140.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=podtemplates": {
+  "file": "0096.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=replicasets": {
+  "file": "0129.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=services": {
+  "file": "0091.json",
+  "status": 200
+ },
+ "/api/resource/yaml_resource_file?namespace=viya&resource_name=statefulsets": {
+  "file": "0145.json",
+  "status": 200
+ }
+}

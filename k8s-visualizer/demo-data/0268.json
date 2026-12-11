@@ -1,0 +1,1 @@
+{"configmaps":["sas-shared-config"],"persistentvolumeclaims":["sas-consul-server-data-sas-consul-server-1"],"services":["sas-consul-server"],"statefulsets":["sas-consul-server"],"node":["aks-stateful-31884021-vmss000000"]}

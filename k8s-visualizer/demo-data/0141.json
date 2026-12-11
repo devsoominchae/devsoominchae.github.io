@@ -1,0 +1,1 @@
+{"sas-consul-server":{"READY":"3/3","AGE":"21d"},"sas-rabbitmq-server":{"READY":"1/1","AGE":"21d"},"sas-cacheserver":{"READY":"1/1","AGE":"21d"},"sas-cachelocator":{"READY":"1/1","AGE":"21d"},"sas-opendistro-default":{"READY":"1/1","AGE":"21d"},"sas-crunchy-platform-postgres-00-g7xk":{"READY":"1/1","AGE":"21d"}}
