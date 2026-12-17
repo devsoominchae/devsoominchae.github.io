@@ -1,1 +1,1 @@
-{"sas-logon-app":{"CLASS":"nginx","HOSTS":"viya.demobank.example","ADDRESS":"20.41.88.102","PORTS":"80, 443","AGE":"21d"}}
+["sas-audit","sas-arke","sas-authorization","sas-cas-operator","sas-compute","sas-environment-manager-app","sas-files","sas-folders","sas-identities","sas-launcher","sas-logon-app","sas-model-repository","sas-report-execution","sas-scheduler","sas-studio-app","sas-visual-analytics"]
