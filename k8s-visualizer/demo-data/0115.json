@@ -1,1 +1,1 @@
-{"detail":"'Resource' object has no attribute 'get_resource_describe_section'"}
+{"detail":"cannot access local variable 'section_name' where it is not associated with a value"}

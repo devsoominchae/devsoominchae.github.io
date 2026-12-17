@@ -1,1 +1,1 @@
-["sas-consul-server","sas-rabbitmq-server","sas-cacheserver","sas-cachelocator","sas-opendistro-default","sas-crunchy-platform-postgres-00-g7xk"]
+{"detail":"'Resource' object has no attribute 'get_resource_describe_section'"}

@@ -1,0 +1,1 @@
+"Filesystem      Size  Used Avail Use% Mounted on\noverlay         124G   41G   84G  33% /\ntmpfs            64M     0   64M   0% /dev\n/dev/sdd        7.8G  1.3G  6.5G  17% /rabbitmq/data\n"
